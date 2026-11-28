@@ -44,6 +44,8 @@ class Entry:
 		return f_above_open(temperature_c)
 
 	func f_above_open(temperature_c: float) -> float:
+		if temperature_c <= jump_c:
+			return 0.0
 		if temperature_c >= liquid_c:
 			return 1.0
 		if continuous.is_valid():

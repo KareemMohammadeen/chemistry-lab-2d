@@ -1,9 +1,11 @@
-## Phase 1: thermal properties and phase changes (2026-11-28) - NOT run in Godot
+## Phase 1: thermal properties and phase changes (2026-11-28) - verified headless in Godot 4.7.2
 - New per-material thermal profiles (`ThermalProfile`), energy-conserving `PhaseChangeSystem` (melting, freezing, boiling, evaporation, condensation), Sn-Bi eutectic fusing (`BinaryMeltSystem`), cold plate, `fused_systems` in vessel state and sessions (old sessions load unchanged), inspector text for mixtures vs fused solids.
 - Data: thermal blocks for water/ice/vapour, ethanol, glycerol, NaCl, Zn, Mg; new tin and bismuth; `data/materials/binary_systems.json`.
 - Allowlists widened: ice, tin, bismuth, carbon dioxide, cold plate.
 - Legacy `ReactionEngine` marked deprecated.
-- Tests: `tests/test_phase_model.py` (21 checks, run), validator thermal checks (run), `tests/run_phase_change_tests.tscn` (written, not run). See `docs/MATERIAL_THERMODYNAMICS.md`.
+- Tests (run in Godot 4.7.2): `run_phase_change_tests.tscn` 114/114, `run_simulation_tests.tscn` 301/0; Python model 21 checks; validators pass. `ui_probe.tscn` has 1 failure that also occurs before Phase 1.
+- Bug found by the Godot run and fixed: `MeltEquilibrium` counted a solid whose melting point lies above the current interval as already liquid, so with several melting solids the solved temperature lost energy. Fix in `Entry.f_above_open`.
+- Test fixes: GDScript has no `%e`; closed-vessel test uses the headspace the solver actually uses; the cooling-plate test uses 50 mL x water density, not 50 g. See `docs/MATERIAL_THERMODYNAMICS.md`.
 
 ## Stability pass (2026-11-24) - verified in Godot 4.7.2
 Simulation suite: 295 checks, 0 failures (was 215 checks with 13 failures); UI probe 61/61; `validate_project.py`, `validate_curriculum.py`, `validate_teacher_demo.py` pass; all 84 scripts compile; no runtime errors or exit-time leak warnings.

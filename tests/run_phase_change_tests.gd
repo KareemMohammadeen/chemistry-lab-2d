@@ -134,7 +134,7 @@ func _test_solver_conservation_random() -> void:
 		var solved := MeltEquilibrium.solve(entries, capacity, before)
 		var after := MeltEquilibrium.enthalpy_j(entries, capacity, solved)
 		worst = maxf(worst, absf(after - before) / maxf(absf(before), 1.0))
-	_check(worst < 1.0e-9, "solver conserves enthalpy over random states (worst relative error %e)" % worst)
+	_check(worst < 1.0e-9, "solver conserves enthalpy over random states (worst relative error %s)" % String.num_scientific(worst))
 
 
 func _test_binary_system_geometry() -> void:
@@ -182,6 +182,7 @@ func _test_ice_melts_with_latent_heat() -> void:
 	_check(_has_event(events, "melting"), "a partial-melt observation is emitted")
 	# Lots of heat: all melted, mass conserved, water volume uses the liquid density.
 	vessel.temperature_c = 40.0
+	capacity = 500.0  # a larger body: 500 J/K x 40 K = 20 kJ exceeds the 12.2 kJ needed to melt the rest
 	events = PhaseChangeSystem.step(vessel, _db, capacity, 22.0, 0.1)
 	_check(not vessel.solids.has("ice"), "all of the ice melted")
 	_near(float(vessel.liquids["water"]) * _db.liquid_density_g_ml("water"), 50.0, 1e-6, "melted water mass equals the ice mass")
@@ -253,6 +254,9 @@ func _test_closed_vessel_equilibrium() -> void:
 	var density := _db.liquid_density_g_ml("water")
 	var mass_before := 50.0 * density
 	var temperature_before := vessel.temperature_c
+	# The solver fixes the headspace at the liquid volume before the step; the liquid that
+	# evaporates (about 0.06 mL here) is not added back within the same step.
+	var headspace_before_l := vessel.headspace_l()
 	PhaseChangeSystem.step(vessel, _db, capacity, 22.0, 0.1)
 	var vapour_mol := float(vessel.gases.get("water_vapor", 0.0))
 	_check(vapour_mol > 0.0, "a hot sealed vessel fills with water vapour")
@@ -260,7 +264,7 @@ func _test_closed_vessel_equilibrium() -> void:
 	var liquid_g := float(vessel.liquids["water"]) * density
 	_near(liquid_g + vapour_mol * 18.015, mass_before, 1e-6, "mass is conserved between liquid and vapour")
 	var profile := _db.get_chemical("water").thermal
-	var expected_mol := profile.vapor_pressure_kpa(vessel.temperature_c) * vessel.headspace_l() \
+	var expected_mol := profile.vapor_pressure_kpa(vessel.temperature_c) * headspace_before_l \
 		/ (ThermalProfile.GAS_CONSTANT_J_PER_MOL_K * (vessel.temperature_c + ThermalProfile.KELVIN_OFFSET))
 	_near(vapour_mol, expected_mol, expected_mol * 1.0e-6, "the vapour amount equals the saturation amount")
 	_near(capacity * (temperature_before - vessel.temperature_c), vapour_mol * 18.015 * WATER_VAPORISATION_J_PER_G, 1e-4,
@@ -450,6 +454,7 @@ func _test_freeze_on_cooling_plate() -> void:
 	var minimum_temperature := 100.0
 	var frozen_at_end := false
 	var worst_mass_error := 0.0
+	var water_mass_g := 50.0 * _db.liquid_density_g_ml("water")  # 50 mL of liquid water, not 50 g
 	for _step in range(9000):
 		sim.step(0.1)
 		var vessel := beaker.vessel
@@ -458,9 +463,9 @@ func _test_freeze_on_cooling_plate() -> void:
 		var ice_g := float(vessel.solids.get("ice", 0.0))
 		if ice_g > 0.5 and liquid_g > 0.5 and absf(vessel.temperature_c) < 0.05:
 			plateau_steps += 1
-		worst_mass_error = maxf(worst_mass_error, absf(liquid_g + ice_g - 50.0))
-		frozen_at_end = liquid_g < 1e-6 and ice_g > 49.9
-	_check(worst_mass_error < 1.0e-6, "the water plus ice mass stays constant while freezing (worst error %e g)" % worst_mass_error)
+		worst_mass_error = maxf(worst_mass_error, absf(liquid_g + ice_g - water_mass_g))
+		frozen_at_end = liquid_g < 1e-6 and ice_g > water_mass_g - 0.01
+	_check(worst_mass_error < 1.0e-6, "the water plus ice mass stays constant while freezing (worst error %s g)" % String.num_scientific(worst_mass_error))
 	_check(plateau_steps > 50, "the temperature plateaus at 0 degC while the water freezes (%d steps)" % plateau_steps)
 	_check(frozen_at_end, "all of the water has frozen after enough time")
 	_check(minimum_temperature < -1.0, "the ice keeps cooling below 0 degC once frozen (%.2f)" % minimum_temperature)

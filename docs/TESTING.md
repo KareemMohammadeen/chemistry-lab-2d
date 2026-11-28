@@ -25,7 +25,7 @@ Exit code 0 means all checks passed.
 - `python3 tests/test_phase_model.py`: independent reference model on the project data (energy conservation, plateaus,
   eutectic, equilibrium). Runs without Godot.
 - `res://tests/run_phase_change_tests.tscn` (Godot 4.7, run as a scene): 16 tests of the GDScript implementation.
-  **Written but never executed so far.**
+  Passed 114/114 in Godot 4.7.2 on 2026-11-28.
 
 ## 3. In-engine checklist (not yet performed)
 - [ ] Project opens with no script errors in Output / Debugger (reload once if class names are unknown).
