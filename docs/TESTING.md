@@ -27,6 +27,17 @@ Exit code 0 means all checks passed.
 - `res://tests/run_phase_change_tests.tscn` (Godot 4.7, run as a scene): 16 tests of the GDScript implementation.
   Passed 114/114 in Godot 4.7.2 on 2026-11-28.
 
+## 2c. Scripted UI session (needs a display)
+`tests/gameplay_probe.tscn` boots the real main scene and does what a user does: opens the Library, adds every
+reagent to a beaker, adds plates, stands a beaker on a plate, switches it on, advances time and writes screenshots.
+```
+VK_ICD_FILENAMES=<lavapipe>/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" godot --rendering-driver vulkan \
+  --resolution 1600x900 res://tests/gameplay_probe.tscn -- <outdir>
+```
+Limits: synthetic mouse events cannot start Godot's own GUI drag, so Library drops call the same app code a drag ends in
+(`LabDropZone._drop_data`), and a vessel is stood on a plate by running the controller's plan-drop path. Real mouse dragging
+is still a manual check. Screenshots are for a person to look at; the probe only checks state.
+
 ## 3. In-engine checklist (not yet performed)
 - [ ] Project opens with no script errors in Output / Debugger (reload once if class names are unknown).
 - [ ] F5 shows wall, two shelves with 5 bottles and glassware, the bench with the hot plate, top bar and Inspector.

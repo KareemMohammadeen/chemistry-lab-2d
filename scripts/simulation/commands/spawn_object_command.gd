@@ -7,7 +7,6 @@ const ALLOWED_EQUIPMENT: Array[String] = [
 	"beaker_250ml", "erlenmeyer_flask_250ml", "test_tube_20ml",
 	"reagent_bottle_500ml", "dropper_3ml", "thermometer_general", "hot_plate_basic", "cold_plate_basic"
 ]
-const ALLOWED_REAGENTS: Array[String] = ["water", "ice", "sodium_chloride", "tin", "bismuth"]
 const MAX_COORDINATE := 1000000.0
 
 var created_object_id: String = ""
@@ -22,7 +21,7 @@ func validate(sim: LabSimulation) -> InteractionResult:
 	if not ALLOWED_EQUIPMENT.has(equipment_id):
 		return InteractionResult.failure("That equipment is not available in the classroom workbench.")
 	var equipment := sim.database.get_equipment(equipment_id)
-	if equipment == null or not equipment.movable:
+	if equipment == null or not equipment.can_spawn_from_library():
 		return InteractionResult.failure("That equipment cannot be placed on the workbench.")
 	var raw_position: Variant = context.payload.get("position")
 	if typeof(raw_position) != TYPE_VECTOR2:
@@ -46,8 +45,8 @@ func validate(sim: LabSimulation) -> InteractionResult:
 		var amounts: Dictionary = bucket["items"]
 		for chemical_key in amounts.keys():
 			var chemical_id := str(chemical_key)
-			if not ALLOWED_REAGENTS.has(chemical_id) or sim.database.get_chemical(chemical_id) == null:
-				return InteractionResult.failure("Only the classroom reagents (water, ice, sodium chloride, tin, bismuth) can be spawned.")
+			if not sim.database.is_library_reagent(chemical_id):
+				return InteractionResult.failure("Only approved Library reagents can be spawned into a vessel.")
 			var amount: Variant = amounts[chemical_key]
 			if typeof(amount) != TYPE_INT and typeof(amount) != TYPE_FLOAT:
 				return InteractionResult.failure("A starting reagent amount is invalid.")

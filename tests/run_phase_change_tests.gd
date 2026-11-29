@@ -37,6 +37,10 @@ func _ready() -> void:
 	_test_snapshot_round_trip()
 	_test_cooling_plate_command()
 	_test_freeze_on_cooling_plate()
+	_test_dry_solids_heat_past_100_on_a_hot_plate()
+	_test_library_reagent_rule()
+	_test_plates_can_be_added_but_not_moved()
+	_test_phase_status()
 	print("\n%d check(s), %d failure(s)" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -470,6 +474,104 @@ func _test_freeze_on_cooling_plate() -> void:
 	_check(frozen_at_end, "all of the water has frozen after enough time")
 	_check(minimum_temperature < -1.0, "the ice keeps cooling below 0 degC once frozen (%.2f)" % minimum_temperature)
 	_check(LabSessionStore._validate_snapshot(sim.capture_snapshot(), _db).is_empty(), "the frozen state validates for saving")
+
+
+func _test_dry_solids_heat_past_100_on_a_hot_plate() -> void:
+	print("-- tin and bismuth on a hot plate (full simulation steps)")
+	var sim := LabSimulation.new(_db)
+	var plate := sim.spawn_object("hot_plate_basic", Vector2(0.0, 0.0))
+	var beaker := sim.spawn_object("beaker_250ml", Vector2(0.0, -60.0), {"solids": {"tin": 10.0, "bismuth": 10.0}})
+	beaker.supported_by = plate.id
+	plate.target_temperature_c = 300.0
+	plate.power_on = true
+	var peak := 0.0
+	var melted_at := -1.0
+	for step in range(3000):
+		sim.step(0.1)
+		peak = maxf(peak, beaker.vessel.temperature_c)
+		if melted_at < 0.0 and beaker.vessel.liquids.has("tin"):
+			melted_at = beaker.vessel.temperature_c
+	_check(peak > 250.0, "a vessel with no water is not clamped at 100 degC by the boiling rule (peak %.1f)" % peak)
+	_check(melted_at > 130.0 and melted_at < 200.0, "tin and bismuth start to melt near the eutectic (%.1f degC)" % melted_at)
+	_check(beaker.vessel.solids.is_empty() and beaker.vessel.liquids.has("tin") and beaker.vessel.liquids.has("bismuth"), "both metals end up liquid")
+	_check(bool(beaker.vessel.fused_systems.get("tin_bismuth", false)), "the pair is recorded as melted together")
+	# The boiling rule still works for water and says nothing without it.
+	var empty := sim.spawn_object("beaker_250ml", Vector2(300.0, 0.0), {})
+	empty.vessel.temperature_c = 150.0
+	var events: Array = sim.engine.step_vessel(empty.vessel, 0.1, 0.0)
+	_check(events.is_empty() and empty.vessel.temperature_c > 149.0, "an empty vessel does not boil (%.1f degC, %d events)" % [empty.vessel.temperature_c, events.size()])
+
+
+func _test_library_reagent_rule() -> void:
+	print("-- Library reagent rule (single source for the Library, drops and commands)")
+	for id in ["water", "ice", "sodium_chloride", "tin", "bismuth", "ethanol", "zinc", "magnesium", "sugar", "vinegar",
+			"sodium_bicarbonate", "citric_acid", "glycerol", "carbon_dioxide", "hydrochloric_acid_0_1m"]:
+		_check(_db.is_library_reagent(id), "%s can be taken from the Library" % id)
+	for id in ["hydrogen_gas", "water_vapor", "oxygen_gas", "magnesium_oxide", "sodium_acetate", "zinc_chloride", "nothing_here"]:
+		_check(not _db.is_library_reagent(id), "%s is not offered by the Library" % id)
+	var offered := _db.library_reagents()
+	_check(offered.size() >= 40 and offered.size() <= 80, "the Library offers a few dozen substances, not the whole catalogue (%d)" % offered.size())
+	var generated: Array = []
+	for chemical in offered:
+		if not (chemical as ChemicalDefinition).offered_in_library or (chemical as ChemicalDefinition).id.begins_with("sodium_chloride_0_"):
+			generated.append((chemical as ChemicalDefinition).id)
+	_check(generated.is_empty(), "no bulk-generated concentration entry is offered (%s)" % str(generated))
+	var sim := LabSimulation.new(_db)
+	var beaker := sim.spawn_object("beaker_250ml", Vector2(0.0, 0.0))
+	for id in ["ethanol", "zinc", "sugar", "tin", "ice"]:
+		var command := AddReagentCommand.new()
+		command.context = InteractionContext.new()
+		command.context.source = beaker.id
+		command.context.payload = {"chemical_id": id, "amount": 5.0}
+		_check(command.validate(sim).is_success, "AddReagentCommand accepts %s" % id)
+	var refused := AddReagentCommand.new()
+	refused.context = InteractionContext.new()
+	refused.context.source = beaker.id
+	refused.context.payload = {"chemical_id": "magnesium_oxide", "amount": 5.0}
+	_check(not refused.validate(sim).is_success, "AddReagentCommand refuses a reaction product")
+
+
+func _test_plates_can_be_added_but_not_moved() -> void:
+	print("-- plates: added from the Library, then anchored")
+	var sim := LabSimulation.new(_db)
+	for equipment_id in ["hot_plate_basic", "cold_plate_basic"]:
+		var spawn := SpawnObjectCommand.new()
+		spawn.context = InteractionContext.new()
+		spawn.context.payload = {"equipment_id": equipment_id, "position": Vector2(100.0, 100.0), "contents": {}}
+		_check(spawn.validate(sim).is_success, "%s can be added from the Library" % equipment_id)
+		_check(spawn.execute(sim).is_success, "%s is created" % equipment_id)
+		var plate := sim.state.get_object(spawn.created_object_id)
+		var pick := PickUpCommand.new()
+		pick.context = InteractionContext.new()
+		pick.context.source = plate.id
+		_check(not pick.validate(sim).is_success, "%s stays anchored: it cannot be picked up" % equipment_id)
+
+
+func _test_phase_status() -> void:
+	print("-- phase status labels")
+	var vessel := _vessel()
+	_check(PhaseStatus.describe(vessel, _db)["kind"] == "none", "an empty vessel has no phase status")
+	vessel.add_liquid("water", 50.0)
+	vessel.temperature_c = 22.0
+	_check(PhaseStatus.describe(vessel, _db)["kind"] == "none", "water at room temperature has no phase status")
+	vessel.temperature_c = 2.0
+	_check(PhaseStatus.describe(vessel, _db)["kind"] == "cold", "cold water is labelled cold")
+	vessel.add_solid("ice", 5.0)
+	vessel.temperature_c = 0.0
+	_check(PhaseStatus.describe(vessel, _db)["kind"] == "coexisting", "ice and water together are melting / freezing")
+	var frozen := _vessel()
+	frozen.add_solid("ice", 20.0)
+	frozen.temperature_c = -9.0
+	_check(PhaseStatus.describe(frozen, _db)["kind"] == "frozen", "only ice is frozen")
+	var molten := _vessel()
+	molten.liquids["tin"] = 2.0
+	molten.temperature_c = 250.0
+	_check(PhaseStatus.describe(molten, _db)["kind"] == "molten", "liquid tin is molten")
+	var partial := _vessel()
+	partial.liquids["tin"] = 1.0
+	partial.solids["tin"] = 3.0
+	partial.temperature_c = 231.9
+	_check(PhaseStatus.describe(partial, _db)["kind"] == "coexisting", "solid and liquid tin together are melting / freezing")
 
 
 # ---------------------------------------------------------------- helpers

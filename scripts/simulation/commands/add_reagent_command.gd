@@ -1,9 +1,7 @@
 class_name AddReagentCommand
 extends LabCommand
-## Adds one of the two classroom-demo reagents directly to a receiving vessel.
+## Adds an approved Library reagent (ChemicalDefinition.is_library_reagent) directly to a receiving vessel.
 ## This is a virtual teaching interaction, not a real-world lab procedure.
-
-const ALLOWED_REAGENTS: Array[String] = ["water", "ice", "sodium_chloride", "tin", "bismuth"]
 
 
 func command_name() -> String:
@@ -21,11 +19,11 @@ func validate(sim: LabSimulation) -> InteractionResult:
 	if target.vessel.is_closed_system:
 		return InteractionResult.failure("This vessel is closed. Return it to the open-system model before adding liquid or solid.")
 	var chemical_id := str(context.payload.get("chemical_id", ""))
-	if not ALLOWED_REAGENTS.has(chemical_id):
-		return InteractionResult.failure("Only the classroom reagents (water, ice, sodium chloride, tin, bismuth) can be added from the Library.")
 	var chemical := sim.database.get_chemical(chemical_id)
 	if chemical == null:
-		return InteractionResult.failure("That classroom reagent is not in the chemistry database.")
+		return InteractionResult.failure("That substance is not in the chemistry database.")
+	if not chemical.is_library_reagent():
+		return InteractionResult.failure("%s is not an approved Library reagent. Reaction products and unapproved substances cannot be added directly." % chemical.display_name)
 	var amount_value: Variant = context.payload.get("amount", 0.0)
 	if (typeof(amount_value) != TYPE_INT and typeof(amount_value) != TYPE_FLOAT) \
 			or not is_finite(float(amount_value)) or float(amount_value) <= 0.0:

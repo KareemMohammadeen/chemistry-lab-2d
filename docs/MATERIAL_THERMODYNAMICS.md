@@ -56,10 +56,14 @@ points are approximate. Only the eutectic temperature and the pure melting point
   and boiling-point elevation are not modelled, and the older aqueous boil clamp still applies to them.
 
 ## 5. Equipment
-Hot plate unchanged. The **cold plate** (`cold_plate_basic`) reuses the heater mechanism with
+Both plates are added from the Library (`library_spawnable`) and stay fixed to the bench. Hot plate otherwise unchanged. The **cold plate** (`cold_plate_basic`) reuses the heater mechanism with
 `min_surface_temperature_c` as its setpoint lower bound. Library allowlists were widened to include ice, tin,
-bismuth, carbon dioxide and the cold plate; these are one-line constants in `library_panel.gd`,
-`spawn_object_command.gd`, `add_reagent_command.gd`.
+bismuth, carbon dioxide and the cold plate; these are one-line constants in `ChemicalDefinition.is_library_reagent()` (one data rule; see CHEMICAL_DATABASE.md).
+
+Visual feedback: `PhaseStatus` classifies a vessel as molten, melting/freezing, frozen or cold; the view shows a text chip
+(not colour alone), a glowing pool for molten metal, chunks for solid metal, floating ice cubes and frost. Very small
+amounts are drawn at least 7 % of the vessel height (display only). A pre-existing rule that clamped any vessel to 100 degC
+(`boil_water` matched vessels without water) was fixed; without that fix nothing could be melted on the hot plate.
 
 ## 6. Undo/redo and save/load
 `fused_systems` is part of `VesselState.to_dictionary`/`from_dictionary`, so snapshot undo/redo and sessions carry it.
