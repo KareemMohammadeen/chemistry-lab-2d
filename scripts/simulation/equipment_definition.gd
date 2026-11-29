@@ -12,6 +12,9 @@ var material: String = ""
 var capacity_ml: float = 0.0
 var default_state: String = ""
 var movable: bool = true
+## An appliance fixed to the bench (movable false) can still be added from the Library:
+## it is placed once, stays anchored, and a vessel is then put on top of it.
+var library_spawnable: bool = false
 var interactions: PackedStringArray = PackedStringArray()
 var default_pour_ml: float = 0.0
 var default_solid_g: float = 0.0
@@ -42,6 +45,7 @@ static func from_dictionary(data: Dictionary) -> EquipmentDefinition:
 	equipment.capacity_ml = DataValue.number(data, "capacity_ml", 0.0)
 	equipment.default_state = str(data.get("default_state", ""))
 	equipment.movable = bool(data.get("movable", true))
+	equipment.library_spawnable = bool(data.get("library_spawnable", false))
 	for interaction in data.get("interactions", []):
 		equipment.interactions.append(str(interaction))
 	equipment.default_pour_ml = float(data.get("default_pour_ml", 0.0))
@@ -82,3 +86,8 @@ func point(point_name: String, fallback: Vector2) -> Vector2:
 	if parts.size() < 2:
 		return fallback
 	return Vector2(float(parts[0]), float(parts[1]))
+
+
+## True when the Library may create this item on the bench.
+func can_spawn_from_library() -> bool:
+	return movable or library_spawnable

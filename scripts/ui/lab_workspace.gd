@@ -106,6 +106,12 @@ func _process(delta: float) -> void:
 		return
 	var sim := _host.simulation
 	_sync_view_set(sim)
+	_apply_view_transforms(sim)
+
+
+## Pushes anchor, depth and transform from the simulation into every view. Also run right after the
+## state is replaced, so a rebuilt view is hit-testable at once instead of one frame later.
+func _apply_view_transforms(sim: LabSimulation) -> void:
 	for object_id in _views.keys():
 		var view: EquipmentView = _views[object_id]
 		var item := sim.state.get_object(str(object_id))
@@ -170,6 +176,7 @@ func _on_state_restored() -> void:
 		return
 	var state := _host.simulation.state
 	_sync_view_set(_host.simulation)
+	_apply_view_transforms(_host.simulation)
 	if _drag_id != "" and state.get_object(_drag_id) == null:
 		_drag_id = ""
 		_drag_tilt_target = 0.0

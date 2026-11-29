@@ -145,7 +145,8 @@ func _load_generated_chemical_series() -> void:
 				"simulation": {
 					"enabled": true,
 					"role": "classroom_reagent",
-					"scope": "generated classroom solution series"
+					"scope": "generated classroom solution series",
+					"library": false
 				}
 			}
 			var chemical := ChemicalDefinition.from_dictionary(payload)
@@ -290,6 +291,25 @@ func get_compound(compound_id: String) -> CompoundDefinition:
 
 func get_chemical(chemical_id: String) -> ChemicalDefinition:
 	return chemicals.get(chemical_id) as ChemicalDefinition
+
+
+## Ids of the substances the Library offers, in a stable order (category, then name).
+func library_reagents() -> Array:
+	var result: Array = []
+	for chemical_id in chemicals.keys():
+		var chemical := chemicals[chemical_id] as ChemicalDefinition
+		if chemical != null and chemical.is_library_reagent():
+			result.append(chemical)
+	result.sort_custom(func(a: ChemicalDefinition, b: ChemicalDefinition) -> bool:
+		if a.category != b.category:
+			return a.category < b.category
+		return a.display_name < b.display_name)
+	return result
+
+
+func is_library_reagent(chemical_id: String) -> bool:
+	var chemical := get_chemical(chemical_id)
+	return chemical != null and chemical.is_library_reagent()
 
 
 func get_equipment(equipment_id: String) -> EquipmentDefinition:

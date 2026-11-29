@@ -12,14 +12,20 @@ signal object_focus_requested(object_id: String)
 const REFRESH_INTERVAL_S := 0.5
 const GROUP_GAP_PX := 6
 ## Display titles for the data categories; an unknown category shows its own name.
-const CHEMICAL_GROUP_TITLES := {"solvent": "Solvents", "salt": "Salts", "dilute acid": "Acids", "dilute base": "Bases", "metal": "Metals", "phase change material": "Phase-change materials", "virtual gas": "Virtual gases"}
-const CHEMICAL_GROUP_ORDER: Array = ["solvent", "phase change material", "salt", "metal", "dilute acid", "dilute base", "virtual gas"]
+const CHEMICAL_GROUP_TITLES := {
+	"solvent": "Solvents", "phase change material": "Phase-change materials", "salt": "Salts", "metal": "Metals",
+	"dilute acid": "Dilute acids", "weak_acid": "Weak acids", "acid": "Solid acids", "dilute base": "Dilute bases",
+	"carbonate": "Carbonates", "dilute salt solution": "Salt solutions", "salt solution": "Salt solutions",
+	"alcohol": "Alcohols", "sugar": "Sugars", "carbohydrate": "Sugars", "polymer": "Polymers", "mineral": "Minerals",
+	"mixture": "Household mixtures", "virtual gas": "Virtual gases"}
+const CHEMICAL_GROUP_ORDER: Array = ["solvent", "phase change material", "metal", "salt", "dilute salt solution", "salt solution",
+	"carbonate", "dilute acid", "weak_acid", "acid", "dilute base", "alcohol", "sugar", "carbohydrate", "polymer", "mineral",
+	"mixture", "virtual gas"]
 const EQUIPMENT_GROUP_TITLES := {"vessel": "Glassware", "appliance": "Heating and cooling", "tool": "Instruments"}
 const EQUIPMENT_GROUP_ORDER: Array = ["vessel", "appliance", "tool"]
 ## Equipment whose style is listed here is a container for reagents, shown through the reagent cards.
 const HIDDEN_EQUIPMENT_STYLES: Array = ["bottle"]
-## The classroom-facing Library deliberately exposes only this safe teaching subset.
-const CLASSROOM_CHEMICAL_IDS: Array[String] = ["water", "ice", "sodium_chloride", "tin", "bismuth", "carbon_dioxide"]
+## Equipment shown in the Library. Reagents come from the data (ChemicalDefinition.is_library_reagent).
 const CLASSROOM_EQUIPMENT_IDS: Array[String] = ["beaker_250ml", "erlenmeyer_flask_250ml", "test_tube_20ml", "thermometer_general", "dropper_3ml", "hot_plate_basic", "cold_plate_basic"]
 const SAFE_REFERENCE_COMPOUND_IDS: Array[String] = ["glucose", "sucrose", "starch"]
 const LEARNING_GUIDE_PATH := "res://data/learning/learning_guide.json"
@@ -116,11 +122,7 @@ func _build() -> void:
 	guided_button.pressed.connect(_on_guided_experiment_pressed)
 	content_box.add_child(guided_button)
 
-	var classroom_chemicals: Array = []
-	for chemical_id in CLASSROOM_CHEMICAL_IDS:
-		var chemical: ChemicalDefinition = database.get_chemical(chemical_id)
-		if chemical != null:
-			classroom_chemicals.append(chemical)
+	var classroom_chemicals: Array = database.library_reagents()
 	var by_group := _group_by(classroom_chemicals, func(item: Variant) -> String: return (item as ChemicalDefinition).category)
 	var reagent_count := 0
 	for group in _ordered_groups(by_group, CHEMICAL_GROUP_ORDER):
@@ -153,20 +155,9 @@ func _build() -> void:
 	subtitle_label.text = "%d classroom reagents  •  %d instruments  •  118 read-only elements\n%s — %s\n%s" % [reagent_count, equipment_count, profile_label, subject_label, mapping_note]
 
 
+## Every classroom instrument is always offered. The grade profile only changes the curriculum text:
+## filtering the instruments by grade used to hide the hot plate (and now the cooling plate) entirely.
 func _equipment_ids_for_current_profile() -> Array[String]:
-	if _curriculum_profile.is_empty():
-		return CLASSROOM_EQUIPMENT_IDS.duplicate()
-	var preview_data := JsonDataLoader.load_dictionary(TEACHER_PREVIEWS_PATH)
-	for preview_value in preview_data.get("grade_previews", []):
-		var preview: Dictionary = preview_value
-		if str(preview.get("profile_id", "")) != str(_curriculum_profile.get("id", "")):
-			continue
-		var selected: Array[String] = []
-		for raw_id in preview.get("equipment_ids", []):
-			var equipment_id := str(raw_id)
-			if CLASSROOM_EQUIPMENT_IDS.has(equipment_id) and not selected.has(equipment_id):
-				selected.append(equipment_id)
-		return selected if not selected.is_empty() else CLASSROOM_EQUIPMENT_IDS.duplicate()
 	return CLASSROOM_EQUIPMENT_IDS.duplicate()
 
 
@@ -282,7 +273,7 @@ func _build_learning_guide_text(data: Dictionary) -> String:
 	output += "[b]Materials available in this classroom demo[/b]\n"
 	for material_value in data.get("materials", []):
 		var material: Dictionary = material_value
-		if not CLASSROOM_CHEMICAL_IDS.has(str(material.get("id", ""))) and not SAFE_REFERENCE_COMPOUND_IDS.has(str(material.get("id", ""))):
+		if not _host.database.is_library_reagent(str(material.get("id", ""))) and not SAFE_REFERENCE_COMPOUND_IDS.has(str(material.get("id", ""))):
 			continue
 		output += "[b]%s (%s)[/b] — %s\n" % [str(material.get("name", "")), str(material.get("formula", "")), str(material.get("concept", ""))]
 		output += "%s\n" % str(material.get("explanation", ""))

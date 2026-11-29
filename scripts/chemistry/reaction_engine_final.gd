@@ -242,6 +242,12 @@ func _execute_boiling_reaction(reaction: ReactionDefinition, vessel: VesselState
 	result.reaction_name = reaction.display_name
 	result.reaction_type = reaction.type
 	result.progress = _reaction_progress(reaction, vessel, dt)
+	# Boiling of water needs water. Without this check an empty beaker, or one holding only metals,
+	# "boiled" at 100 degC and could never be heated any further.
+	if AcidBase.aqueous_volume_ml(vessel, _db) <= 0.0:
+		result.status = ReactionResult.Status.NOT_MATCHED
+		result.message = "There is no water in the vessel to boil."
+		return result
 	if vessel.temperature_c + 1.0e-6 < DEFAULT_BOILING_POINT_C:
 		result.status = ReactionResult.Status.NOT_MATCHED
 		result.message = "The liquid has not yet reached its boiling point."

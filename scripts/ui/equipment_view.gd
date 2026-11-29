@@ -39,6 +39,22 @@ const STEAM_WISP_COUNT := 4
 const CONVECTION_PARTICLES := 10
 const SPECKLE_COUNT := 12
 const ELLIPSE_STEPS := 28
+## A small amount of liquid or solid is drawn at least this tall (fraction of the vessel) so 20 g of
+## molten metal does not shrink to one pixel. Display only: graduations and amounts come from VesselState.
+const MIN_DISPLAY_LEVEL := 0.07
+const MOLTEN_WARM := Color("#FFB45A")
+const MOLTEN_GLOW_START_C := 100.0
+const MOLTEN_GLOW_FULL_C := 300.0
+const ICE_FILL := Color(0.74, 0.91, 1.0, 0.86)
+const ICE_EDGE := Color(1.0, 1.0, 1.0, 0.95)
+const FROST_DOTS := 18
+const FROST_BELOW_C := 3.0
+const PHASE_CHIP_COLORS := {
+	"molten": Color("#F08A3C"),
+	"coexisting": Color("#7FD6E8"),
+	"frozen": Color("#9CCBF5"),
+	"cold": Color("#9CCBF5"),
+}
 const GLASS_TINT := Color(0.85, 0.93, 0.97)
 const PLATE_GLOW := Color("#F0A04B")
 const PLATE_CHILL := Color("#6FB8F0")
@@ -84,6 +100,7 @@ var _label_key: String = "?"
 var _label_lines: Array = []
 var _plate_style: StyleBoxFlat = _make_plate_style()
 var _chip_style: StyleBoxFlat = _make_chip_style()
+var _phase_chip_styles: Dictionary = {}
 
 
 func bind(sim: LabSimulation, new_object_id: String) -> void:
@@ -202,7 +219,10 @@ func _ease_vessel(vessel: VesselState, delta: float) -> void:
 
 
 func _target_level(vessel: VesselState) -> float:
-	return clampf(vessel.liquid_volume_ml() / maxf(vessel.capacity_ml, 1.0), 0.0, 1.0)
+	var level := clampf(vessel.liquid_volume_ml() / maxf(vessel.capacity_ml, 1.0), 0.0, 1.0)
+	if vessel.liquid_volume_ml() > MIN_VISIBLE_ML:
+		level = maxf(level, MIN_DISPLAY_LEVEL)
+	return level
 
 
 func _solid_volume_ml(vessel: VesselState) -> float:
@@ -324,6 +344,8 @@ func _draw_vessel_body(vessel: VesselState) -> void:
 		if vessel.has_gas():
 			_draw_virtual_gas_particles(top)
 	_draw_glass_details(top)
+	if vessel != null:
+		_draw_frost(top, vessel)
 	if vessel != null and vessel.is_closed_system:
 		_draw_virtual_stopper(top)
 	_draw_graduations()
@@ -404,6 +426,9 @@ func _draw_contents(vessel: VesselState) -> void:
 
 
 func _draw_liquid(level_height: float, vessel: VesselState, heat: float) -> void:
+	if _liquid_is_molten(vessel):
+		_draw_molten_pool(level_height, vessel)
+		return
 	var body := VesselGeometry.slice_polygon(_profile, 0.0, level_height)
 	var deep := _shown_color.darkened(0.22)
 	var light := _shown_color.lightened(0.08)
@@ -461,15 +486,123 @@ func _draw_bubbles(level_height: float) -> void:
 		draw_arc(Vector2(x, -bubble_height), radius, 0.0, TAU, 12, Color(1.0, 1.0, 1.0, 0.6), 1.0, true)
 
 
+## True when the liquid is a molten metal: its chemical is a solid at room temperature.
+func _liquid_is_molten(vessel: VesselState) -> bool:
+	for chemical_id in vessel.liquids.keys():
+		var chemical := _sim.database.get_chemical(str(chemical_id))
+		if chemical != null and chemical.state == "solid" and float(vessel.liquids[chemical_id]) > 0.0:
+			return true
+	return false
+
+
+func _is_ice_like(chemical: ChemicalDefinition) -> bool:
+	return chemical.state == "solid" and chemical.thermal_family_id != "" and chemical.category == "phase change material"
+
+
+func _only_ice_like(vessel: VesselState) -> bool:
+	if vessel.solids.is_empty():
+		return false
+	for chemical_id in vessel.solids.keys():
+		var chemical := _sim.database.get_chemical(str(chemical_id))
+		if chemical == null or not _is_ice_like(chemical):
+			return false
+	return true
+
+
+## Molten metal: a bright mirror-like pool that warms toward orange as it gets hotter.
+func _draw_molten_pool(level_height: float, vessel: VesselState) -> void:
+	var glow := clampf((vessel.temperature_c - MOLTEN_GLOW_START_C) / (MOLTEN_GLOW_FULL_C - MOLTEN_GLOW_START_C), 0.0, 1.0) * 0.65
+	var base := Color(_shown_color.r, _shown_color.g, _shown_color.b, 1.0)
+	var top_color := base.lightened(0.2).lerp(MOLTEN_WARM, glow)
+	var deep_color := base.darkened(0.42).lerp(MOLTEN_WARM.darkened(0.35), glow)
+	var body := VesselGeometry.slice_polygon(_profile, 0.0, level_height)
+	var colors := PackedColorArray()
+	for point in body:
+		var vertical := clampf(-point.y / maxf(level_height, 0.01), 0.0, 1.0)
+		colors.append(deep_color.lerp(top_color, vertical))
+	draw_polygon(body, colors)
+	var surface_width := VesselGeometry.half_width_at(_profile, level_height)
+	var surface := _ellipse(Vector2(0.0, -level_height), surface_width, RIM_HEIGHT * 0.85)
+	draw_colored_polygon(surface, top_color.lightened(0.2))
+	draw_polyline(_closed(surface), Color(1.0, 1.0, 1.0, 0.75), 1.4, true)
+	# A slow moving highlight and a few glints make the surface read as liquid metal.
+	var time_s := _seconds()
+	for index in range(4):
+		var x := sin(time_s * 0.7 + float(index) * 2.1) * surface_width * 0.62
+		draw_circle(Vector2(x, -level_height - 0.5), 1.6, Color(1.0, 1.0, 1.0, 0.55 + 0.25 * sin(time_s * 2.0 + float(index))))
+	draw_line(Vector2(-surface_width * 0.55, -level_height * 0.8), Vector2(-surface_width * 0.55, -level_height * 0.25), Color(1.0, 1.0, 1.0, 0.35), 1.2, true)
+	if glow > 0.1:
+		for layer in range(2):
+			draw_colored_polygon(_ellipse(Vector2(0.0, -level_height - 3.0 - float(layer) * 4.0), surface_width * (0.95 - 0.2 * float(layer)), 5.0),
+				Color(MOLTEN_WARM, 0.10 * glow))
+
+
+## Ice: translucent blue-white cubes. They float at the water surface when there is water,
+## and rest on the bottom when there is none.
+func _draw_ice_cubes(mass_g: float, seed_value: float, solid_height: float, water_level_height: float) -> void:
+	var count := clampi(int(ceil(mass_g / 4.0)), 2, 9)
+	for index in range(count):
+		var size := 6.5 + _hash01(index, seed_value + 3.3) * 5.0
+		var angle := (_hash01(index, seed_value + 9.1) - 0.5) * 0.7
+		var y := 0.0
+		if water_level_height > 0.0:
+			y = water_level_height - size * 0.45
+		else:
+			y = maxf(size * 0.6, solid_height * (0.25 + _hash01(index, seed_value + 5.7) * 0.5))
+		var reach := maxf(VesselGeometry.half_width_at(_profile, maxf(y, 1.0)) * 0.78 - size, 0.0)
+		var x := (_hash01(index, seed_value + 1.7) * 2.0 - 1.0) * reach
+		var corners := PackedVector2Array()
+		for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+			corners.append(Vector2(x, -y) + (corner * size * 0.5).rotated(angle))
+		draw_colored_polygon(corners, ICE_FILL)
+		draw_polyline(_closed(corners), ICE_EDGE, 1.2, true)
+		draw_line(corners[0].lerp(corners[1], 0.2), corners[0].lerp(corners[3], 0.5), Color(1.0, 1.0, 1.0, 0.85), 1.0, true)
+
+
+## Solid metal: angular chunks with a bright facet, so a pile of tin reads as metal and not as sand.
+func _draw_metal_chunks(mass_g: float, metal_color: Color, seed_value: float, solid_height: float, temperature_c: float) -> void:
+	var count := clampi(int(ceil(mass_g / 2.0)), 3, 14)
+	var warm := clampf((temperature_c - 60.0) / 240.0, 0.0, 1.0) * 0.35
+	var tone := Color(metal_color.r, metal_color.g, metal_color.b, 1.0).lerp(MOLTEN_WARM, warm)
+	for index in range(count):
+		var size := 3.2 + _hash01(index, seed_value + 2.2) * 3.6
+		var y := solid_height * (0.12 + _hash01(index, seed_value + 6.4) * 0.7) + size * 0.5
+		var reach := maxf(VesselGeometry.half_width_at(_profile, y) * 0.8 - size, 0.0)
+		var x := (_hash01(index, seed_value + 8.8) * 2.0 - 1.0) * reach
+		var angle := _hash01(index, seed_value + 4.4) * TAU
+		var corners := PackedVector2Array()
+		for step in range(5):
+			var radius := size * (0.75 + 0.3 * _hash01(index * 5 + step, seed_value))
+			corners.append(Vector2(x, -y) + Vector2(radius, 0.0).rotated(angle + TAU * float(step) / 5.0))
+		draw_colored_polygon(corners, tone.darkened(0.12))
+		draw_polyline(_closed(corners), tone.darkened(0.4), 1.0, true)
+		draw_line(corners[0], corners[1], Color(1.0, 1.0, 1.0, 0.7), 1.2, true)
+
+
+## Frost on the glass of a vessel whose contents are near or below freezing.
+func _draw_frost(top: float, vessel: VesselState) -> void:
+	if vessel.is_empty() or vessel.temperature_c > FROST_BELOW_C:
+		return
+	for index in range(FROST_DOTS):
+		var y := top * (0.08 + _hash01(index, 31.7) * 0.8)
+		var wall := VesselGeometry.half_width_at(_profile, y)
+		var side := -1.0 if index % 2 == 0 else 1.0
+		var x := side * wall * (0.9 + _hash01(index, 8.1) * 0.08)
+		draw_circle(Vector2(x, -y), 0.9 + _hash01(index, 2.9) * 1.1, Color(0.92, 0.98, 1.0, 0.6))
+
+
 func _draw_solid(vessel: VesselState) -> void:
 	var fraction := clampf(_shown_solid_ml / maxf(vessel.capacity_ml, 1.0), 0.0, 1.0)
-	var solid_height := maxf(VesselGeometry.height_for_fraction(_profile, fraction), 2.0)
+	var solid_height := maxf(VesselGeometry.height_for_fraction(_profile, fraction),
+		VesselGeometry.height_for_fraction(_profile, MIN_DISPLAY_LEVEL))
+	var only_ice := _only_ice_like(vessel)
 	var body := VesselGeometry.slice_polygon(_profile, 0.0, solid_height)
 	var colors := PackedColorArray()
 	for point in body:
 		var vertical := clampf(-point.y / solid_height, 0.0, 1.0)
 		colors.append(last_solid_color.darkened(0.34).lerp(last_solid_color.darkened(0.08), vertical))
-	draw_polygon(body, colors)
+	if not only_ice:
+		draw_polygon(body, colors)
 
 	# Show each undissolved substance with its own colour. The bed remains display-only;
 	# mass, dissolution and precipitation continue to come exclusively from VesselState.
@@ -484,6 +617,13 @@ func _draw_solid(vessel: VesselState) -> void:
 	for chemical_index in range(chemical_ids.size()):
 		var chemical_id := str(chemical_ids[chemical_index])
 		var chemical := _sim.database.get_chemical(chemical_id)
+		if chemical != null and _is_ice_like(chemical):
+			_draw_ice_cubes(float(vessel.solids[chemical_id]), float(chemical_index + 1) * 7919.0, solid_height,
+				VesselGeometry.height_for_fraction(_profile, _shown_level) if vessel.has_liquid() else -1.0)
+			continue
+		if chemical != null and chemical.category == "metal":
+			_draw_metal_chunks(float(vessel.solids[chemical_id]), chemical.color, float(chemical_index + 1) * 7919.0, solid_height, vessel.temperature_c)
+			continue
 		var grain_color := last_solid_color if chemical == null else chemical.color
 		grain_color = Color(grain_color.r, grain_color.g, grain_color.b, 1.0)
 		var share := maxf(float(vessel.solids[chemical_id]), 0.0) / total_mass
@@ -697,24 +837,53 @@ func _draw_hot_plate(item: LabObject) -> void:
 		HORIZONTAL_ALIGNMENT_LEFT, width * 2.0 - 96.0, FONT_SIZE_SMALL, LabColors.TEXT_ON_DARK)
 
 
-## Hot things are labelled with text as well as colour (Design Bible, accessibility rule).
+## Hot, cold and changing things are labelled with text as well as colour (Design Bible, accessibility
+## rule). A phase state (molten, melting / freezing, frozen, cold) takes priority over the plain HOT label.
 func _draw_hot_label(item: LabObject) -> void:
-	var threshold := _sim.database.constant("temperature_hot_label_c", 60.0)
-	var temperature := -INF
-	if item.vessel != null and not item.vessel.is_empty():
-		temperature = item.vessel.temperature_c
-	elif _equipment.is_heater():
-		temperature = item.surface_temperature_c
-	if temperature < threshold:
-		return
-	var text := "HOT  %.0f °C" % temperature
+	var text := ""
+	var style: StyleBoxFlat = _chip_style
+	if item.vessel != null:
+		var phase := PhaseStatus.describe(item.vessel, _sim.database)
+		var kind := str(phase["kind"])
+		if kind != "none":
+			text = str(phase["text"])
+			style = _phase_chip_style(kind)
+	if text.is_empty():
+		var threshold := _sim.database.constant("temperature_hot_label_c", 60.0)
+		var temperature := -INF
+		if item.vessel != null and not item.vessel.is_empty():
+			temperature = item.vessel.temperature_c
+		elif _equipment.is_heater():
+			# The vessel standing on a plate carries its own label; two chips would overlap.
+			if _has_vessel_on(item.id):
+				return
+			temperature = item.surface_temperature_c
+		if temperature < threshold:
+			return
+		text = "HOT  %.0f °C" % temperature
 	var font := ThemeDB.fallback_font
 	var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE_SMALL)
 	var top := -visual_height() - 22.0 - (CAP_HEIGHT if _equipment.style() == "bottle" else 0.0)
 	var box := Rect2(-text_size.x * 0.5 - 8.0, top - text_size.y + 2.0, text_size.x + 16.0, text_size.y + 6.0)
-	draw_style_box(_chip_style, box)
+	draw_style_box(style, box)
 	draw_string(font, Vector2(box.position.x + 8.0, box.position.y + text_size.y - 2.0), text,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE_SMALL, LabColors.INK)
+
+
+func _has_vessel_on(support_id: String) -> bool:
+	for other in _sim.state.objects.values():
+		if (other as LabObject).supported_by == support_id:
+			return true
+	return false
+
+
+func _phase_chip_style(kind: String) -> StyleBoxFlat:
+	if not _phase_chip_styles.has(kind):
+		var chip := StyleBoxFlat.new()
+		chip.bg_color = PHASE_CHIP_COLORS.get(kind, LabColors.WARNING)
+		chip.set_corner_radius_all(6)
+		_phase_chip_styles[kind] = chip
+	return _phase_chip_styles[kind]
 
 
 func _draw_marks() -> void:

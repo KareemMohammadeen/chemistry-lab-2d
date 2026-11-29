@@ -58,3 +58,7 @@ Format: ID - decision - reason - alternatives considered.
 
 **D-025 Legacy `ReactionEngine` deprecated.** Kept until Phase 2, not extended. `phase_change` reaction definitions are no longer stepped ambiently; `PhaseChangeSystem` handles them.
 
+**D-026 One data rule for Library reagents.** `ChemicalDefinition.is_library_reagent()` decides what the Library shows and what drops and commands accept. Three hand-written lists had drifted apart and refused substances the Library displayed. Alternative: keep per-file lists, rejected.
+
+**D-027 Appliances are added once and stay anchored.** `library_spawnable` lets the Library create a fixed appliance (movable false). A plate that moves under a vessel would need to carry its contents; anchoring is simpler and matches a real bench.
+

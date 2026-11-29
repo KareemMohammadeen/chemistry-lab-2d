@@ -37,6 +37,10 @@ func _ready() -> void:
 	_test_snapshot_round_trip()
 	_test_cooling_plate_command()
 	_test_freeze_on_cooling_plate()
+	_test_dry_solids_heat_past_100_on_a_hot_plate()
+	_test_library_reagent_rule()
+	_test_plates_can_be_added_but_not_moved()
+	_test_phase_status()
 	print("\n%d check(s), %d failure(s)" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -134,7 +138,7 @@ func _test_solver_conservation_random() -> void:
 		var solved := MeltEquilibrium.solve(entries, capacity, before)
 		var after := MeltEquilibrium.enthalpy_j(entries, capacity, solved)
 		worst = maxf(worst, absf(after - before) / maxf(absf(before), 1.0))
-	_check(worst < 1.0e-9, "solver conserves enthalpy over random states (worst relative error %e)" % worst)
+	_check(worst < 1.0e-9, "solver conserves enthalpy over random states (worst relative error %s)" % String.num_scientific(worst))
 
 
 func _test_binary_system_geometry() -> void:
@@ -182,6 +186,7 @@ func _test_ice_melts_with_latent_heat() -> void:
 	_check(_has_event(events, "melting"), "a partial-melt observation is emitted")
 	# Lots of heat: all melted, mass conserved, water volume uses the liquid density.
 	vessel.temperature_c = 40.0
+	capacity = 500.0  # a larger body: 500 J/K x 40 K = 20 kJ exceeds the 12.2 kJ needed to melt the rest
 	events = PhaseChangeSystem.step(vessel, _db, capacity, 22.0, 0.1)
 	_check(not vessel.solids.has("ice"), "all of the ice melted")
 	_near(float(vessel.liquids["water"]) * _db.liquid_density_g_ml("water"), 50.0, 1e-6, "melted water mass equals the ice mass")
@@ -253,6 +258,9 @@ func _test_closed_vessel_equilibrium() -> void:
 	var density := _db.liquid_density_g_ml("water")
 	var mass_before := 50.0 * density
 	var temperature_before := vessel.temperature_c
+	# The solver fixes the headspace at the liquid volume before the step; the liquid that
+	# evaporates (about 0.06 mL here) is not added back within the same step.
+	var headspace_before_l := vessel.headspace_l()
 	PhaseChangeSystem.step(vessel, _db, capacity, 22.0, 0.1)
 	var vapour_mol := float(vessel.gases.get("water_vapor", 0.0))
 	_check(vapour_mol > 0.0, "a hot sealed vessel fills with water vapour")
@@ -260,7 +268,7 @@ func _test_closed_vessel_equilibrium() -> void:
 	var liquid_g := float(vessel.liquids["water"]) * density
 	_near(liquid_g + vapour_mol * 18.015, mass_before, 1e-6, "mass is conserved between liquid and vapour")
 	var profile := _db.get_chemical("water").thermal
-	var expected_mol := profile.vapor_pressure_kpa(vessel.temperature_c) * vessel.headspace_l() \
+	var expected_mol := profile.vapor_pressure_kpa(vessel.temperature_c) * headspace_before_l \
 		/ (ThermalProfile.GAS_CONSTANT_J_PER_MOL_K * (vessel.temperature_c + ThermalProfile.KELVIN_OFFSET))
 	_near(vapour_mol, expected_mol, expected_mol * 1.0e-6, "the vapour amount equals the saturation amount")
 	_near(capacity * (temperature_before - vessel.temperature_c), vapour_mol * 18.015 * WATER_VAPORISATION_J_PER_G, 1e-4,
@@ -450,6 +458,7 @@ func _test_freeze_on_cooling_plate() -> void:
 	var minimum_temperature := 100.0
 	var frozen_at_end := false
 	var worst_mass_error := 0.0
+	var water_mass_g := 50.0 * _db.liquid_density_g_ml("water")  # 50 mL of liquid water, not 50 g
 	for _step in range(9000):
 		sim.step(0.1)
 		var vessel := beaker.vessel
@@ -458,13 +467,111 @@ func _test_freeze_on_cooling_plate() -> void:
 		var ice_g := float(vessel.solids.get("ice", 0.0))
 		if ice_g > 0.5 and liquid_g > 0.5 and absf(vessel.temperature_c) < 0.05:
 			plateau_steps += 1
-		worst_mass_error = maxf(worst_mass_error, absf(liquid_g + ice_g - 50.0))
-		frozen_at_end = liquid_g < 1e-6 and ice_g > 49.9
-	_check(worst_mass_error < 1.0e-6, "the water plus ice mass stays constant while freezing (worst error %e g)" % worst_mass_error)
+		worst_mass_error = maxf(worst_mass_error, absf(liquid_g + ice_g - water_mass_g))
+		frozen_at_end = liquid_g < 1e-6 and ice_g > water_mass_g - 0.01
+	_check(worst_mass_error < 1.0e-6, "the water plus ice mass stays constant while freezing (worst error %s g)" % String.num_scientific(worst_mass_error))
 	_check(plateau_steps > 50, "the temperature plateaus at 0 degC while the water freezes (%d steps)" % plateau_steps)
 	_check(frozen_at_end, "all of the water has frozen after enough time")
 	_check(minimum_temperature < -1.0, "the ice keeps cooling below 0 degC once frozen (%.2f)" % minimum_temperature)
 	_check(LabSessionStore._validate_snapshot(sim.capture_snapshot(), _db).is_empty(), "the frozen state validates for saving")
+
+
+func _test_dry_solids_heat_past_100_on_a_hot_plate() -> void:
+	print("-- tin and bismuth on a hot plate (full simulation steps)")
+	var sim := LabSimulation.new(_db)
+	var plate := sim.spawn_object("hot_plate_basic", Vector2(0.0, 0.0))
+	var beaker := sim.spawn_object("beaker_250ml", Vector2(0.0, -60.0), {"solids": {"tin": 10.0, "bismuth": 10.0}})
+	beaker.supported_by = plate.id
+	plate.target_temperature_c = 300.0
+	plate.power_on = true
+	var peak := 0.0
+	var melted_at := -1.0
+	for step in range(3000):
+		sim.step(0.1)
+		peak = maxf(peak, beaker.vessel.temperature_c)
+		if melted_at < 0.0 and beaker.vessel.liquids.has("tin"):
+			melted_at = beaker.vessel.temperature_c
+	_check(peak > 250.0, "a vessel with no water is not clamped at 100 degC by the boiling rule (peak %.1f)" % peak)
+	_check(melted_at > 130.0 and melted_at < 200.0, "tin and bismuth start to melt near the eutectic (%.1f degC)" % melted_at)
+	_check(beaker.vessel.solids.is_empty() and beaker.vessel.liquids.has("tin") and beaker.vessel.liquids.has("bismuth"), "both metals end up liquid")
+	_check(bool(beaker.vessel.fused_systems.get("tin_bismuth", false)), "the pair is recorded as melted together")
+	# The boiling rule still works for water and says nothing without it.
+	var empty := sim.spawn_object("beaker_250ml", Vector2(300.0, 0.0), {})
+	empty.vessel.temperature_c = 150.0
+	var events: Array = sim.engine.step_vessel(empty.vessel, 0.1, 0.0)
+	_check(events.is_empty() and empty.vessel.temperature_c > 149.0, "an empty vessel does not boil (%.1f degC, %d events)" % [empty.vessel.temperature_c, events.size()])
+
+
+func _test_library_reagent_rule() -> void:
+	print("-- Library reagent rule (single source for the Library, drops and commands)")
+	for id in ["water", "ice", "sodium_chloride", "tin", "bismuth", "ethanol", "zinc", "magnesium", "sugar", "vinegar",
+			"sodium_bicarbonate", "citric_acid", "glycerol", "carbon_dioxide", "hydrochloric_acid_0_1m"]:
+		_check(_db.is_library_reagent(id), "%s can be taken from the Library" % id)
+	for id in ["hydrogen_gas", "water_vapor", "oxygen_gas", "magnesium_oxide", "sodium_acetate", "zinc_chloride", "nothing_here"]:
+		_check(not _db.is_library_reagent(id), "%s is not offered by the Library" % id)
+	var offered := _db.library_reagents()
+	_check(offered.size() >= 40 and offered.size() <= 80, "the Library offers a few dozen substances, not the whole catalogue (%d)" % offered.size())
+	var generated: Array = []
+	for chemical in offered:
+		if not (chemical as ChemicalDefinition).offered_in_library or (chemical as ChemicalDefinition).id.begins_with("sodium_chloride_0_"):
+			generated.append((chemical as ChemicalDefinition).id)
+	_check(generated.is_empty(), "no bulk-generated concentration entry is offered (%s)" % str(generated))
+	var sim := LabSimulation.new(_db)
+	var beaker := sim.spawn_object("beaker_250ml", Vector2(0.0, 0.0))
+	for id in ["ethanol", "zinc", "sugar", "tin", "ice"]:
+		var command := AddReagentCommand.new()
+		command.context = InteractionContext.new()
+		command.context.source = beaker.id
+		command.context.payload = {"chemical_id": id, "amount": 5.0}
+		_check(command.validate(sim).is_success, "AddReagentCommand accepts %s" % id)
+	var refused := AddReagentCommand.new()
+	refused.context = InteractionContext.new()
+	refused.context.source = beaker.id
+	refused.context.payload = {"chemical_id": "magnesium_oxide", "amount": 5.0}
+	_check(not refused.validate(sim).is_success, "AddReagentCommand refuses a reaction product")
+
+
+func _test_plates_can_be_added_but_not_moved() -> void:
+	print("-- plates: added from the Library, then anchored")
+	var sim := LabSimulation.new(_db)
+	for equipment_id in ["hot_plate_basic", "cold_plate_basic"]:
+		var spawn := SpawnObjectCommand.new()
+		spawn.context = InteractionContext.new()
+		spawn.context.payload = {"equipment_id": equipment_id, "position": Vector2(100.0, 100.0), "contents": {}}
+		_check(spawn.validate(sim).is_success, "%s can be added from the Library" % equipment_id)
+		_check(spawn.execute(sim).is_success, "%s is created" % equipment_id)
+		var plate := sim.state.get_object(spawn.created_object_id)
+		var pick := PickUpCommand.new()
+		pick.context = InteractionContext.new()
+		pick.context.source = plate.id
+		_check(not pick.validate(sim).is_success, "%s stays anchored: it cannot be picked up" % equipment_id)
+
+
+func _test_phase_status() -> void:
+	print("-- phase status labels")
+	var vessel := _vessel()
+	_check(PhaseStatus.describe(vessel, _db)["kind"] == "none", "an empty vessel has no phase status")
+	vessel.add_liquid("water", 50.0)
+	vessel.temperature_c = 22.0
+	_check(PhaseStatus.describe(vessel, _db)["kind"] == "none", "water at room temperature has no phase status")
+	vessel.temperature_c = 2.0
+	_check(PhaseStatus.describe(vessel, _db)["kind"] == "cold", "cold water is labelled cold")
+	vessel.add_solid("ice", 5.0)
+	vessel.temperature_c = 0.0
+	_check(PhaseStatus.describe(vessel, _db)["kind"] == "coexisting", "ice and water together are melting / freezing")
+	var frozen := _vessel()
+	frozen.add_solid("ice", 20.0)
+	frozen.temperature_c = -9.0
+	_check(PhaseStatus.describe(frozen, _db)["kind"] == "frozen", "only ice is frozen")
+	var molten := _vessel()
+	molten.liquids["tin"] = 2.0
+	molten.temperature_c = 250.0
+	_check(PhaseStatus.describe(molten, _db)["kind"] == "molten", "liquid tin is molten")
+	var partial := _vessel()
+	partial.liquids["tin"] = 1.0
+	partial.solids["tin"] = 3.0
+	partial.temperature_c = 231.9
+	_check(PhaseStatus.describe(partial, _db)["kind"] == "coexisting", "solid and liquid tin together are melting / freezing")
 
 
 # ---------------------------------------------------------------- helpers

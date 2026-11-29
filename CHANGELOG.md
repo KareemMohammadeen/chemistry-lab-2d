@@ -1,9 +1,21 @@
-## Phase 1: thermal properties and phase changes (2026-11-28) - NOT run in Godot
+## Phase 1 gameplay fixes (2026-11-29) - verified in Godot 4.7.2 (headless suites and a scripted UI session under xvfb)
+Reported: could not add materials to beakers, cold plate unusable, nothing looked like it melted. Causes found by driving the real UI:
+- **Three hand-written reagent lists** (Library, drop handler, add/spawn commands) disagreed; the drop handler in `interaction_controller.gd` still allowed only water, sodium chloride and CO2, so ice, tin and bismuth were refused even though the Library showed them. All four now use one data rule, `ChemicalDefinition.is_library_reagent()` (`simulation.enabled`, role `classroom_reagent`, gases need `max_virtual_addition_mol`, generated concentration series are excluded with `simulation.library: false`). The Library now offers 47 substances (was 3 to 6).
+- **Plates could not be added**: `movable: false` also blocked spawning, so the cooling plate (and any extra hot plate) was refused with "cannot be placed on the workbench". New `library_spawnable` flag: plates can be added but stay anchored (cannot be picked up).
+- **Nothing could be heated above 100 degC** (pre-existing): the legacy `boil_water` rule matched a vessel with no water, clamped it to 100 degC and printed "The liquid is boiling". It now requires aqueous liquid. This is why tin and bismuth never melted on the hot plate.
+- **Grade profile hid the plates**: the Library filtered instruments by grade and no grade listed a hot plate; all classroom instruments are now always offered.
+- **Visuals**: new `PhaseStatus` (molten / melting-freezing / frozen / cold) drives a labelled chip (MOLTEN 293 degC, FROZEN -9 degC), molten metal is drawn as a glowing mirror pool, solid metal as chunks, ice as floating cubes, frost on cold glass; small amounts get a minimum visible height (display only); the plate's own HOT chip is hidden when a vessel stands on it.
+- **Inspector**: a long property value (e.g. "Physical mixture of Tin and Bismuth ...") squeezed the name column to one letter per line; it is now shown under its name.
+- Tests: `run_phase_change_tests.tscn` 162/0 (new: Library rule, plates, phase status, hot-plate heating), `run_simulation_tests.tscn` 301/0, new `tests/gameplay_probe.tscn` (scripted UI session, 0 failures). `ui_probe.tscn` still has the one failure that exists before Phase 1.
+
+## Phase 1: thermal properties and phase changes (2026-11-28) - verified headless in Godot 4.7.2
 - New per-material thermal profiles (`ThermalProfile`), energy-conserving `PhaseChangeSystem` (melting, freezing, boiling, evaporation, condensation), Sn-Bi eutectic fusing (`BinaryMeltSystem`), cold plate, `fused_systems` in vessel state and sessions (old sessions load unchanged), inspector text for mixtures vs fused solids.
 - Data: thermal blocks for water/ice/vapour, ethanol, glycerol, NaCl, Zn, Mg; new tin and bismuth; `data/materials/binary_systems.json`.
 - Allowlists widened: ice, tin, bismuth, carbon dioxide, cold plate.
 - Legacy `ReactionEngine` marked deprecated.
-- Tests: `tests/test_phase_model.py` (21 checks, run), validator thermal checks (run), `tests/run_phase_change_tests.tscn` (written, not run). See `docs/MATERIAL_THERMODYNAMICS.md`.
+- Tests (run in Godot 4.7.2): `run_phase_change_tests.tscn` 114/114, `run_simulation_tests.tscn` 301/0; Python model 21 checks; validators pass. `ui_probe.tscn` has 1 failure that also occurs before Phase 1.
+- Bug found by the Godot run and fixed: `MeltEquilibrium` counted a solid whose melting point lies above the current interval as already liquid, so with several melting solids the solved temperature lost energy. Fix in `Entry.f_above_open`.
+- Test fixes: GDScript has no `%e`; closed-vessel test uses the headspace the solver actually uses; the cooling-plate test uses 50 mL x water density, not 50 g. See `docs/MATERIAL_THERMODYNAMICS.md`.
 
 ## Stability pass (2026-11-24) - verified in Godot 4.7.2
 Simulation suite: 295 checks, 0 failures (was 215 checks with 13 failures); UI probe 61/61; `validate_project.py`, `validate_curriculum.py`, `validate_teacher_demo.py` pass; all 84 scripts compile; no runtime errors or exit-time leak warnings.

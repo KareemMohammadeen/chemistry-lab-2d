@@ -40,8 +40,27 @@ var summary: String = ""
 ## Explicit opt-in for safe virtual simulation. Reference-only chemistry stays disabled.
 var virtual_simulation_enabled: bool = false
 var simulation_role: String = ""
+## False for bulk-generated catalogue entries (concentration series) that exist for the reaction
+## data but would bury the real substances if each had its own Library card.
+var offered_in_library: bool = true
+## Largest amount of a virtual gas one Library drop may add (mol); 0 when none is approved.
+var max_virtual_addition_mol: float = 0.0
 ## Names of data fields whose provenance status is not "reference" (see DataValue).
 var unreviewed_fields: Array = []
+
+
+## True when this substance may be taken from the Library and added to a vessel. This is the single
+## rule used by the Library, the drop handler and the add/spawn commands. It follows the data:
+## the substance must be approved for the virtual simulation (`simulation.enabled`) with the role
+## `classroom_reagent`, and a gas additionally needs an explicit per-drop amount limit.
+## Reaction products (`classroom_product`, `visual_demo_product`) and gases without a limit
+## (water vapour, oxygen, ammonia) are not offered as Library reagents.
+func is_library_reagent() -> bool:
+	if not virtual_simulation_enabled or not offered_in_library:
+		return false
+	if state == "gas":
+		return simulation_role == "virtual_gas" and max_virtual_addition_mol > 0.0
+	return simulation_role == "classroom_reagent"
 
 
 static func from_dictionary(data: Dictionary) -> ChemicalDefinition:
@@ -79,6 +98,8 @@ static func from_dictionary(data: Dictionary) -> ChemicalDefinition:
 	var simulation: Dictionary = data.get("simulation", {})
 	chemical.virtual_simulation_enabled = bool(simulation.get("enabled", false))
 	chemical.simulation_role = str(simulation.get("role", ""))
+	chemical.offered_in_library = bool(simulation.get("library", true))
+	chemical.max_virtual_addition_mol = float(simulation.get("max_virtual_addition_mol", 0.0))
 	var thermal_data: Variant = data.get("thermal", {})
 	if typeof(thermal_data) == TYPE_DICTIONARY:
 		var thermal_block: Dictionary = thermal_data

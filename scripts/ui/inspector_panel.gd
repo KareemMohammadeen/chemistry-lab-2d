@@ -49,6 +49,9 @@ var _fade: Tween
 var _collapsed_sections: Dictionary = {}
 
 
+## Property values longer than this are shown under their name instead of beside it.
+const LONG_VALUE_CHARS := 26
+
 func _ready() -> void:
 	safety_card.add_theme_stylebox_override("panel", LabTheme.box(SAFETY_FILL, SAFETY_BORDER, 1, LabTheme.RADIUS, 12, 10))
 	amount_spin.custom_minimum_size.x = SPIN_MIN_WIDTH_PX
@@ -132,6 +135,18 @@ func _fill_rows(rows: Array) -> void:
 	_clear(rows_box)
 	_add_heading(rows_box, "PROPERTIES")
 	for entry in rows:
+		# A long value (for example "Physical mixture of Tin and Bismuth ...") would squeeze the name
+		# column to nothing and break the label one letter per line, so it goes under its name instead.
+		if str(entry["value"]).length() > LONG_VALUE_CHARS:
+			var stacked := VBoxContainer.new()
+			stacked.add_theme_constant_override("separation", 2)
+			stacked.add_child(_make_label(str(entry["label"]), FONT_SIZE_BODY, LabColors.TEXT_SECONDARY))
+			var long_value := _make_label(str(entry["value"]), FONT_SIZE_BODY, LabColors.TEXT_PRIMARY)
+			long_value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			long_value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			stacked.add_child(long_value)
+			rows_box.add_child(stacked)
+			continue
 		var row := HBoxContainer.new()
 		var name_label := _make_label(str(entry["label"]), FONT_SIZE_BODY, LabColors.TEXT_SECONDARY)
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL

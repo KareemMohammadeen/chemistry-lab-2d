@@ -4,9 +4,9 @@ How the simulator models heating, cooling, melting, freezing, boiling, evaporati
 solids. Code: `scripts/chemistry/thermal_profile.gd`, `melt_equilibrium.gd`, `binary_melt_system.gd`,
 `scripts/simulation/phase_change_system.gd`, called from `HeatSystem`.
 
-> **Verification status.** The model was checked with an independent Python reference (`tests/test_phase_model.py`)
-> and the data validator. The GDScript implementation and `tests/run_phase_change_tests.tscn` have **not** been run
-> in Godot 4.7.2. See "Verification" at the end.
+> **Verification status.** Run in Godot 4.7.2 (2026-11-28, headless): `tests/run_phase_change_tests.tscn` 114/114 and
+> `tests/run_simulation_tests.tscn` 301/0. Running the tests exposed a real solver bug (see CHANGELOG), now fixed.
+> The UI and visuals of the new features have not been looked at by a person. See "Verification" at the end.
 
 ## 1. Data: one thermal profile per material family
 A chemical gets a `thermal` block (see `docs/CHEMICAL_DATABASE.md`). Materials that are phases of one substance
@@ -56,10 +56,14 @@ points are approximate. Only the eutectic temperature and the pure melting point
   and boiling-point elevation are not modelled, and the older aqueous boil clamp still applies to them.
 
 ## 5. Equipment
-Hot plate unchanged. The **cold plate** (`cold_plate_basic`) reuses the heater mechanism with
+Both plates are added from the Library (`library_spawnable`) and stay fixed to the bench. Hot plate otherwise unchanged. The **cold plate** (`cold_plate_basic`) reuses the heater mechanism with
 `min_surface_temperature_c` as its setpoint lower bound. Library allowlists were widened to include ice, tin,
-bismuth, carbon dioxide and the cold plate; these are one-line constants in `library_panel.gd`,
-`spawn_object_command.gd`, `add_reagent_command.gd`.
+bismuth, carbon dioxide and the cold plate; these are one-line constants in `ChemicalDefinition.is_library_reagent()` (one data rule; see CHEMICAL_DATABASE.md).
+
+Visual feedback: `PhaseStatus` classifies a vessel as molten, melting/freezing, frozen or cold; the view shows a text chip
+(not colour alone), a glowing pool for molten metal, chunks for solid metal, floating ice cubes and frost. Very small
+amounts are drawn at least 7 % of the vessel height (display only). A pre-existing rule that clamped any vessel to 100 degC
+(`boil_water` matched vessels without water) was fixed; without that fix nothing could be melted on the hot plate.
 
 ## 6. Undo/redo and save/load
 `fused_systems` is part of `VesselState.to_dictionary`/`from_dictionary`, so snapshot undo/redo and sessions carry it.
@@ -90,6 +94,7 @@ intermediate compositions.
 ## 10. Verification
 | Level | What |
 |-------|------|
-| Run | `python3 tests/test_phase_model.py` (21 checks), `python3 tests/validate_project.py` (includes thermal data checks, mutation-tested) |
-| Inferred from code only | all GDScript in this phase |
-| Needs manual / Godot run | `res://tests/run_phase_change_tests.tscn`, `run_simulation_tests.tscn`, `ui_probe.tscn`, then play: heat ice, tin+bismuth on the hot plate, cold plate with water, save/load and undo during a melt |
+| Run in Godot 4.7.2 (headless) | `run_phase_change_tests.tscn`: 114 checks, 0 failures. `run_simulation_tests.tscn`: 301 checks, 0 failures. All new scripts compile and load. |
+| Run in Godot 4.7.2 (xvfb + lavapipe) | `ui_probe.tscn`: 77 pass, 1 fail ("the restored beaker is picked where it stands"). The same single failure occurs on the commit before Phase 1 (808675f), so it is pre-existing and not caused by this work; not yet investigated. |
+| Run outside Godot | `python3 tests/test_phase_model.py` (21 checks), `tests/validate_project.py` (with thermal checks) |
+| Not verified | Appearance of the cold plate, the tin/bismuth/ice library cards and the new observation messages; real mouse/touch play; behaviour in a CI run on Godot 4.3 (CI is not authoritative). Manual play-through: heat ice, tin + bismuth on the hot plate, cold plate with water, save/load and undo during a melt. |

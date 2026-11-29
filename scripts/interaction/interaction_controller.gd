@@ -372,8 +372,8 @@ func _spawn_library_equipment(equipment_id: String, world_position: Vector2, con
 
 func _add_or_spawn_reagent(chemical_id: String, world_position: Vector2) -> void:
 	var chemical := _host.database.get_chemical(chemical_id)
-	if chemical == null or chemical_id not in ["water", "sodium_chloride", "carbon_dioxide"]:
-		_say("Only approved virtual classroom materials can be added from this Library.", &"warning")
+	if chemical == null or not chemical.is_library_reagent():
+		_say("That substance is not an approved Library reagent.", &"warning")
 		return
 	var target_id := _workspace.object_id_at(world_position)
 	if chemical.state == "gas":

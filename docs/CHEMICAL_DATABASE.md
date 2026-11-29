@@ -40,6 +40,11 @@ Antoine consistency. See `docs/MATERIAL_THERMODYNAMICS.md`. Coverage so far: wat
 chloride, zinc, magnesium, tin, bismuth. Solubility, GHS/safety classification and chemical-property profiles for the
 remaining materials are not yet sourced.
 
+## What the Library offers
+`ChemicalDefinition.is_library_reagent()` is the single rule: `simulation.enabled`, `simulation.role == "classroom_reagent"`,
+and for gases `role == "virtual_gas"` with `max_virtual_addition_mol`. Set `simulation.library: false` on bulk-generated entries so
+they exist for reactions without getting a card. Reaction products (`classroom_product`) are never added by hand.
+
 ## Still missing
 Oxidation states only for common teaching elements; appearance and hazard text only for the common ones; compound reaction
 data is descriptive, not yet executable by the ReactionEngine.
