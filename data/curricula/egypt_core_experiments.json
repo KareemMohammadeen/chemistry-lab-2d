@@ -60,6 +60,14 @@
       "accessed": "2026-12-01",
       "reliability": "general_reference",
       "supports": "Standard enthalpy of formation -601.6 +/- 0.3 kJ/mol; infobox does not name its primary source."
+    },
+    {
+      "id": "sciencemadness_sio2",
+      "title": "Science Madness wiki: Silicon dioxide",
+      "url": "https://www.sciencemadness.org/smwiki/index.php/Silicon_dioxide",
+      "accessed": "2026-12-01",
+      "reliability": "hobbyist_reference",
+      "supports": "SiO2 is insoluble in water and acids; hydrofluoric acid is the incompatible acid."
     }
   ],
   "experiments": [
@@ -103,7 +111,8 @@
       "term": 2,
       "title": "Distinguishing limestone from sandstone",
       "source_ids": [
-        "prep1_t2_lab_list"
+        "prep1_t2_lab_list",
+        "sciencemadness_sio2"
       ],
       "materials": [
         "calcium_carbonate",
@@ -111,7 +120,7 @@
         "hydrochloric_acid_0_1m"
       ],
       "engine_support": "partial",
-      "notes": "Limestone + acid fizzes (acid_carbonate reaction exists). Sandstone/sand + acid needs an explicit 'no reaction' result (Phase 2)."
+      "notes": "Limestone + dilute HCl fizzes (acid_carbonate reaction). Sand + dilute HCl now reports an explicit 'no reaction' (Phase 2 slice 1). 'Sand' stands in for sandstone (mostly quartz); sandstone with carbonate cement is not modelled, and there is no combined 'rock' material yet, hence still partial."
     },
     {
       "id": "sec3_acid_radicals",

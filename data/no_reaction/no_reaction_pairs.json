@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "status": "draft_curated",
+  "note": "Explicit statements that two substances do NOT react under the model's conditions. Every entry must be backed by a source and must never overlap an enabled reaction (checked by ContentDatabase and tests/validate_project.py). A missing entry means 'unknown', not 'no reaction'.",
+  "entries": [
+    {
+      "id": "no_reaction_sand_hydrochloric_acid",
+      "participants": [
+        "sand",
+        "hydrochloric_acid_0_1m"
+      ],
+      "text": "No reaction: sand does not react with dilute hydrochloric acid.",
+      "explanation": "Sand is mostly silicon dioxide (SiO₂), which is insoluble in water and in common acids, so there is no fizzing. Limestone (calcium carbonate) behaves differently: it fizzes and releases carbon dioxide. This difference is the classroom test that tells limestone from sandstone.",
+      "conditions": "room temperature, dilute acid",
+      "source": "https://www.sciencemadness.org/smwiki/index.php/Silicon_dioxide (states SiO2 is insoluble in water and acids and names hydrofluoric acid as the incompatible acid) (fetched 2026-12-01)",
+      "status": "reference"
+    }
+  ]
+}

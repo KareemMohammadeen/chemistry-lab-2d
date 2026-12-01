@@ -43,6 +43,7 @@ func step_vessel(vessel: VesselState, dt: float, extra_heat_capacity_j_per_k: fl
 	var events: Array = []
 	for result in execute_step_reactions(vessel, dt, extra_heat_capacity_j_per_k):
 		events.append_array(result.observations)
+	events.append_array(no_reaction_observations(vessel))
 	vessel.stir_time_left_s = maxf(vessel.stir_time_left_s - dt, 0.0)
 	return events
 
@@ -64,6 +65,37 @@ func execute_step_reactions(vessel: VesselState, dt: float = 1.0, extra_heat_cap
 		if result.status == ReactionResult.Status.EXECUTED or result.status == ReactionResult.Status.MATCHED:
 			results.append(result)
 	return results
+
+
+## Observations for curated "these do not react" pairs whose substances are all in the vessel. Each is
+## reported once per vessel. Only listed pairs are ever reported: absence of an entry means unknown.
+func no_reaction_observations(vessel: VesselState) -> Array:
+	var observations: Array = []
+	if _db == null or vessel == null:
+		return observations
+	for entry_value in _db.no_reaction_pairs:
+		var entry: Dictionary = entry_value
+		var key := "no_reaction:%s" % str(entry.get("id", ""))
+		if vessel.fired_observations.has(key):
+			continue
+		var all_present := true
+		for participant in entry.get("participants", []):
+			if not _vessel_holds(vessel, str(participant)):
+				all_present = false
+				break
+		if not all_present:
+			continue
+		vessel.fired_observations[key] = true
+		observations.append({"key": key, "kind": "no_reaction", "text": str(entry.get("text", "")),
+			"explanation": str(entry.get("explanation", ""))})
+	return observations
+
+
+func _vessel_holds(vessel: VesselState, chemical_id: String) -> bool:
+	return float(vessel.liquids.get(chemical_id, 0.0)) > VesselState.EPSILON \
+			or float(vessel.solids.get(chemical_id, 0.0)) > VesselState.EPSILON \
+			or float(vessel.dissolved.get(chemical_id, 0.0)) > VesselState.EPSILON \
+			or float(vessel.gases.get(chemical_id, 0.0)) > 0.0
 
 
 func execute_registered_reaction(reaction_id: String, vessel: VesselState, extra_heat_capacity_j_per_k: float = 0.0) -> ReactionResult:

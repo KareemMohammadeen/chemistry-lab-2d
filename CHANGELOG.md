@@ -1,3 +1,8 @@
+## Phase 2, slice 1: explicit "no reaction" results (2026-12-01) - verified in Godot 4.7.2 (headless)
+- New curated catalogue `data/no_reaction/no_reaction_pairs.json` (first entry: sand + dilute hydrochloric acid, sourced) loaded and validated by `ContentDatabase`; `ReactionEngineFinal.no_reaction_observations` reports a listed pair once per vessel as an observation of kind `no_reaction`. Unlisted pairs stay silent (D-028). This completes the limestone-versus-sandstone comparison from the Prep 1 listing (limestone fizzes, sand does not) apart from sandstone itself.
+- Tests: new `run_no_reaction_tests.tscn` 50/0 (message once, not repeated after save/load, limestone still reacts, no contradiction with any real reaction).
+- Not started: the large reaction generator, per-material coverage report, and the 3,000 reaction target.
+
 ## Curriculum slice 1: Bunsen burner and burning magnesium (2026-12-01) - verified in Godot 4.7.2 (headless suites and a scripted UI session)
 - Research record `docs/CURRICULUM_RESEARCH.md` and draft map `data/curricula/egypt_core_experiments.json` (third-party leads, **not** verified against the official books; validated by `tests/validate_curriculum.py`).
 - New equipment: `bunsen_burner` (flame heater) and `evaporating_dish_porcelain` (heat-resistant vessel); drawn burner with tripod and flame. Supports can now restrict equipment (`support.accepts_equipment`, `EquipmentDefinition.can_support`), so a glass beaker cannot stand on the burner.

@@ -7,6 +7,7 @@ extends RefCounted
 const CHEMICALS_DIR := "res://data/chemicals"
 const GENERATED_CHEMICAL_SERIES_PATH := "res://data/generated/chemical_series_1000.json"
 const REACTIONS_DIR := "res://data/reactions"
+const NO_REACTION_PATH := "res://data/no_reaction/no_reaction_pairs.json"
 const REACTION_REGISTRY_PATH := "res://data/reaction_registry_v3.json"
 const EQUIPMENT_DIR := "res://data/equipment"
 const ELEMENTS_PATH := "res://data/elements/elements.json"
@@ -17,6 +18,8 @@ const BINARY_SYSTEMS_PATH := "res://data/materials/binary_systems.json"
 
 var chemicals: Dictionary = {}
 var reactions: Dictionary = {}
+## Curated "these two do not react" statements (data/no_reaction): [{id, participants, text, explanation, ...}].
+var no_reaction_pairs: Array = []
 var reaction_registry: ReactionRegistryV3
 var equipment: Dictionary = {}
 var constants: Dictionary = {}
@@ -40,6 +43,7 @@ func load_all() -> void:
 	errors.clear()
 	chemicals.clear()
 	reactions.clear()
+	no_reaction_pairs.clear()
 	equipment.clear()
 	_dissolution_by_solute.clear()
 	reaction_registry = null
@@ -65,6 +69,7 @@ func load_all() -> void:
 			continue
 		var reaction := ReactionDefinition.from_dictionary(JsonDataLoader.load_dictionary(path))
 		_register(reactions, reaction, path)
+	_load_no_reaction_pairs()
 	_load_reference_data()
 	_resolve_thermal_profiles()
 	_load_binary_systems()
@@ -83,6 +88,49 @@ func load_all() -> void:
 		errors.append("Reaction Registry: %s" % registry_error)
 
 	element_catalog = ElementCatalog.build_index(elements_by_number)
+
+
+## Loads the explicit no-reaction statements and refuses any that are malformed, that name an unknown
+## chemical, or that contradict an enabled reaction (a pair is a contradiction when every reactant of a
+## reaction is among its participants).
+func _load_no_reaction_pairs() -> void:
+	var data := JsonDataLoader.load_dictionary(NO_REACTION_PATH)
+	var seen := {}
+	for entry_value in data.get("entries", []):
+		if typeof(entry_value) != TYPE_DICTIONARY:
+			errors.append("No-reaction entry is not an object.")
+			continue
+		var entry: Dictionary = entry_value
+		var entry_id := str(entry.get("id", ""))
+		var participants: Array = entry.get("participants", [])
+		if entry_id.is_empty() or seen.has(entry_id) or participants.size() < 2 \
+				or str(entry.get("text", "")).is_empty() or str(entry.get("source", "")).is_empty():
+			errors.append("No-reaction entry '%s' is incomplete or duplicated (needs id, 2+ participants, text, source)." % entry_id)
+			continue
+		seen[entry_id] = true
+		var valid := true
+		for participant in participants:
+			if not chemicals.has(str(participant)):
+				errors.append("No-reaction entry '%s' refers to unknown chemical '%s'." % [entry_id, str(participant)])
+				valid = false
+		if not valid:
+			continue
+		for reaction_id in reactions.keys():
+			var reaction: ReactionDefinition = reactions[reaction_id]
+			if reaction.reactants.is_empty():
+				continue
+			var covered := true
+			for reactant_value in reaction.reactants:
+				var reactant_id := str((reactant_value as Dictionary).get("chemical_id", ""))
+				if reactant_id.is_empty() or not participants.has(reactant_id):
+					covered = false
+					break
+			if covered:
+				errors.append("No-reaction entry '%s' contradicts reaction '%s'." % [entry_id, reaction.id])
+				valid = false
+				break
+		if valid:
+			no_reaction_pairs.append(entry)
 
 
 ## Expands a generated bulk JSON series into actual playable chemical definitions.

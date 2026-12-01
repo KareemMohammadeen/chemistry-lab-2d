@@ -33,6 +33,10 @@ without a flame, sealed-vessel oxygen limit, save validation. The scripted UI se
 Known: `tests/run_reaction_executor_tests.gd` and `tests/run_reaction_registry_tests.gd` (run with `-s`) report failures that are
 identical on `main`; they are not caused by this work.
 
+## 2e. No-reaction tests
+`godot --headless --path . res://tests/run_no_reaction_tests.tscn` (50 checks): the catalogue loads, sand + dilute acid reports "no reaction"
+once, limestone + acid still reacts, unlisted pairs are silent, saved sessions do not repeat the note, and no entry contradicts a reaction.
+
 ## 2c. Scripted UI session (needs a display)
 `tests/gameplay_probe.tscn` boots the real main scene and does what a user does: opens the Library, adds every
 reagent to a beaker, adds plates, stands a beaker on a plate, switches it on, advances time and writes screenshots.
