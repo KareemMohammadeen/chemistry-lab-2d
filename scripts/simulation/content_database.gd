@@ -90,6 +90,30 @@ func load_all() -> void:
 	element_catalog = ElementCatalog.build_index(elements_by_number)
 
 
+## Thermal decomposition / dehydration reactions whose reactant is this chemical. The Inspector uses this
+## to tell the student what the material does when heated, straight from the reaction data.
+func heating_reactions_for(chemical_id: String) -> Array:
+	var found: Array = []
+	for reaction_id in reactions.keys():
+		var reaction: ReactionDefinition = reactions[reaction_id]
+		if reaction.type != "thermal_decomposition":
+			continue
+		for reactant_value in reaction.reactants:
+			if str((reactant_value as Dictionary).get("chemical_id", "")) == chemical_id:
+				found.append(reaction)
+				break
+	return found
+
+
+## Lowest vessel temperature a reaction needs (from its temperature condition), or NAN.
+static func onset_temperature_c(reaction: ReactionDefinition) -> float:
+	for condition_value in reaction.conditions:
+		var condition: Dictionary = condition_value
+		if str(condition.get("type", "")) == "temperature" and condition.has("min"):
+			return float(condition["min"])
+	return NAN
+
+
 ## Loads the explicit no-reaction statements and refuses any that are malformed, that name an unknown
 ## chemical, or that contradict an enabled reaction (a pair is a contradiction when every reactant of a
 ## reaction is among its participants).

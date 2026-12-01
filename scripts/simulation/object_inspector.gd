@@ -109,6 +109,15 @@ static func _describe_vessel(sim: LabSimulation, item: LabObject, equipment: Equ
 			"amount": UnitFormat.mass_g(undissolved + dissolved_g), "detail": detail})
 		chemical_ids.append(str(solute_id))
 
+	for chemical_id in chemical_ids:
+		for reaction_value in db.heating_reactions_for(str(chemical_id)):
+			var reaction: ReactionDefinition = reaction_value
+			var onset := ContentDatabase.onset_temperature_c(reaction)
+			var chemical := db.get_chemical(str(chemical_id))
+			rows.append({"label": "Heating: %s" % _name_of(chemical, str(chemical_id)),
+				"value": "From %s: %s (%s)" % [UnitFormat.temperature_c(onset) if is_finite(onset) else "high temperature",
+					reaction.equation, "absorbs heat" if reaction.enthalpy_kj_per_mol > 0.0 else "releases heat"]})
+
 	var safety: Array = data["safety"]
 	for chemical_id in chemical_ids:
 		var chemical := db.get_chemical(str(chemical_id))

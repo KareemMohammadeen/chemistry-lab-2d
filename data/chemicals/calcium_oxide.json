@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "calcium_oxide",
+  "name": "Calcium oxide",
+  "short_name": "Quicklime",
+  "formula": "CaO",
+  "formula_display": "CaO",
+  "state": "solid",
+  "category": "oxide",
+  "color": [
+    0.96,
+    0.95,
+    0.92,
+    1.0
+  ],
+  "color_status": "display",
+  "density_g_ml": {
+    "value": 3.34,
+    "status": "reference",
+    "unit": "g/mL",
+    "condition": "room temperature",
+    "source": "https://wikiwand.com/en/articles/Burnt_lime (fetched 2026-12-02)"
+  },
+  "label_lines": [
+    "Calcium oxide",
+    "CaO"
+  ],
+  "safety": {
+    "status": "unverified_reference",
+    "summary": "Reacts vigorously with water and is caustic. Virtual model only.",
+    "storage": "Dry, closed container.",
+    "source": "General laboratory safety guidance written for this project; check the supplier's safety data sheet before real use."
+  },
+  "display": {
+    "summary": "White solid (quicklime) formed when limestone is heated strongly."
+  },
+  "simulation": {
+    "enabled": true,
+    "role": "classroom_product",
+    "scope": "product of a heating reaction; cannot be added directly"
+  },
+  "molar_mass_g_mol": {
+    "value": 56.0774,
+    "status": "reference",
+    "unit": "g/mol",
+    "source": "Sum of IUPAC standard atomic weights for the formula (cross-checked with the infobox value in the density source)"
+  },
+  "melting_point_c": {
+    "value": 2613,
+    "unit": "°C",
+    "status": "reference",
+    "condition": "1 atm",
+    "source": "https://wikiwand.com/en/articles/Burnt_lime (fetched 2026-12-02)"
+  }
+}

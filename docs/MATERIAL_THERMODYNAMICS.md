@@ -8,6 +8,23 @@ solids. Code: `scripts/chemistry/thermal_profile.gd`, `melt_equilibrium.gd`, `bi
 > `tests/run_simulation_tests.tscn` 301/0. Running the tests exposed a real solver bug (see CHANGELOG), now fixed.
 > The UI and visuals of the new features have not been looked at by a person. See "Verification" at the end.
 
+## Heating that changes the material (thermal decomposition)
+Some solids do not melt when heated; they turn into other substances. These are `thermal_decomposition` reactions in `data/reactions`:
+
+| Reaction | Onset in the model | Enthalpy (per reaction as written) | Sources |
+|----------|--------------------|-------------------------------------|---------|
+| CaCO3 -> CaO + CO2 (limestone) | 825 C | +178 kJ (endothermic) | Wikipedia Calcium carbonate (enthalpy of calcination); cross-checked with dHf of CaO and CO2 (OpenStax App. G) |
+| 2 NaHCO3 -> Na2CO3 + H2O + CO2 | 100 C | +135.57 kJ (derived by Hess) | Wikipedia infoboxes (NaHCO3, Na2CO3); OpenStax for the gases; Frostburg FAQ for the temperatures |
+| CuSO4.5H2O -> CuSO4 + 5 H2O(g) (blue to white) | 200 C | +298.2 kJ (derived: +78.2 from heats of solution, plus 5 x 44.01 to vaporise water) | Univ. of Sydney CHEM1612 2007 data sheet; OpenStax; Wikipedia/Science Madness for temperatures and colours |
+
+Rules and limits:
+- Gases leave an open vessel (`vents_when_open`), so the solid loses mass; a closed vessel keeps them and its pressure rises (and a reaction that would exceed the model's pressure limit is refused).
+- The real threshold for limestone depends on the CO2 pressure around the sample (outgassing starts near 550 C in air, is rapid at 898 C at 101 kPa); 825 C is the commonly quoted teaching value.
+- Copper sulfate loses water in steps (about 63, 109 and 200 C); the intermediate hydrates are not modelled, so the model goes straight to the white anhydrous salt at 200 C.
+- The heat capacity of these solids is not in the data, so the sample's own heat capacity is not counted (only the dish's); the temperature dip while a sample decomposes is therefore larger than real.
+- A source disagreement was found and recorded: OpenStax lists dHf(CaCO3) = -1220.0 kJ/mol while Wikipedia gives -1207; the latter agrees with the stated calcination enthalpy and was used.
+- Not modelled: softening of amorphous solids (glass, wax, polymers), sublimation, caramelisation of sugar, and decomposition of the anhydrous salts at higher temperature.
+
 ## 1. Data: one thermal profile per material family
 A chemical gets a `thermal` block (see `docs/CHEMICAL_DATABASE.md`). Materials that are phases of one substance
 (water / ice / water_vapor) share one *family*: the root entry lists `phases`, members say `"family": "<root>"`.

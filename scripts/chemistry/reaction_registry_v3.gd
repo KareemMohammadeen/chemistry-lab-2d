@@ -18,6 +18,7 @@ const EXECUTABLE_REACTION_TYPES := {
 	"double_displacement": true,
 	"combustion": true,
 	"phase_change": true,
+	"thermal_decomposition": true,
 }
 
 var entries: Dictionary = {}

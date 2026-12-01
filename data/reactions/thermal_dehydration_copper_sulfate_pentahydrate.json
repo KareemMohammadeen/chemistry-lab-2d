@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "thermal_dehydration_copper_sulfate_pentahydrate",
+  "type": "thermal_decomposition",
+  "name": "Heating blue copper sulfate (dehydration)",
+  "tier": "stoichiometric_with_timescale",
+  "equation": "CuSO4·5H2O(s) → CuSO4(s) + 5 H2O(g)",
+  "enthalpy_kj_per_mol": 298.2,
+  "enthalpy_note": "Derived (Hess): dehydration to liquid water = dH_solution(CuSO4·5H2O) +11.7 - dH_solution(CuSO4) (-66.5) = +78.2 kJ/mol (University of Sydney CHEM1612 2007 exam data sheet); plus 5 x 44.01 kJ/mol to vaporise water (dHf H2O(g) -241.82 minus H2O(l) -285.83, OpenStax Appendix G). Total +298.2 kJ/mol. Derived from two sources, not measured directly.",
+  "observations": {
+    "summary": "On strong heating the blue crystals lose their water of crystallisation and turn white.",
+    "completed": "The blue crystals have turned into white anhydrous copper sulfate."
+  },
+  "explanation": "Blue copper sulfate crystals contain water of crystallisation: CuSO4·5H2O. Heating drives the water off as vapour and leaves white anhydrous copper sulfate, so the colour changes from blue to white and the solid loses mass. The change is reversible: adding water brings the blue colour back.",
+  "level": "high_school",
+  "reactants": [
+    {
+      "chemical_id": "copper_sulfate_pentahydrate",
+      "coefficient": 1,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "copper_sulfate_anhydrous",
+      "coefficient": 1,
+      "phase": "solid"
+    },
+    {
+      "chemical_id": "water_vapor",
+      "coefficient": 5,
+      "phase": "gas",
+      "vents_when_open": true
+    }
+  ],
+  "conditions": [
+    {
+      "type": "temperature",
+      "min": 200.0
+    }
+  ],
+  "condition_note": "Sources give water loss in steps near 63 C (two waters), 109 C (two more) and 200 C (last one); the intermediate hydrates are not modelled, so the model dehydrates fully at 200 C, where both sources agree the white anhydrous salt is reached.",
+  "kinetics": {
+    "time_constant_s": 20.0,
+    "note": "placeholder timescale"
+  }
+}

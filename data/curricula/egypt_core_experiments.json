@@ -68,6 +68,14 @@
       "accessed": "2026-12-01",
       "reliability": "hobbyist_reference",
       "supports": "SiO2 is insoluble in water and acids; hydrofluoric acid is the incompatible acid."
+    },
+    {
+      "id": "sahl_gravimetric_water",
+      "title": "Sahl: Chemical Analysis lesson list (gravimetric analysis: volatilization, water of crystallization)",
+      "url": "https://sahl.io/eg/lesson/3791/",
+      "accessed": "2026-11-30",
+      "reliability": "third_party_learning_platform",
+      "supports": "Lists gravimetric analysis including water of crystallization; no procedure shown."
     }
   ],
   "experiments": [
@@ -178,6 +186,26 @@
       "materials": [],
       "engine_support": "planned_needs_equipment",
       "notes": "Needs electrodes, a power source and electrode potentials; no electrical model exists yet."
+    },
+    {
+      "id": "sec3_water_of_crystallisation",
+      "grade": "senior3",
+      "title": "Water of crystallisation: heating hydrated copper sulfate (blue to white) and baking soda / limestone decomposition",
+      "source_ids": [
+        "sahl_sec3_chemistry",
+        "sahl_gravimetric_water"
+      ],
+      "materials": [
+        "copper_sulfate_pentahydrate",
+        "copper_sulfate_anhydrous",
+        "sodium_bicarbonate",
+        "sodium_carbonate",
+        "calcium_carbonate",
+        "calcium_oxide",
+        "evaporating_dish_porcelain"
+      ],
+      "engine_support": "implemented",
+      "notes": "Dehydration, bicarbonate decomposition and calcination run as sourced, condition-gated reactions with enthalpies; gases leave an open dish so the solid loses mass, as in gravimetric analysis. Intermediate hydrates, a balance and re-hydration to blue are not modelled yet. Whether the official book uses these exact substances is unconfirmed."
     }
   ]
 }

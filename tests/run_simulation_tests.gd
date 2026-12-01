@@ -680,6 +680,9 @@ func _test_every_registered_reaction() -> void:
 					vessel.dissolved[chemical_id] = 0.2
 				"gas":
 					vessel.add_gas(chemical_id, 0.001)
+		if reaction.type == "dissolution":
+			# A solid can only dissolve in a solvent; the older definitions do not list water as a reactant.
+			vessel.add_liquid("water", 20.0)
 		if reaction.type == "boiling":
 			vessel.add_liquid(reaction.substance, 20.0)
 			vessel.temperature_c = float(database.get_chemical(reaction.substance).boiling_point_c) + 1.0

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "id": "copper_sulfate_anhydrous",
+  "name": "Copper(II) sulfate (anhydrous)",
+  "short_name": "Anhydrous copper sulfate",
+  "formula": "CuSO4",
+  "formula_display": "CuSO₄",
+  "state": "solid",
+  "category": "salt",
+  "color": [
+    0.9,
+    0.9,
+    0.88,
+    1.0
+  ],
+  "color_status": "display",
+  "density_g_ml": {
+    "value": 3.6,
+    "status": "reference",
+    "unit": "g/mL",
+    "condition": "room temperature",
+    "source": "https://wikiwand.com/en/articles/E519 (fetched 2026-12-02)"
+  },
+  "label_lines": [
+    "Copper(II) sulfate (anhydrous)",
+    "CuSO₄"
+  ],
+  "safety": {
+    "status": "unverified_reference",
+    "summary": "Irritant; harmful to aquatic life. Virtual model only.",
+    "storage": "Dry, closed container.",
+    "source": "General laboratory safety guidance written for this project; check the supplier's safety data sheet before real use."
+  },
+  "display": {
+    "summary": "A white to light grey powder: the blue pentahydrate after its water of crystallisation is driven off."
+  },
+  "simulation": {
+    "enabled": true,
+    "role": "classroom_product",
+    "scope": "product of a heating reaction; cannot be added directly"
+  },
+  "molar_mass_g_mol": {
+    "value": 159.609,
+    "status": "reference",
+    "unit": "g/mol",
+    "source": "Sum of IUPAC standard atomic weights for the formula (cross-checked with the infobox value in the density source)"
+  }
+}
