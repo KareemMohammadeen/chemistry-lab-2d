@@ -52,6 +52,20 @@ def main() -> int:
     for profile in profiles:
         assert not forbidden_keys.intersection(profile.keys()), "Curriculum profile must remain metadata-only"
 
+    core = json.loads((ROOT / "data" / "curricula" / "egypt_core_experiments.json").read_text(encoding="utf-8"))
+    core_sources = {item["id"] for item in core["sources"]}
+    allowed_support = {"implemented", "partial", "planned_phase2", "planned_needs_equipment"}
+    assert core["status"].startswith("draft"), "core experiment map must stay marked as a draft until verified"
+    for item in core["experiments"]:
+        assert item["engine_support"] in allowed_support, f"{item['id']}: bad engine_support"
+        assert item["source_ids"], f"{item['id']} has no sources"
+        for source_id in item["source_ids"]:
+            assert source_id in core_sources, f"{item['id']} references missing source {source_id}"
+        if item["engine_support"] == "implemented":
+            for material_id in item["materials"]:
+                assert (ROOT / "data" / "chemicals" / f"{material_id}.json").exists() or (ROOT / "data" / "equipment" / f"{material_id}.json").exists(), \
+                    f"{item['id']}: implemented experiment uses unknown material {material_id}"
+
     print("PASS: 5 grade profiles, source references, and all 118 element reference records.")
     print("NOTE: topic-by-topic syllabus mapping is intentionally pending official textbook review.")
     return 0

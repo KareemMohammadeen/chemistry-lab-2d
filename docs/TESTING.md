@@ -27,6 +27,12 @@ Exit code 0 means all checks passed.
 - `res://tests/run_phase_change_tests.tscn` (Godot 4.7, run as a scene): 16 tests of the GDScript implementation.
   Passed 114/114 in Godot 4.7.2 on 2026-11-28.
 
+## 2d. Burner and magnesium tests
+`godot --headless --path . res://tests/run_burner_tests.tscn` (16 checks): support rules, magnesium burning in an open dish, no burn
+without a flame, sealed-vessel oxygen limit, save validation. The scripted UI session also runs the burner scenario.
+Known: `tests/run_reaction_executor_tests.gd` and `tests/run_reaction_registry_tests.gd` (run with `-s`) report failures that are
+identical on `main`; they are not caused by this work.
+
 ## 2c. Scripted UI session (needs a display)
 `tests/gameplay_probe.tscn` boots the real main scene and does what a user does: opens the Library, adds every
 reagent to a beaker, adds plates, stands a beaker on a plate, switches it on, advances time and writes screenshots.

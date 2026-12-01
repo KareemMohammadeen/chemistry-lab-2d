@@ -169,6 +169,12 @@
       "safety_scope": "virtual_only_classroom_model"
     },
     {
+      "id": "combustion_magnesium_liquid_oxygen",
+      "handler_id": "combustion_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
       "id": "phase_change_ice_melting",
       "handler_id": "phase_change_v1",
       "enabled": true,

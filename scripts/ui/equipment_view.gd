@@ -309,6 +309,8 @@ func _draw() -> void:
 	match _equipment.style():
 		"hot_plate":
 			_draw_hot_plate(item)
+		"burner":
+			_draw_burner(item)
 		"thermometer":
 			_draw_thermometer()
 		"dropper":
@@ -800,6 +802,35 @@ func _draw_thermometer() -> void:
 		mark += THERMOMETER_TICK_EVERY_C
 	draw_string(ThemeDB.fallback_font, Vector2(-30.0, -height - 8.0), "%.1f °C" % _shown_reading_c,
 		HORIZONTAL_ALIGNMENT_CENTER, 60.0, FONT_SIZE_SMALL, LabColors.TEXT_PRIMARY)
+
+
+## Bunsen burner: base, barrel, a tripod with gauze that carries a dish, and a flame while it is lit.
+## The flame height follows the flame setting; the label shows the flame temperature as text too.
+func _draw_burner(item: LabObject) -> void:
+	var width := half_width()
+	var top := float(_equipment.support.get("top_offset_y", -150.0))
+	var metal := LabColors.METAL
+	draw_style_box(_plate_style, Rect2(-width * 0.7, -14.0, width * 1.4, 14.0))
+	draw_rect(Rect2(-8.0, -88.0, 16.0, 76.0), metal.darkened(0.1))
+	draw_rect(Rect2(-8.0, -88.0, 5.0, 76.0), Color(1.0, 1.0, 1.0, 0.12))
+	draw_rect(Rect2(-11.0, -58.0, 22.0, 7.0), metal.darkened(0.35))
+	var leg := width * 0.9
+	draw_line(Vector2(-leg, 0.0), Vector2(-leg * 0.55, top), metal.lightened(0.1), 3.0, true)
+	draw_line(Vector2(leg, 0.0), Vector2(leg * 0.55, top), metal.lightened(0.1), 3.0, true)
+	draw_line(Vector2(-leg * 0.6, top), Vector2(leg * 0.6, top), metal.lightened(0.2), 3.0, true)
+	if item.power_on:
+		var ambient := _sim.database.constant("ambient_temperature_c", 22.0)
+		var maximum := float(_equipment.heater.get("max_surface_temperature_c", 1649.0))
+		var strength := clampf((item.surface_temperature_c - ambient) / maxf(maximum - ambient, 1.0), 0.05, 1.0)
+		var flame_height := lerpf(28.0, 52.0, strength)
+		var tip := Vector2(0.0, -88.0 - flame_height)
+		draw_colored_polygon(PackedVector2Array([Vector2(-9.0, -88.0), tip, Vector2(9.0, -88.0)]), Color(0.25, 0.45, 1.0, 0.85))
+		draw_colored_polygon(PackedVector2Array([Vector2(-5.0, -88.0), tip + Vector2(0.0, 12.0), Vector2(5.0, -88.0)]), Color(0.7, 0.85, 1.0, 0.9))
+		draw_circle(Vector2(0.0, -90.0), 14.0, Color(0.4, 0.55, 1.0, 0.18))
+	var led_center := Vector2(width * 0.5, -7.0)
+	draw_circle(led_center, 4.0, LabColors.ACCENT if item.power_on else LabColors.TEXT_SECONDARY)
+	draw_string(ThemeDB.fallback_font, Vector2(-width, 16.0), "%s  %.0f °C" % ["LIT" if item.power_on else "OFF", item.surface_temperature_c],
+		HORIZONTAL_ALIGNMENT_CENTER, width * 2.0, FONT_SIZE_SMALL, LabColors.TEXT_ON_DARK)
 
 
 func _draw_hot_plate(item: LabObject) -> void:

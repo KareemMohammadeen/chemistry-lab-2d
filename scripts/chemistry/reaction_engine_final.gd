@@ -346,6 +346,12 @@ func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState
 		var amount := _ledger_amount(participant, extent)
 		if amount <= 0.0:
 			continue
+		if _is_atmospheric(participant):
+			# Air oxygen leaves the closed vessel's trapped air; an open vessel exchanges with the room.
+			# The remaining air is still taken to hold the same oxygen fraction (documented simplification).
+			if vessel.is_closed_system:
+				vessel.trapped_air_moles = maxf(vessel.trapped_air_moles - amount, 0.0)
+			continue
 		if not _remove_from_phase_ledger(vessel, phase, chemical_id, amount):
 			result.status = ReactionResult.Status.REJECTED
 			result.message = "The generic executor could not remove all reactants from the vessel."
@@ -436,9 +442,12 @@ func _moles_per_ledger_unit(participant: Dictionary) -> float:
 			if chemical.concentration_mol_per_l > 0.0:
 				return chemical.concentration_mol_per_l / 1000.0
 			var liquid_molar_mass := _molar_mass_g_mol(chemical_id)
-			if not is_finite(liquid_molar_mass) or chemical.density_g_ml <= 0.0:
+			# The ledger stores liquids as volume, so use the same liquid density the rest of the
+			# simulation uses (a molten metal is less dense than the solid).
+			var liquid_density := _db.liquid_density_g_ml(chemical_id)
+			if not is_finite(liquid_molar_mass) or not is_finite(liquid_density) or liquid_density <= 0.0:
 				return 0.0
-			return chemical.density_g_ml / liquid_molar_mass
+			return liquid_density / liquid_molar_mass
 	return 0.0
 
 
@@ -588,6 +597,16 @@ func _remove_from_phase_ledger(vessel: VesselState, phase: String, chemical_id: 
 			return false
 
 
+## A reactant flagged `"atmospheric": true` (gas phase) is taken from room air, not from the vessel's
+## gas ledger.
+func _is_atmospheric(participant: Dictionary) -> bool:
+	return bool(participant.get("atmospheric", false)) and str(participant.get("phase", "")) == "gas"
+
+
+func _oxygen_fraction() -> float:
+	return _db.constant("atmospheric_oxygen_fraction", 0.2095) if _db != null else 0.2095
+
+
 func _participant_amount_on_vessel(participant: Dictionary, vessel: VesselState) -> float:
 	var chemical_id := str(participant.get("chemical_id", ""))
 	if chemical_id.is_empty():
@@ -632,6 +651,18 @@ func _reactant_extent(reaction: ReactionDefinition, vessel: VesselState) -> floa
 		var phase := str(participant.get("phase", ""))
 		if not PHASE_AMOUNT_UNITS.has(phase):
 			return 0.0
+		var coefficient_value := float(participant.get("coefficient", 1.0))
+		if coefficient_value <= 0.0:
+			return 0.0
+		if _is_atmospheric(participant):
+			# Oxygen from the surrounding air. An open vessel is in contact with the whole room, so the
+			# supply never limits the reaction; a closed vessel only has the air it trapped.
+			if vessel.is_closed_system:
+				var trapped_oxygen := vessel.trapped_air_moles * _oxygen_fraction()
+				if trapped_oxygen + VesselState.EPSILON < float(participant.get("minimum_amount", VesselState.EPSILON)):
+					return 0.0
+				extent = minf(extent, trapped_oxygen * _moles_per_ledger_unit(participant) / coefficient_value)
+			continue
 		var available_amount := _participant_amount_on_vessel(participant, vessel)
 		if available_amount < 0.0:
 			return 0.0

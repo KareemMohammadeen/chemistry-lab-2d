@@ -150,9 +150,11 @@ func _test_combustion_executor() -> void:
 	var vessel := VesselState.new()
 	vessel.capacity_ml = 250.0
 	vessel.add_solid("magnesium", 2.0)
-	vessel.add_gas("oxygen_gas", 1.0)
+	var cold: ReactionResult = sim.engine.execute_registered_reaction("combustion_magnesium_oxygen", vessel)
+	_check(cold.status != ReactionResult.Status.EXECUTED, "magnesium does not burn below its ignition condition")
+	vessel.temperature_c = 700.0
 	var result: ReactionResult = sim.engine.execute_registered_reaction("combustion_magnesium_oxygen", vessel)
-	_check(result.status == ReactionResult.Status.EXECUTED, "combustion returns EXECUTED")
+	_check(result.status == ReactionResult.Status.EXECUTED, "combustion returns EXECUTED once hot, using air oxygen")
 	_check(float(vessel.solids.get("magnesium_oxide", 0.0)) > 0.0, "combustion forms magnesium oxide")
 	_check(_contains_observation(result.observations, "generic_reaction:combustion_magnesium_oxygen"), "combustion records a generic observation")
 

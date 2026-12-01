@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "bunsen_burner",
+  "name": "Bunsen burner",
+  "category": "appliance",
+  "material": "metal barrel and base, with a tripod and gauze to carry a dish",
+  "capacity_ml": null,
+  "default_state": "off",
+  "movable": false,
+  "library_spawnable": true,
+  "interactions": [
+    "select",
+    "heat"
+  ],
+  "default_pour_ml": 0.0,
+  "default_solid_g": 0.0,
+  "glass_mass_g": null,
+  "placement": {
+    "surface": true,
+    "support": false,
+    "insert_into_vessel": false
+  },
+  "interaction_points": {
+    "base": [
+      0,
+      0
+    ],
+    "support_top": [
+      0,
+      -150
+    ]
+  },
+  "support": {
+    "accepts_categories": [
+      "vessel"
+    ],
+    "accepts_equipment": [
+      "evaporating_dish_porcelain"
+    ],
+    "half_width": 70,
+    "top_offset_y": -150
+  },
+  "heater": {
+    "status": "placeholder",
+    "kind": "flame",
+    "note": "The 1649 degC ceiling is the figure quoted for a gas flame by McGee, On Food and Cooking, via https://hypertextbook.com/facts/1998/JamesDanyluk.shtml (fetched 2026-12-01); it is a general gas-flame figure, not a measurement of a Bunsen burner. Heating rate and heat transfer are illustrative placeholders: the real delivered power depends on the gas supply, air-hole setting and the vessel. The setpoint stands for the flame setting.",
+    "max_surface_temperature_c": 1649.0,
+    "heating_rate_c_per_s": 400.0,
+    "cooling_rate_c_per_s": 150.0,
+    "heat_transfer_w_per_k": 6.0,
+    "default_setpoint_c": 1649.0
+  },
+  "visual": {
+    "style": "burner",
+    "height": 100,
+    "half_width": 60,
+    "profile": [],
+    "wall_px": 3.0,
+    "graduation_ml": 0.0
+  }
+}

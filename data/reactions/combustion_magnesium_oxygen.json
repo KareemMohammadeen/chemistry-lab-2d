@@ -2,30 +2,31 @@
   "version": 1,
   "id": "combustion_magnesium_oxygen",
   "type": "combustion",
-  "name": "Combustion of magnesium in oxygen",
+  "name": "Burning magnesium in air",
   "tier": "stoichiometric_with_timescale",
   "equation": "2 Mg(s) + O2(g) → 2 MgO(s)",
-  "enthalpy_kj_per_mol": 0.0,
+  "enthalpy_kj_per_mol": -1203.2,
   "observations": {
-    "summary": "A bright classroom combustion example forms a white solid product.",
+    "summary": "The magnesium burns with a very bright white light and leaves white magnesium oxide powder.",
     "completed": "Magnesium oxide has formed.",
-    "gas": "Oxygen is being consumed by the combustion model."
+    "gas": "Oxygen from the air is being used up."
   },
-  "explanation": "Magnesium reacts with oxygen to form a white solid product in the virtual classroom model.",
+  "explanation": "Magnesium ribbon heated in a flame reacts with oxygen in the air: 2 Mg + O2 → 2 MgO. The reaction is strongly exothermic and gives a brilliant white light. The model starts the reaction once the vessel reaches magnesium's melting point (650 °C), because magnesium melts before it lights (Harvard Natural Sciences Lecture Demonstrations, https://sciencedemonstrations.fas.harvard.edu/presentations/reaction-magnesium-and-air). Real ignition behaviour depends on ribbon shape and flame, which this lumped model does not resolve.",
   "level": "middle_school",
   "reactants": [
     {
       "chemical_id": "magnesium",
       "coefficient": 2,
       "phase": "solid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "g"
     },
     {
       "chemical_id": "oxygen_gas",
       "coefficient": 1,
       "phase": "gas",
-      "minimum_amount": 0.000001,
+      "atmospheric": true,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mol"
     }
   ],
@@ -36,5 +37,21 @@
       "phase": "solid"
     }
   ],
-  "conditions": []
+  "conditions": [
+    {
+      "type": "temperature",
+      "min": 650.0
+    }
+  ],
+  "enthalpy_note": "Per mole of reaction as written: 2 x ΔfH°(MgO) = 2 x (−601.6 kJ/mol). ΔfH°(MgO,s) = −601.6 ± 0.3 kJ/mol from https://en.wikipedia.org/wiki/Magnesium_oxide infobox (fetched 2026-12-01); the infobox does not name its primary source, so status is reference, not verified.",
+  "kinetics": {
+    "time_constant_s": 0.05,
+    "note": "placeholder: a ribbon burns within about a second once lit. The model keeps one temperature for the whole vessel, so the burn must finish before the shared temperature reaches magnesium's boiling point (1091 degC), otherwise magnesium vapour (not tracked in open vessels) would be lost."
+  },
+  "visual_effect": "white_flash",
+  "curriculum": {
+    "grade": "prep1",
+    "term": 2,
+    "status": "listed_by_third_party_not_verified_against_official_textbook"
+  }
 }
