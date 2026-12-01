@@ -214,6 +214,7 @@ func _run() -> void:
 	await _test_every_reagent_into_a_beaker()
 	await _test_cold_plate()
 	await _test_melting_tin_bismuth()
+	await _test_burning_magnesium()
 
 
 func _test_library_contents() -> void:
@@ -381,3 +382,43 @@ func _test_melting_tin_bismuth() -> void:
 			print("t=%ds  T=%.1f C plate=%.1f C target=%.0f on=%s  solids=%s  liquids=%s  fused=%s" % [i / 2, v.temperature_c, plate.surface_temperature_c, plate.target_temperature_c, str(plate.power_on), str(v.solids), str(v.liquids), str(v.fused_systems)])
 			await _shot("21_tin_bismuth_%04d" % i)
 	_check(beaker.vessel.liquids.size() > 0 or beaker.vessel.fused_systems.size() > 0, "tin and bismuth melt on the hot plate")
+
+
+func _test_burning_magnesium() -> void:
+	print("== magnesium burning on the Bunsen burner")
+	_controller.call("_on_reset_requested")
+	await _frames(4)
+	_check(_card("equipment", "bunsen_burner") != null and _card("equipment", "evaporating_dish_porcelain") != null, "the Library offers the burner and the porcelain dish")
+	await _drop_card("equipment", "bunsen_burner", _stage_point(0.6, 0.8))
+	var burner := _newest("bunsen_burner")
+	_check(burner != null, "a burner can be dragged onto the stage")
+	await _drop_card("equipment", "evaporating_dish_porcelain", _stage_point(0.3, 0.8))
+	var dish := _newest("evaporating_dish_porcelain")
+	_check(dish != null, "a porcelain dish can be dragged onto the stage")
+	var pick := _host.submit(PickUpCommand.new().with_context(_controller.call("_make_context", &"pick_up", dish.id, "", {})))
+	_check(pick.is_success, "the dish can be picked up")
+	var base_point := _workspace.get_view_position(burner.id) + Vector2(0.0, -150.0)
+	var plan: Dictionary = _controller.call("_plan_drop", dish.id, base_point, base_point)
+	print("   ids burner=", burner.id, " dish=", dish.id, " supp_now=", dish.supported_by)
+	print("   plan: ", plan, " burner pos=", burner.position, " base_point=", base_point, " dish pos=", dish.position)
+	_check(plan["command"] != null, "the dish may be placed on the burner (%s)" % str(plan.get("reason", "")))
+	if plan["command"] != null:
+		var placed := _host.submit(plan["command"])
+		print("   place result: ", placed.message, " success=", placed.is_success)
+		_controller.call("_play_feedback", dish.id, plan)
+	await _frames(4)
+	print("   after: supported_by=", dish.supported_by, " pos=", dish.position, " held=", _host.simulation.held_object_id if "held_object_id" in _host.simulation else "?")
+	_check(dish.supported_by == burner.id, "the dish stands on the burner")
+	await _drop_card("reagent", "magnesium", _screen_of(dish.id, 20.0))
+	_check(float(dish.vessel.solids.get("magnesium", 0.0)) > 0.0, "magnesium can be dragged into the dish")
+	await _shot("30_magnesium_before")
+	_controller.call("_select", burner.id)
+	_controller.call("_on_action_requested", &"set_heater", {"power": "on", "target_c": 1649.0})
+	for i in range(1, 121):
+		_host.simulation.step(0.5)
+		if i % 20 == 0:
+			await _frames(3)
+			var v := dish.vessel
+			print("t=%.0fs  T=%.0f C  solids=%s  liquids=%s" % [i * 0.5, v.temperature_c, str(v.solids), str(v.liquids)])
+			await _shot("31_magnesium_%03d" % i)
+	_check(dish.vessel.solids.has("magnesium_oxide"), "magnesium burns to magnesium oxide in the UI scenario")

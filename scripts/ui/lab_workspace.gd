@@ -285,6 +285,9 @@ func support_target_at(source_id: String, base_point: Vector2) -> String:
 	var source_equipment := sim.database.get_equipment(source.equipment_id)
 	if not bool(source_equipment.placement.get("support", false)):
 		return ""
+	# Several appliances can overlap sideways (a burner beside a hot plate): the nearest top wins.
+	var best_id := ""
+	var best_distance := INF
 	for object_id in sim.state.objects.keys():
 		var candidate: LabObject = sim.state.objects[object_id]
 		if candidate.id == source_id:
@@ -292,15 +295,17 @@ func support_target_at(source_id: String, base_point: Vector2) -> String:
 		var candidate_equipment := sim.database.get_equipment(candidate.equipment_id)
 		if candidate_equipment.support.is_empty():
 			continue
-		var accepted: Array = candidate_equipment.support.get("accepts_categories", [])
-		if not accepted.has(source_equipment.category):
+		if not candidate_equipment.can_support(source_equipment):
 			continue
 		var top := candidate.position.y + float(candidate_equipment.support.get("top_offset_y", 0.0))
 		var half := float(candidate_equipment.support.get("half_width", 0.0))
 		if absf(base_point.x - candidate.position.x) <= half \
 				and base_point.y >= top - SUPPORT_REACH_ABOVE and base_point.y <= top + SUPPORT_REACH_BELOW:
-			return candidate.id
-	return ""
+			var distance := Vector2(base_point.x - candidate.position.x, base_point.y - top).length_squared()
+			if distance < best_distance:
+				best_distance = distance
+				best_id = candidate.id
+	return best_id
 
 
 ## Fits the starting lab coordinate area into the stage once, then the operator can pan/zoom

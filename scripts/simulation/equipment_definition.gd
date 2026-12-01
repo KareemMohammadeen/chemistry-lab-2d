@@ -65,6 +65,21 @@ func is_vessel() -> bool:
 	return category == "vessel"
 
 
+## True when `other` may stand on this appliance: its category must be listed in
+## support.accepts_categories and, when support.accepts_equipment exists, its id must be listed too
+## (a Bunsen burner only takes heat-resistant vessels).
+func can_support(other: EquipmentDefinition) -> bool:
+	if other == null or support.is_empty() or not bool(other.placement.get("support", false)):
+		return false
+	var categories: Array = support.get("accepts_categories", [])
+	if not categories.has(other.category):
+		return false
+	if support.has("accepts_equipment"):
+		var ids: Array = support["accepts_equipment"]
+		return ids.has(other.id)
+	return true
+
+
 func is_heater() -> bool:
 	return not heater.is_empty()
 

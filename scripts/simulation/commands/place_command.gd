@@ -76,8 +76,7 @@ func _validate_support(sim: LabSimulation, item: LabObject, equipment: Equipment
 	var support_equipment := sim.database.get_equipment(support_object.equipment_id)
 	if support_equipment.support.is_empty():
 		return InteractionResult.failure("The %s cannot hold other objects." % support_equipment.display_name)
-	var accepted: Array = support_equipment.support.get("accepts_categories", [])
-	if not bool(equipment.placement.get("support", false)) or not accepted.has(equipment.category):
+	if not support_equipment.can_support(equipment):
 		return InteractionResult.failure("The %s cannot stand on the %s." % [equipment.display_name, support_equipment.display_name])
 	for other_id in sim.state.objects.keys():
 		var other: LabObject = sim.state.objects[other_id]

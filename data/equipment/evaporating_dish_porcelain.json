@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "id": "evaporating_dish_porcelain",
+  "name": "Porcelain dish",
+  "category": "vessel",
+  "material": "glazed porcelain (heat resistant)",
+  "capacity_ml": {
+    "value": 60.0,
+    "status": "placeholder",
+    "unit": "mL",
+    "source": "nominal size of a small evaporating dish; check the product being modelled"
+  },
+  "default_state": "open",
+  "movable": true,
+  "interactions": [
+    "select",
+    "pick_up",
+    "drag",
+    "place",
+    "pour",
+    "add_solid",
+    "mix",
+    "heat"
+  ],
+  "default_pour_ml": 10.0,
+  "default_solid_g": 0.5,
+  "glass_mass_g": {
+    "value": 35.0,
+    "status": "placeholder",
+    "unit": "g",
+    "source": "illustrative mass of a small porcelain dish; its heat capacity uses the glass constant, a documented simplification"
+  },
+  "placement": {
+    "surface": true,
+    "support": true,
+    "insert_into_vessel": false
+  },
+  "interaction_points": {
+    "base": [
+      0,
+      0
+    ],
+    "opening": [
+      0,
+      -40
+    ],
+    "pour_lip": [
+      66,
+      -40
+    ]
+  },
+  "visual": {
+    "style": "vessel",
+    "height": 40,
+    "profile": [
+      [
+        0,
+        48
+      ],
+      [
+        34,
+        62
+      ],
+      [
+        40,
+        66
+      ]
+    ],
+    "wall_px": 4.0,
+    "graduation_ml": 0.0
+  }
+}

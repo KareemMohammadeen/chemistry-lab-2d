@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "country": "EG",
+  "title": "Egyptian core-curriculum experiment map (research draft)",
+  "status": "draft_unverified_against_official_textbooks",
+  "note": "Built from third-party listings because the official textbooks are PDFs that could not be opened here. Every entry must be confirmed against the official 2026-2027 book for the student's grade and pathway before it is presented as curriculum. engine_support says what the simulator can do today.",
+  "sources": [
+    {
+      "id": "prep1_t2_lab_list",
+      "title": "cnmujed.com: first-preparatory science practical experiments, term 2 (list of 8 titles)",
+      "url": "https://cnmujed.com/1prep_t2-tjarob/",
+      "accessed": "2026-11-30",
+      "reliability": "third_party_teacher_site",
+      "supports": "Titles only. Materials and procedures are in a PDF that could not be opened from this environment."
+    },
+    {
+      "id": "sahl_sec3_chemistry",
+      "title": "Sahl: Egyptian curriculum, Chemistry, Third Secondary, chapter list and lesson titles",
+      "url": "https://sahl.io/eg/lesson/3791/",
+      "accessed": "2026-11-30",
+      "reliability": "third_party_learning_platform",
+      "supports": "Five chapters: Transition Elements, Chemical Analysis, Chemical Equilibrium, Electrochemistry, Organic Chemistry; analysis topics (acid radicals, basic radicals, volumetric and gravimetric analysis). No procedures or observations shown."
+    },
+    {
+      "id": "nagwa_volumetric",
+      "title": "Nagwa: volumetric analysis lesson (titration of H2SO4 with KOH, phenolphthalein, Na2CO3 standard)",
+      "url": "https://www.nagwa.com/ar/lessons/407134102392/",
+      "accessed": "2026-11-30",
+      "reliability": "third_party_learning_platform",
+      "supports": "Reagents and indicator for titration problems. Page does not state the curriculum or grade."
+    },
+    {
+      "id": "moe_secondary_books",
+      "title": "Ministry of Education secondary book portal",
+      "url": "https://ellibrary.moe.gov.eg/Books-sec/",
+      "accessed": "2026-11-12",
+      "reliability": "official",
+      "supports": "Official textbooks (PDF). Not readable from this environment; unit-level mapping must be confirmed against them."
+    },
+    {
+      "id": "libretexts_burning_mg",
+      "title": "LibreTexts: Burning Magnesium demonstration",
+      "url": "https://chem.libretexts.org/Ancillary_Materials/Demos_Techniques_and_Experiments/Lecture_Demonstrations/Burning_Magnesium",
+      "accessed": "2026-11-30",
+      "reliability": "educational_reference",
+      "supports": "Equation, very bright light, white MgO powder, exothermic; the flame supplies the activation energy."
+    },
+    {
+      "id": "harvard_mg_air",
+      "title": "Harvard Natural Sciences Lecture Demonstrations: Reaction of Magnesium and Air",
+      "url": "https://sciencedemonstrations.fas.harvard.edu/presentations/reaction-magnesium-and-air",
+      "accessed": "2026-11-30",
+      "reliability": "university_demo_notes",
+      "supports": "Magnesium melts before it lights; burns from the bottom up with a bright flame."
+    },
+    {
+      "id": "wikipedia_mgo",
+      "title": "Magnesium oxide (Wikipedia infobox)",
+      "url": "https://en.wikipedia.org/wiki/Magnesium_oxide",
+      "accessed": "2026-12-01",
+      "reliability": "general_reference",
+      "supports": "Standard enthalpy of formation -601.6 +/- 0.3 kJ/mol; infobox does not name its primary source."
+    },
+    {
+      "id": "sciencemadness_sio2",
+      "title": "Science Madness wiki: Silicon dioxide",
+      "url": "https://www.sciencemadness.org/smwiki/index.php/Silicon_dioxide",
+      "accessed": "2026-12-01",
+      "reliability": "hobbyist_reference",
+      "supports": "SiO2 is insoluble in water and acids; hydrofluoric acid is the incompatible acid."
+    }
+  ],
+  "experiments": [
+    {
+      "id": "prep1_burn_magnesium_ribbon",
+      "grade": "prep1",
+      "term": 2,
+      "title": "Burning a magnesium ribbon",
+      "source_ids": [
+        "prep1_t2_lab_list",
+        "libretexts_burning_mg",
+        "harvard_mg_air"
+      ],
+      "materials": [
+        "magnesium",
+        "bunsen_burner",
+        "evaporating_dish_porcelain"
+      ],
+      "engine_support": "implemented",
+      "notes": "Burner + dish + magnesium + air oxygen; ignition at 650 C (melting point); deltaH from the MgO formation enthalpy. Tongs and a held ribbon are not modelled: the ribbon lies in a dish."
+    },
+    {
+      "id": "prep1_ammonia_hcl_gases",
+      "grade": "prep1",
+      "term": 2,
+      "title": "Ammonia gas with concentrated hydrochloric acid (white fumes)",
+      "source_ids": [
+        "prep1_t2_lab_list"
+      ],
+      "materials": [
+        "ammonia",
+        "hydrochloric_acid",
+        "ammonium_chloride"
+      ],
+      "engine_support": "planned_phase2",
+      "notes": "Needs concentrated HCl and ammonia as gas-phase vapours and an aerosol-forming product (NH4Cl smoke). Not representable by the current ledger."
+    },
+    {
+      "id": "prep1_limestone_vs_sandstone",
+      "grade": "prep1",
+      "term": 2,
+      "title": "Distinguishing limestone from sandstone",
+      "source_ids": [
+        "prep1_t2_lab_list",
+        "sciencemadness_sio2"
+      ],
+      "materials": [
+        "calcium_carbonate",
+        "sand",
+        "hydrochloric_acid_0_1m"
+      ],
+      "engine_support": "partial",
+      "notes": "Limestone + dilute HCl fizzes (acid_carbonate reaction). Sand + dilute HCl now reports an explicit 'no reaction' (Phase 2 slice 1). 'Sand' stands in for sandstone (mostly quartz); sandstone with carbonate cement is not modelled, and there is no combined 'rock' material yet, hence still partial."
+    },
+    {
+      "id": "sec3_acid_radicals",
+      "grade": "senior3",
+      "title": "Detection of acid radicals (dilute HCl group, concentrated H2SO4 group, BaCl2 test)",
+      "source_ids": [
+        "sahl_sec3_chemistry"
+      ],
+      "materials": [
+        "sodium_carbonate",
+        "hydrochloric_acid",
+        "barium_chloride",
+        "sulfuric_acid"
+      ],
+      "engine_support": "planned_phase2",
+      "notes": "Needs anion test reagents and observations (gas, precipitate, colour)."
+    },
+    {
+      "id": "sec3_basic_radicals",
+      "grade": "senior3",
+      "title": "Detection of basic radicals by analytical group",
+      "source_ids": [
+        "sahl_sec3_chemistry"
+      ],
+      "materials": [
+        "copper_sulfate_pentahydrate"
+      ],
+      "engine_support": "planned_phase2",
+      "notes": "Needs group reagents (e.g. NaOH, NH3 solution) and precipitate colours from a sourced table."
+    },
+    {
+      "id": "sec3_titration",
+      "grade": "senior3",
+      "title": "Volumetric analysis: acid-base titration with indicator",
+      "source_ids": [
+        "sahl_sec3_chemistry",
+        "nagwa_volumetric"
+      ],
+      "materials": [
+        "sulfuric_acid",
+        "sodium_hydroxide",
+        "phenolphthalein",
+        "sodium_carbonate"
+      ],
+      "engine_support": "planned_needs_equipment",
+      "notes": "Needs a burette, indicators and a pH-aware endpoint. Neutralisation maths exists."
+    },
+    {
+      "id": "sec3_electrochemistry",
+      "grade": "senior3",
+      "title": "Electrochemistry: cells, corrosion, electrolysis",
+      "source_ids": [
+        "sahl_sec3_chemistry"
+      ],
+      "materials": [],
+      "engine_support": "planned_needs_equipment",
+      "notes": "Needs electrodes, a power source and electrode potentials; no electrical model exists yet."
+    }
+  ]
+}

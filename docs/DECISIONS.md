@@ -60,5 +60,7 @@ Format: ID - decision - reason - alternatives considered.
 
 **D-026 One data rule for Library reagents.** `ChemicalDefinition.is_library_reagent()` decides what the Library shows and what drops and commands accept. Three hand-written lists had drifted apart and refused substances the Library displayed. Alternative: keep per-file lists, rejected.
 
+**D-028 "No reaction" is curated data, never inferred.** `data/no_reaction/no_reaction_pairs.json` lists pairs that are known not to react, each with a source. `ContentDatabase` rejects an entry that names an unknown chemical or that covers all reactants of an enabled reaction. The engine reports a listed pair once per vessel (kind `no_reaction`). A pair that is not listed stays silent: absence means unknown. Alternative: report "no reaction" for every unmatched pair, rejected because it would assert chemistry nobody checked.
+
 **D-027 Appliances are added once and stay anchored.** `library_spawnable` lets the Library create a fixed appliance (movable false). A plate that moves under a vessel would need to carry its contents; anchoring is simpler and matches a real bench.
 
