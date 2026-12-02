@@ -5,7 +5,13 @@
   "name": "Gas evolution from zinc and hydrochloric acid",
   "tier": "stoichiometric_with_timescale",
   "equation": "Zn(s) + 2 HCl(aq) → ZnCl2 + H2(g)",
-  "enthalpy_kj_per_mol": 0.0,
+  "enthalpy_kj_per_mol": {
+    "value": -153.9,
+    "status": "reference",
+    "unit": "kJ/mol",
+    "condition": "25 °C, per mole of reaction as written",
+    "source": "Hess: ΔfH°(Zn²⁺,aq) −153.9 (OpenStax App. G, fetched 2026-12-02); H⁺, Zn, H₂ are 0. Cl⁻ is a spectator."
+  },
   "observations": {
     "summary": "Bubbles of gas form as the metal reacts with the acid.",
     "completed": "Hydrogen gas is released from the mixture.",
@@ -18,14 +24,14 @@
       "chemical_id": "zinc",
       "coefficient": 1,
       "phase": "solid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "g"
     },
     {
       "chemical_id": "hydrochloric_acid_0_1m",
       "coefficient": 2,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     }
   ],
@@ -38,8 +44,26 @@
     {
       "chemical_id": "hydrogen_gas",
       "coefficient": 1,
-      "phase": "gas"
+      "phase": "gas",
+      "vents_when_open": true
     }
   ],
-  "conditions": []
+  "conditions": [],
+  "observable": {
+    "gas": {
+      "chemical_id": "hydrogen_gas",
+      "name": "Hydrogen",
+      "formula": "H₂",
+      "colour": "colourless",
+      "odour": "odourless",
+      "rate": "steadily",
+      "test": "hold a lit splint at the mouth of an upturned tube of the gas: it burns with a squeaky pop"
+    },
+    "heat": "exothermic",
+    "sources": [
+      "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02): gas identification tests",
+      "https://pubchem.ncbi.nlm.nih.gov/compound/Hydrogen (colour/odour; not re-fetched this session)",
+      "https://openstax.org/books/chemistry-2e/pages/g-standard-thermodynamic-properties-for-selected-substances (fetched 2026-12-02)"
+    ]
+  }
 }

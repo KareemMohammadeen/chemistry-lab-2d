@@ -216,6 +216,7 @@ func _run() -> void:
 	await _test_melting_tin_bismuth()
 	await _test_burning_magnesium()
 	await _test_copper_sulfate_dehydration()
+	await _test_fizzing_beaker()
 
 
 func _test_library_contents() -> void:
@@ -457,3 +458,25 @@ func _test_copper_sulfate_dehydration() -> void:
 	_controller.call("_select", dish.id)
 	await _frames(4)
 	await _shot("42_cuso4_inspector")
+
+
+func _test_fizzing_beaker() -> void:
+	print("== baking soda + hydrochloric acid in a beaker: CO2 must be announced and drawn")
+	_controller.call("_on_reset_requested")
+	await _frames(4)
+	await _drop_card("equipment", "beaker_250ml", _stage_point(0.4, 0.6))
+	var beaker := _newest("beaker_250ml")
+	await _drop_card("reagent", "hydrochloric_acid_0_1m", _screen_of(beaker.id, 20.0))
+	await _drop_card("reagent", "sodium_bicarbonate", _screen_of(beaker.id, 20.0))
+	var announced := false
+	for i in range(1, 31):
+		_host.simulation.step(0.1)
+		if i == 3 or i == 10:
+			await _frames(3)
+			await _shot("50_fizz_%02d" % i)
+		for entry in beaker.vessel.observations:
+			if str(entry.get("text", "")).contains("CO₂"):
+				announced = true
+	_check(announced, "the What-happened log says carbon dioxide (CO₂) is released")
+	_check(not beaker.vessel.active_effects.is_empty(), "the beaker carries a visible fizzing effect")
+	_check(beaker.vessel.temperature_c < 22.0, "the mixture cools (endothermic): %.2f C" % beaker.vessel.temperature_c)

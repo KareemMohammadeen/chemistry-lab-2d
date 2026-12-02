@@ -357,6 +357,8 @@ func _draw_vessel_body(vessel: VesselState) -> void:
 		if vessel.has_gas():
 			_draw_virtual_gas_particles(top)
 	_draw_glass_details(top)
+	if vessel != null and not vessel.active_effects.is_empty():
+		_draw_active_effects(vessel, top)
 	if vessel != null:
 		_draw_frost(top, vessel)
 	if vessel != null and vessel.is_closed_system:
@@ -365,6 +367,151 @@ func _draw_vessel_body(vessel: VesselState) -> void:
 	if vessel != null and _shown_color.a > 0.1:
 		_draw_steam(vessel.temperature_c, top)
 
+
+
+# ---------------------------------------------------------------- observable reaction effects
+
+const PRECIPITATE_COLOURS := {
+	"white": Color("#F4F4EC"), "yellow": Color("#F1D94A"), "blue": Color("#5B8DEF"), "green": Color("#6FBF73"),
+	"red": Color("#C8553D"), "brown": Color("#8B5A2B"), "black": Color("#2B2B2B"), "grey": Color("#9A9A9A"),
+	"orange": Color("#F08A3C"), "pink": Color("#F2A7C3"),
+}
+const EFFECT_FADE_S := 1.0
+const SUBSCRIPTS := {"₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9"}
+
+
+## Draws what a student would see while reactions in this vessel are running: bubbles and a gas label,
+## a precipitate cloud, a colour change, heat glow, light, flame, smoke and odour. Everything comes from
+## the reaction's `observable` data (VesselState.active_effects); nothing here decides chemistry.
+func _draw_active_effects(vessel: VesselState, top: float) -> void:
+	var level_height := VesselGeometry.height_for_fraction(_profile, _shown_level)
+	var label_slot := 0
+	for reaction_id in vessel.active_effects.keys():
+		var active: Dictionary = vessel.active_effects[reaction_id]
+		var observable: Dictionary = active.get("observable", {})
+		var fade := clampf(float(active.get("remaining_s", 0.0)) / EFFECT_FADE_S, 0.0, 1.0)
+		var intensity := clampf(float(active.get("intensity", 1.0)), 0.25, 1.0)
+		if observable.has("colour_change") and level_height > 1.0:
+			var change: Dictionary = observable["colour_change"]
+			var tint := Color(str(change.get("to_colour", "#FFFFFF")))
+			var body := VesselGeometry.slice_polygon(_profile, 0.0, level_height)
+			draw_polygon(body, _uniform_colors(body, Color(tint, 0.30 * fade)))
+		if observable.has("precipitate") and level_height > 1.0:
+			_draw_precipitate_cloud(level_height, observable["precipitate"], fade)
+		if observable.has("gas"):
+			var gas: Dictionary = observable["gas"]
+			if level_height > 1.0:
+				_draw_reaction_bubbles(level_height, intensity, fade)
+			_draw_gas_label(top, gas, fade, label_slot)
+			label_slot += 1
+		var heat := str(observable.get("heat", ""))
+		if heat != "":
+			_draw_reaction_heat(level_height, heat == "exothermic", fade)
+		if observable.has("light"):
+			var glow := _ellipse(Vector2(0.0, -top - 14.0), VesselGeometry.half_width_at(_profile, top) * 1.9, 34.0)
+			draw_colored_polygon(glow, Color(1.0, 1.0, 0.92, 0.38 * fade))
+		if observable.has("flame"):
+			_draw_reaction_flame(top, fade)
+		if observable.has("smoke"):
+			_draw_reaction_smoke(top, fade)
+		if observable.has("odour"):
+			_draw_odour_waves(top, fade)
+
+
+func _draw_precipitate_cloud(level_height: float, precipitate: Dictionary, fade: float) -> void:
+	var colour: Color = PRECIPITATE_COLOURS.get(str(precipitate.get("colour", "white")).to_lower(), Color("#F4F4EC"))
+	var time_s := _seconds()
+	for index in range(28):
+		var drift := fposmod(float(index) * 0.137 + time_s * 0.05, 1.0)
+		var y := level_height * (0.12 + 0.8 * fposmod(float(index) * 0.61, 1.0)) * (1.0 - 0.25 * drift)
+		var width := VesselGeometry.half_width_at(_profile, y) * 0.8
+		var x := sin(float(index) * 3.7 + time_s * 0.4) * width
+		draw_circle(Vector2(x, -y), 2.4 + float(index % 3) * 0.7, Color(colour, 0.62 * fade))
+
+
+func _draw_reaction_bubbles(level_height: float, intensity: float, fade: float) -> void:
+	var time_s := _seconds()
+	var count := int(round(lerpf(8.0, 26.0, intensity)))
+	for index in range(count):
+		var phase := fposmod(time_s * (0.7 + 0.5 * intensity) + float(index) * 0.173, 1.0)
+		var y := phase * level_height
+		var width := VesselGeometry.half_width_at(_profile, y) * 0.82
+		var x := sin(float(index) * 2.9 + time_s * 1.1) * width
+		var radius := 1.6 + float(index % 4) * 0.9
+		draw_circle(Vector2(x, -y), radius, Color(1.0, 1.0, 1.0, 0.16 * fade))
+		draw_arc(Vector2(x, -y), radius, 0.0, TAU, 10, Color(1.0, 1.0, 1.0, 0.75 * fade), 1.0, true)
+
+
+## "CO2 ↑" chip above the rim: gas identity is text, not just colour (accessibility rule).
+func _draw_gas_label(top: float, gas: Dictionary, fade: float, slot: int) -> void:
+	var formula := str(gas.get("formula", ""))
+	for key in SUBSCRIPTS.keys():
+		formula = formula.replace(key, SUBSCRIPTS[key])
+	var text := "%s ↑" % formula
+	var font := ThemeDB.fallback_font
+	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE_SMALL)
+	var rise := fposmod(_seconds() * 0.5, 1.0) * 10.0
+	var box := Rect2(-size.x * 0.5 - 7.0 + float(slot) * 0.0, -top - 40.0 - rise - float(slot) * 24.0, size.x + 14.0, size.y + 4.0)
+	draw_style_box(_gas_chip_style(fade), box)
+	draw_string(font, Vector2(box.position.x + 7.0, box.position.y + size.y - 2.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		FONT_SIZE_SMALL, Color(LabColors.INK, fade))
+	for index in range(5):
+		var phase := fposmod(_seconds() * 0.6 + float(index) * 0.21, 1.0)
+		var x := sin(float(index) * 2.1 + _seconds()) * VesselGeometry.half_width_at(_profile, top) * 0.5
+		draw_circle(Vector2(x, -top - phase * 30.0), 2.2, Color(0.9, 0.97, 1.0, 0.4 * (1.0 - phase) * fade))
+
+
+func _gas_chip_style(fade: float) -> StyleBoxFlat:
+	var chip := StyleBoxFlat.new()
+	chip.bg_color = Color(0.82, 0.93, 1.0, 0.9 * fade)
+	chip.set_corner_radius_all(6)
+	return chip
+
+
+func _draw_reaction_heat(level_height: float, warm: bool, fade: float) -> void:
+	var base := VesselGeometry.half_width_at(_profile, 0.0)
+	var colour := Color("#FF8A3C") if warm else Color("#7FC8FF")
+	var glow := _ellipse(Vector2(0.0, -4.0), base * 0.95, 9.0)
+	draw_colored_polygon(glow, Color(colour, 0.5 * fade))
+	if warm and level_height > 1.0:
+		var time_s := _seconds()
+		for index in range(3):
+			var x := (float(index) - 1.0) * base * 0.5
+			var points := PackedVector2Array()
+			for step in range(7):
+				var y := -float(step) * level_height * 0.1 - 6.0
+				points.append(Vector2(x + sin(time_s * 3.0 + float(step) * 0.9 + float(index)) * 2.5, y))
+			draw_polyline(points, Color(1.0, 0.75, 0.45, 0.35 * fade), 1.4, true)
+
+
+func _draw_reaction_flame(top: float, fade: float) -> void:
+	var time_s := _seconds()
+	var width := VesselGeometry.half_width_at(_profile, top) * 0.5
+	var flicker := 1.0 + 0.12 * sin(time_s * 17.0)
+	var outer := PackedVector2Array([Vector2(-width, -top), Vector2(-width * 0.5, -top - 26.0 * flicker),
+		Vector2(0.0, -top - 44.0 * flicker), Vector2(width * 0.5, -top - 26.0 * flicker), Vector2(width, -top)])
+	draw_colored_polygon(outer, Color(0.45, 0.65, 1.0, 0.55 * fade))
+	var inner := PackedVector2Array([Vector2(-width * 0.5, -top), Vector2(0.0, -top - 24.0 * flicker), Vector2(width * 0.5, -top)])
+	draw_colored_polygon(inner, Color(0.8, 0.9, 1.0, 0.7 * fade))
+
+
+func _draw_reaction_smoke(top: float, fade: float) -> void:
+	var time_s := _seconds()
+	var width := VesselGeometry.half_width_at(_profile, top) * 0.6
+	for index in range(7):
+		var phase := fposmod(time_s * 0.35 + float(index) * 0.15, 1.0)
+		var x := sin(float(index) * 1.9 + time_s * 0.6) * width * (0.5 + phase)
+		draw_circle(Vector2(x, -top - 6.0 - phase * 60.0), 4.0 + phase * 8.0, Color(0.93, 0.93, 0.93, 0.32 * (1.0 - phase) * fade))
+
+
+func _draw_odour_waves(top: float, fade: float) -> void:
+	var time_s := _seconds()
+	var x0 := VesselGeometry.half_width_at(_profile, top) + 6.0
+	for index in range(2):
+		var points := PackedVector2Array()
+		for step in range(8):
+			points.append(Vector2(x0 + float(index) * 7.0 + sin(time_s * 2.0 + float(step) * 0.8) * 3.0, -top + 4.0 - float(step) * 4.0))
+		draw_polyline(points, Color(0.7, 0.9, 0.5, 0.55 * fade), 1.4, true)
 
 
 ## A visible plug makes the open/closed model state explicit in the scene.

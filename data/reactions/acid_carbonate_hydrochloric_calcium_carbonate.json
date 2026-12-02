@@ -17,14 +17,14 @@
       "chemical_id": "hydrochloric_acid_0_1m",
       "coefficient": 2,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     },
     {
       "chemical_id": "calcium_carbonate",
       "coefficient": 1,
       "phase": "solid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "g"
     }
   ],
@@ -42,8 +42,26 @@
     {
       "chemical_id": "carbon_dioxide",
       "coefficient": 1,
-      "phase": "gas"
+      "phase": "gas",
+      "vents_when_open": true
     }
   ],
-  "conditions": []
+  "conditions": [],
+  "observable": {
+    "gas": {
+      "chemical_id": "carbon_dioxide",
+      "name": "Carbon dioxide",
+      "formula": "CO₂",
+      "colour": "colourless",
+      "odour": "odourless",
+      "rate": "slow",
+      "test": "bubble the gas through limewater: it turns milky (cloudy white)"
+    },
+    "heat": "exothermic",
+    "sources": [
+      "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02): gas identification tests",
+      "https://pubchem.ncbi.nlm.nih.gov/compound/Carbon-dioxide (colour/odour; not re-fetched this session)",
+      "enthalpy kept at −13 kJ/mol: OpenStax (−1220.0) and LibreTexts (−1207.6) disagree on CaCO₃, giving −2 to −15 kJ; see docs/DECISIONS.md D-029"
+    ]
+  }
 }

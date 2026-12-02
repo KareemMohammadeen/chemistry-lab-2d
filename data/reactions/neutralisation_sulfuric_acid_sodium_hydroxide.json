@@ -40,5 +40,11 @@
       "phase": "liquid"
     }
   ],
-  "conditions": []
+  "conditions": [],
+  "observable": {
+    "heat": "exothermic",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Enthalpy_of_neutralization (fetched 2026-11-08)"
+    ]
+  }
 }

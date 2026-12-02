@@ -594,12 +594,23 @@ func _test_generic_stoichiometry() -> void:
 	vessel.capacity_ml = 250.0
 	vessel.add_liquid("hydrochloric_acid_0_1m", 20.0)
 	vessel.add_solid("sodium_bicarbonate", 1.0)
+	# The student has stoppered the vessel: gas evolved by the reaction stays in (an open vessel lets it
+	# escape, see the open-vessel check below).
+	vessel.seal_system()
 	var result: ReactionResult = engine.execute_registered_reaction("acid_carbonate_hydrochloric_sodium_bicarbonate", vessel)
 	_check(result.status == ReactionResult.Status.EXECUTED, "acid + bicarbonate executes (status %d, %s)" % [result.status, str(result.errors)])
 	_near(float(vessel.gases.get("carbon_dioxide", 0.0)), 0.002, "0.002 mol of acid releases 0.002 mol of CO2")
 	_near(float(vessel.solids.get("sodium_bicarbonate", 0.0)), 1.0 - 0.002 * 84.006, "bicarbonate is consumed by moles, not by the raw mL number")
 	_check(not vessel.liquids.has("hydrochloric_acid_0_1m") or float(vessel.liquids["hydrochloric_acid_0_1m"]) < 1e-6, "the limiting acid is used up")
 	_check(vessel.is_closed_system, "the evolved gas is retained in a sealed vessel")
+	var open_vessel := VesselState.new()
+	open_vessel.capacity_ml = 250.0
+	open_vessel.add_liquid("hydrochloric_acid_0_1m", 20.0)
+	open_vessel.add_solid("sodium_bicarbonate", 1.0)
+	var open_result: ReactionResult = engine.execute_registered_reaction("acid_carbonate_hydrochloric_sodium_bicarbonate", open_vessel)
+	_check(open_result.status == ReactionResult.Status.EXECUTED and not open_vessel.gases.has("carbon_dioxide") and not open_vessel.is_closed_system,
+		"in an open vessel the carbon dioxide escapes into the room and the vessel is not sealed")
+	_near(float((open_result.produced.get("gas", {}) as Dictionary).get("carbon_dioxide", 0.0)), 0.002, "the escaped carbon dioxide is still recorded in the ledger")
 	# Zinc: Zn + 2 HCl -> ZnCl2 + H2. 50 mL of 0.1 M acid is 0.005 mol HCl -> 0.0025 mol H2.
 	var zinc_vessel := VesselState.new()
 	zinc_vessel.capacity_ml = 250.0

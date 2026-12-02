@@ -51,5 +51,21 @@
   "kinetics": {
     "time_constant_s": 20.0,
     "note": "placeholder timescale"
+  },
+  "observable": {
+    "heat": "endothermic",
+    "gas": {
+      "chemical_id": "carbon_dioxide",
+      "name": "Carbon dioxide",
+      "formula": "CO₂",
+      "colour": "colourless",
+      "odour": "odourless",
+      "rate": "moderate",
+      "test": "bubble the gas through limewater: it turns milky"
+    },
+    "sources": [
+      "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02): gas identification tests",
+      "https://pubchem.ncbi.nlm.nih.gov/compound/Carbon-dioxide (colour/odour; not re-fetched this session)"
+    ]
   }
 }

@@ -18,14 +18,14 @@
       "chemical_id": "ammonia",
       "coefficient": 1,
       "phase": "gas",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     },
     {
       "chemical_id": "hydrochloric_acid_0_1m",
       "coefficient": 1,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     }
   ],
@@ -36,5 +36,23 @@
       "phase": "solid"
     }
   ],
-  "conditions": []
+  "conditions": [],
+  "observable": {
+    "precipitate": {
+      "chemical_id": "ammonium_chloride",
+      "colour": "white",
+      "kind": "solid",
+      "form": "a white ring or white smoke where the two vapours meet",
+      "explanation": "Ammonia and hydrogen chloride gases combine to give solid ammonium chloride."
+    },
+    "smoke": "White fumes of ammonium chloride form where the vapours meet.",
+    "odour": {
+      "description": "sharp and pungent (ammonia / hydrochloric acid vapour)",
+      "hazard_note": "Vapours irritate the nose and lungs: never sniff; this is a demonstration with the vessel kept at arm's length."
+    },
+    "sources": [
+      "https://www.colorado.edu/lab/lecture-demo-manual/g420-grahams-law-diffusion-nh3-and-hcl-diffusion (fetched 2026-12-02): white ring of NH₄Cl; hazards",
+      "odour description: general reference, not stated on that page"
+    ]
+  }
 }

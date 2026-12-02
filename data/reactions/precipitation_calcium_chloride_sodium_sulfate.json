@@ -5,7 +5,12 @@
   "name": "Precipitation: calcium chloride and sodium sulfate",
   "tier": "stoichiometric_with_timescale",
   "equation": "CaCl2(aq) + Na2SO4(aq) → CaSO4(s) + 2 NaCl(aq)",
-  "enthalpy_kj_per_mol": -25,
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "The earlier −25 kJ/mol had no source and its sign disagrees with Hess for anhydrous CaSO4(s): −1434.5 − (−542.96 − 909.3) = +17.8 kJ/mol (LibreTexts T1 / OpenStax, fetched 2026-12-02). The real precipitate is gypsum (dihydrate), whose heat is expected to be near zero but was not verified, so no heat is modelled or claimed."
+  },
   "observations": {
     "summary": "A white solid appears as the solutions are mixed.",
     "completed": "The calcium sulfate precipitate has formed."
@@ -17,14 +22,14 @@
       "chemical_id": "calcium_chloride_0_1m",
       "coefficient": 1,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     },
     {
       "chemical_id": "sodium_sulfate",
       "coefficient": 1,
       "phase": "dissolved",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "g"
     }
   ],
@@ -40,5 +45,17 @@
       "phase": "dissolved"
     }
   ],
-  "conditions": []
+  "conditions": [],
+  "observable": {
+    "precipitate": {
+      "chemical_id": "calcium_sulfate",
+      "colour": "white",
+      "kind": "precipitate",
+      "form": "a fine white solid that settles slowly",
+      "explanation": "Calcium sulfate is only slightly soluble, so most of it leaves the solution as a solid when the concentrations are high enough."
+    },
+    "sources": [
+      "CaSO₄ solubility ≈2 g/L (general reference; not re-fetched this session)"
+    ]
+  }
 }

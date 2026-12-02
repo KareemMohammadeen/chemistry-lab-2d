@@ -256,8 +256,57 @@ func _validate_reaction_metadata(reaction: ReactionDefinition) -> void:
 				errors.append("Reaction '%s' refers to unknown chemical '%s'." % [reaction.id, chemical_id])
 			if not element_symbol.is_empty() and get_element(element_symbol) == null:
 				errors.append("Reaction '%s' refers to unknown reference element '%s'." % [reaction.id, element_symbol])
+	_validate_observable(reaction)
 	if reaction.type == "visual_demo" and (not reaction.virtual_only or reaction.safety_status != "virtual_observation_only"):
 		errors.append("Visual demo '%s' must be marked virtual-only and observation-only." % reaction.id)
+
+
+## Observable block rules (docs/OBSERVABLE_EFFECTS.md): known keys only, sources required, the gas and
+## precipitate must be real products, and the heat claim must agree with the sign of the enthalpy.
+## Missing observables for reactions that need them are reported by tests/run_observable_tests.gd.
+func _validate_observable(reaction: ReactionDefinition) -> void:
+	var obs := reaction.observable
+	if obs.is_empty():
+		return
+	const KNOWN := ["gas", "precipitate", "colour_change", "heat", "light", "flame", "smoke", "odour", "sources"]
+	for key in obs.keys():
+		if not KNOWN.has(str(key)):
+			errors.append("Reaction '%s' observable has unknown key '%s'." % [reaction.id, key])
+	var sources: Variant = obs.get("sources", [])
+	if typeof(sources) != TYPE_ARRAY or (sources as Array).is_empty():
+		errors.append("Reaction '%s' observable needs a non-empty 'sources' list." % reaction.id)
+	var product_ids: Array = []
+	for participant in reaction.products:
+		if typeof(participant) == TYPE_DICTIONARY:
+			product_ids.append(str((participant as Dictionary).get("chemical_id", "")))
+	for aspect in ["gas", "precipitate"]:
+		if not obs.has(aspect):
+			continue
+		var block: Variant = obs[aspect]
+		if typeof(block) != TYPE_DICTIONARY:
+			errors.append("Reaction '%s' observable.%s must be an object." % [reaction.id, aspect])
+			continue
+		var chemical_id := str((block as Dictionary).get("chemical_id", ""))
+		if chemical_id.is_empty() or not product_ids.has(chemical_id):
+			errors.append("Reaction '%s' observable.%s chemical '%s' is not one of its products." % [reaction.id, aspect, chemical_id])
+		for field in (["name", "formula", "colour", "odour"] if aspect == "gas" else ["colour", "kind"]):
+			if str((block as Dictionary).get(field, "")).is_empty():
+				errors.append("Reaction '%s' observable.%s needs '%s'." % [reaction.id, aspect, field])
+	if obs.has("colour_change"):
+		var change: Variant = obs["colour_change"]
+		if typeof(change) != TYPE_DICTIONARY or not (change as Dictionary).has("from_name") or not (change as Dictionary).has("to_name") \
+				or not (change as Dictionary).has("to_colour"):
+			errors.append("Reaction '%s' observable.colour_change needs from_name, to_name and to_colour." % reaction.id)
+	if obs.has("odour") and (typeof(obs["odour"]) != TYPE_DICTIONARY or str((obs["odour"] as Dictionary).get("description", "")).is_empty()):
+		errors.append("Reaction '%s' observable.odour needs a description." % reaction.id)
+	var heat := str(obs.get("heat", ""))
+	if not heat.is_empty():
+		if not ["exothermic", "endothermic"].has(heat):
+			errors.append("Reaction '%s' observable.heat must be exothermic or endothermic." % reaction.id)
+		elif heat == "exothermic" and reaction.enthalpy_kj_per_mol > 0.0:
+			errors.append("Reaction '%s' claims exothermic but enthalpy is %+.1f kJ/mol." % [reaction.id, reaction.enthalpy_kj_per_mol])
+		elif heat == "endothermic" and reaction.enthalpy_kj_per_mol < 0.0:
+			errors.append("Reaction '%s' claims endothermic but enthalpy is %+.1f kJ/mol." % [reaction.id, reaction.enthalpy_kj_per_mol])
 
 
 func _load_reference_data() -> void:

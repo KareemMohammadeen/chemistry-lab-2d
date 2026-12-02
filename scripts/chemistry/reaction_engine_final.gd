@@ -4,6 +4,10 @@ extends RefCounted
 ## Supports condition checks, stoichiometry, kinetics, equilibrium and pH-aware reporting.
 
 const MIN_AMOUNT_G := 0.001
+## How long (simulated seconds) an observable effect stays drawn after the last step that fed it.
+const ACTIVE_EFFECT_S := 2.5
+## A step smaller than this (moles of reaction) is too small to see: it does not keep the effect alive.
+const VISIBLE_EXTENT_MOL := 2.0e-6
 ## Smallest reaction extent worth applying. VesselState.EPSILON (1e-6) is a ledger tolerance in
 ## mL/g and is far too coarse when the extent is measured in moles.
 const MIN_EXTENT_MOL := 1.0e-9
@@ -45,6 +49,11 @@ func step_vessel(vessel: VesselState, dt: float, extra_heat_capacity_j_per_k: fl
 	for result in execute_step_reactions(vessel, dt, extra_heat_capacity_j_per_k):
 		events.append_array(result.observations)
 	events.append_array(no_reaction_observations(vessel))
+	for reaction_id in vessel.active_effects.keys():
+		var active: Dictionary = vessel.active_effects[reaction_id]
+		active["remaining_s"] = float(active.get("remaining_s", 0.0)) - dt
+		if float(active["remaining_s"]) <= 0.0:
+			vessel.active_effects.erase(reaction_id)
 	vessel.stir_time_left_s = maxf(vessel.stir_time_left_s - dt, 0.0)
 	return events
 
@@ -209,7 +218,26 @@ func _execute_reaction(reaction: ReactionDefinition, vessel: VesselState, dt: fl
 		result.errors.append(result.message)
 		return result
 
-	return handler.call(reaction, vessel, extra_heat_capacity_j_per_k, dt if step_mode else 0.0)
+	var outcome: ReactionResult = handler.call(reaction, vessel, extra_heat_capacity_j_per_k, dt if step_mode else 0.0)
+	if outcome.status == ReactionResult.Status.EXECUTED:
+		_apply_observable(reaction, vessel, outcome)
+	return outcome
+
+
+## Keeps the reaction's observable effects alive on the vessel for a short while after each executed
+## step (the view draws them) and emits each student-facing note once per vessel.
+func _apply_observable(reaction: ReactionDefinition, vessel: VesselState, result: ReactionResult) -> void:
+	if reaction.observable.is_empty():
+		return
+	if result.extent_mol >= VISIBLE_EXTENT_MOL:
+		vessel.active_effects[reaction.id] = {"remaining_s": ACTIVE_EFFECT_S,
+			"intensity": clampf(0.3 + result.extent_mol * 200.0, 0.3, 1.0), "observable": reaction.observable}
+	for note in reaction.observable_notes():
+		# Neutralisation already reports its own warming message; do not repeat it.
+		if str(note["aspect"]) == "heat" and reaction.observation("heat") != "":
+			continue
+		_append_result_observation(result, vessel, "observable:%s:%s" % [reaction.id, note["aspect"]],
+			str(note["aspect"]), str(note["text"]), str(note["explanation"]), str(note["effect_id"]))
 
 
 func _execute_dissolution_reaction(reaction: ReactionDefinition, vessel: VesselState, extra_heat_capacity_j_per_k: float = 0.0, dt: float = 0.0) -> ReactionResult:
@@ -249,6 +277,17 @@ func _execute_dissolution_reaction(reaction: ReactionDefinition, vessel: VesselS
 	vessel.dissolved[solute_id] = float(vessel.dissolved.get(solute_id, 0.0)) + moved_g
 	result.consumed = {"solid": {solute_id: moved_g}}
 	result.produced = {"dissolved": {solute_id: moved_g}}
+	# Heat of solution (kJ per mole of solute, positive = endothermic): the solution warms or cools.
+	var solute_molar_mass := _molar_mass_g_mol(solute_id)
+	if is_finite(solute_molar_mass) and solute_molar_mass > 0.0:
+		result.extent_mol = moved_g / solute_molar_mass
+	if absf(reaction.enthalpy_kj_per_mol) > 0.0 and is_finite(solute_molar_mass) and solute_molar_mass > 0.0:
+		var solution_capacity := maxf(ThermalProperties.contents_capacity_j_per_k(vessel, _db) + extra_heat_capacity_j_per_k, 0.0)
+		if solution_capacity > 0.0:
+			var before_solution_c := vessel.temperature_c
+			vessel.temperature_c -= reaction.enthalpy_kj_per_mol * 1000.0 * (moved_g / solute_molar_mass) / solution_capacity
+			result.temperature_delta_c = vessel.temperature_c - before_solution_c
+			result.energy_kj = reaction.enthalpy_kj_per_mol * (moved_g / solute_molar_mass)
 	result.message = reaction.observation("summary")
 	if result.message.is_empty():
 		result.message = "The solid dissolves in the virtual solvent."
@@ -422,6 +461,7 @@ func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState
 				var ambient_pressure := _db.constant("ambient_pressure_kpa", VesselState.DEFAULT_AMBIENT_PRESSURE_KPA) if _db != null else VesselState.DEFAULT_AMBIENT_PRESSURE_KPA
 				vessel.add_gas(chemical_id, amount, ambient_pressure)
 
+	result.extent_mol = extent
 	result.message = _reaction_message(reaction, extent)
 	if result.message.is_empty():
 		result.message = "The registered reaction completed in the virtual model."

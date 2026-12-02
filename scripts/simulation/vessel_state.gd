@@ -23,6 +23,9 @@ var trapped_air_moles: float = 0.0
 var stir_time_left_s: float = 0.0
 var neutralised_mol: float = 0.0
 var fired_observations: Dictionary = {}
+## Transient render state, never saved: reaction_id -> {remaining_s, intensity, observable}. Set by the
+## reaction engine while a reaction is visibly in progress; the vessel view draws it.
+var active_effects: Dictionary = {}
 var observations: Array = []
 ## Ids of binary melting systems (data/materials/binary_systems.json) whose components have been
 ## melted together in this vessel: system id -> true. Once set, re-frozen solid is one alloy,

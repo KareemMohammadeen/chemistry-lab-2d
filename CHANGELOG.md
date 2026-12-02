@@ -6,6 +6,12 @@
 - Tests: new `run_decomposition_tests.tscn` 49/0 (stoichiometry, energy, venting, thresholds, closed vessel, full simulations on the burner and a hot plate, inspector, saving); simulation suite 309/0; phase-change 162/0; burner 16/0; no-reaction 53/0; `ui_probe` 0 failures; `gameplay_probe` 0 failures including a copper sulfate scenario. The two older `-s` scripts still show the same 5 and 2 failures as `main`.
 - Limits and source notes are in `docs/MATERIAL_THERMODYNAMICS.md` (threshold depends on CO2 pressure, intermediate hydrates not modelled, sample heat capacity not counted, one conflicting enthalpy found and recorded).
 
+## Unreleased — observable reactions
+- New `observable` data block (gas identity/colour/odour/test, precipitate, colour change, heat, light, flame, smoke, odour, sources) with load-time validation and `tests/run_observable_tests.gd` (97 checks).
+- Vessel view draws fizzing, a "CO2 ↑" chip, precipitate clouds, colour tint, warm/cold glow, flame, smoke, odour waves.
+- Evolved gases now escape from open vessels (previously an open beaker was auto-"SEALED").
+- Heat of solution supported; Hess-derived, sourced enthalpies for Zn/Mg + acid, carbonate/bicarbonate + acid, NaCl/NH4Cl/Na2CO3 dissolution. Removed unsourced −25 kJ/mol for CaSO4 precipitation.
+
 ## Phase 2, slice 1: explicit "no reaction" results (2026-12-01) - verified in Godot 4.7.2 (headless)
 - New curated catalogue `data/no_reaction/no_reaction_pairs.json` (first entry: sand + dilute hydrochloric acid, sourced) loaded and validated by `ContentDatabase`; `ReactionEngineFinal.no_reaction_observations` reports a listed pair once per vessel as an observation of kind `no_reaction`. Unlisted pairs stay silent (D-028). This completes the limestone-versus-sandstone comparison from the Prep 1 listing (limestone fizzes, sand does not) apart from sandstone itself.
 - Tests: new `run_no_reaction_tests.tscn` 50/0 (message once, not repeated after save/load, limestone still reacts, no contradiction with any real reaction).

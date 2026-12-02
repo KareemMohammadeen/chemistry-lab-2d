@@ -129,3 +129,7 @@ samples and remembered amounts follow the state. Manual:
 - [ ] Reset: the sample disappears and the Inspector shows no stale selection.
 - [ ] Select a spawned item, press Ctrl+Z: it disappears and nothing remains selected.
 - [ ] If a ghost still appears, put the cursor on the spot and press F9 (debug build); send the Output log lines starting `[pointer diagnostic]`.
+
+
+## 2g. Observable effects
+`godot --headless --path . res://tests/run_observable_tests.tscn` (97 checks): coverage of gas/precipitate/heat declarations for every enabled reaction, validator rejection cases, gas notes, effect lifetime and save exclusion, heat sign vs enthalpy. `tests/gameplay_probe.gd` adds a fizzing-beaker scenario (screenshots 50_fizz_*).

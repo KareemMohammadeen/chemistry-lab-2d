@@ -17,14 +17,14 @@
       "chemical_id": "ethanol",
       "coefficient": 1,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     },
     {
       "chemical_id": "oxygen_gas",
       "coefficient": 3,
       "phase": "gas",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mol"
     }
   ],
@@ -32,7 +32,8 @@
     {
       "chemical_id": "carbon_dioxide",
       "coefficient": 2,
-      "phase": "gas"
+      "phase": "gas",
+      "vents_when_open": true
     },
     {
       "chemical_id": "water",
@@ -45,5 +46,23 @@
       "type": "ignition",
       "detail": "spark or flame in the virtual model"
     }
-  ]
+  ],
+  "observable": {
+    "heat": "exothermic",
+    "flame": "Ethanol burns with a pale blue, almost invisible flame.",
+    "gas": {
+      "chemical_id": "carbon_dioxide",
+      "name": "Carbon dioxide",
+      "formula": "CO₂",
+      "colour": "colourless",
+      "odour": "odourless",
+      "rate": "",
+      "test": "bubble the gas through limewater: it turns milky"
+    },
+    "sources": [
+      "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02): gas identification tests",
+      "https://pubchem.ncbi.nlm.nih.gov/compound/Carbon-dioxide (colour/odour; not re-fetched this session)",
+      "pale blue flame: general GCSE/IGCSE chemistry knowledge (RSC search result https://edu.rsc.org/download?ac=14937 not read in full)"
+    ]
+  }
 }

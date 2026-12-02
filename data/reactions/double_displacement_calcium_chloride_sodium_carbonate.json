@@ -17,14 +17,14 @@
       "chemical_id": "calcium_chloride_0_1m",
       "coefficient": 1,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     },
     {
       "chemical_id": "sodium_carbonate_0_1m",
       "coefficient": 1,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     }
   ],
@@ -40,5 +40,18 @@
       "phase": "dissolved"
     }
   ],
-  "conditions": []
+  "conditions": [],
+  "observable": {
+    "precipitate": {
+      "chemical_id": "calcium_carbonate",
+      "colour": "white",
+      "kind": "precipitate",
+      "form": "a milky cloud that slowly settles as a white solid",
+      "explanation": "Calcium carbonate is insoluble in water, so Ca²⁺ and CO₃²⁻ ions join into a solid."
+    },
+    "sources": [
+      "https://www.colorado.edu/lab/lecture-demo-manual/general-reactions/s130-chemical-rxns-precipitation-cacl2-na2co3-caco3 (fetched 2026-12-02): precipitate forms; colour not stated there, white is standard for CaCO₃",
+      "heat not claimed: ΔH for this precipitation is ≈0 to +12 kJ depending on which CaCO₃ table is used (OpenStax −1220.0 vs LibreTexts −1207.6)"
+    ]
+  }
 }
