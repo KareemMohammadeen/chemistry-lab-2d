@@ -42,6 +42,9 @@ const ELLIPSE_STEPS := 28
 ## A small amount of liquid or solid is drawn at least this tall (fraction of the vessel) so 20 g of
 ## molten metal does not shrink to one pixel. Display only: graduations and amounts come from VesselState.
 const MIN_DISPLAY_LEVEL := 0.07
+## Display-only: a solid bed is at least this tall in pixels (never more than 45 % of the vessel), so a
+## colour change in a shallow dish stays visible. Amounts always come from VesselState.
+const MIN_SOLID_BED_PX := 8.0
 const MOLTEN_WARM := Color("#FFB45A")
 const MOLTEN_GLOW_START_C := 100.0
 const MOLTEN_GLOW_FULL_C := 300.0
@@ -244,11 +247,19 @@ func _remember_colors() -> void:
 	var item := _sim.state.get_object(object_id)
 	if item == null or item.vessel == null:
 		return
+	# Mass-weighted colour of everything solid in the vessel, so the bed changes colour when a material
+	# is converted (blue copper sulfate -> white anhydrous) instead of keeping the first solid's colour.
+	var total := 0.0
+	var mixed := Vector3.ZERO
 	for chemical_id in item.vessel.solids.keys():
 		var chemical := _sim.database.get_chemical(str(chemical_id))
-		if chemical != null:
-			last_solid_color = Color(chemical.color.r, chemical.color.g, chemical.color.b, 1.0)
-			return
+		var mass := maxf(float(item.vessel.solids[chemical_id]), 0.0)
+		if chemical != null and mass > 0.0:
+			mixed += Vector3(chemical.color.r, chemical.color.g, chemical.color.b) * mass
+			total += mass
+	if total > 0.0:
+		mixed /= total
+		last_solid_color = Color(mixed.x, mixed.y, mixed.z, 1.0)
 
 
 # ---------------------------------------------------------------- drawing helpers
@@ -597,6 +608,7 @@ func _draw_solid(vessel: VesselState) -> void:
 	var fraction := clampf(_shown_solid_ml / maxf(vessel.capacity_ml, 1.0), 0.0, 1.0)
 	var solid_height := maxf(VesselGeometry.height_for_fraction(_profile, fraction),
 		VesselGeometry.height_for_fraction(_profile, MIN_DISPLAY_LEVEL))
+	solid_height = maxf(solid_height, minf(MIN_SOLID_BED_PX, visual_height() * 0.45))
 	var only_ice := _only_ice_like(vessel)
 	var body := VesselGeometry.slice_polygon(_profile, 0.0, solid_height)
 	var colors := PackedColorArray()

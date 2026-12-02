@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "thermal_decomposition_sodium_bicarbonate",
+  "type": "thermal_decomposition",
+  "name": "Heating sodium bicarbonate",
+  "tier": "stoichiometric_with_timescale",
+  "equation": "2 NaHCO3(s) → Na2CO3(s) + H2O(g) + CO2(g)",
+  "enthalpy_kj_per_mol": 135.57,
+  "enthalpy_note": "Derived (Hess): 1 x dHf(Na2CO3) -1130.7 + dHf(H2O,g) -241.82 + dHf(CO2) -393.51 - 2 x dHf(NaHCO3) -950.8 = +135.57 kJ per reaction as written. Na2CO3 and NaHCO3 from Wikipedia infoboxes (fetched 2026-12-01/02); gases from OpenStax Appendix G. Wikipedia infoboxes do not name primary sources, so status is reference.",
+  "observations": {
+    "summary": "On heating, the white powder gives off water vapour and carbon dioxide and leaves white sodium carbonate.",
+    "completed": "The sodium bicarbonate has decomposed to sodium carbonate."
+  },
+  "explanation": "Sodium bicarbonate decomposes when heated: 2 NaHCO3 → Na2CO3 + H2O + CO2. Carbon dioxide and water vapour escape, so the solid loses mass. The sodium carbonate that remains is a different material from the one you started with.",
+  "level": "high_school",
+  "reactants": [
+    {
+      "chemical_id": "sodium_bicarbonate",
+      "coefficient": 2,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "sodium_carbonate",
+      "coefficient": 1,
+      "phase": "solid"
+    },
+    {
+      "chemical_id": "water_vapor",
+      "coefficient": 1,
+      "phase": "gas",
+      "vents_when_open": true
+    },
+    {
+      "chemical_id": "carbon_dioxide",
+      "coefficient": 1,
+      "phase": "gas",
+      "vents_when_open": true
+    }
+  ],
+  "conditions": [
+    {
+      "type": "temperature",
+      "min": 100.0
+    }
+  ],
+  "condition_note": "Sources: decomposition begins around 100 C and is complete by 200 C (Frostburg State University chemistry FAQ); Wikipedia gives a slow start from 50 C and gradual decomposition at 80-100 C. 100 C is used as the model onset.",
+  "kinetics": {
+    "time_constant_s": 20.0,
+    "note": "placeholder timescale"
+  }
+}

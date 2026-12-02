@@ -215,6 +215,7 @@ func _run() -> void:
 	await _test_cold_plate()
 	await _test_melting_tin_bismuth()
 	await _test_burning_magnesium()
+	await _test_copper_sulfate_dehydration()
 
 
 func _test_library_contents() -> void:
@@ -422,3 +423,37 @@ func _test_burning_magnesium() -> void:
 			print("t=%.0fs  T=%.0f C  solids=%s  liquids=%s" % [i * 0.5, v.temperature_c, str(v.solids), str(v.liquids)])
 			await _shot("31_magnesium_%03d" % i)
 	_check(dish.vessel.solids.has("magnesium_oxide"), "magnesium burns to magnesium oxide in the UI scenario")
+
+
+func _test_copper_sulfate_dehydration() -> void:
+	print("== blue copper sulfate heated in a dish on a hot plate")
+	_controller.call("_on_reset_requested")
+	await _frames(4)
+	await _drop_card("equipment", "hot_plate_basic", _stage_point(0.3, 0.8))
+	var plate := _newest("hot_plate_basic")
+	await _drop_card("equipment", "evaporating_dish_porcelain", _stage_point(0.3, 0.5))
+	var dish := _newest("evaporating_dish_porcelain")
+	var pick := _host.submit(PickUpCommand.new().with_context(_controller.call("_make_context", &"pick_up", dish.id, "", {})))
+	_check(pick.is_success, "the dish can be picked up")
+	var base_point := _workspace.get_view_position(plate.id) + Vector2(0.0, -46.0)
+	var plan: Dictionary = _controller.call("_plan_drop", dish.id, base_point, base_point)
+	if plan["command"] != null:
+		_host.submit(plan["command"])
+		_controller.call("_play_feedback", dish.id, plan)
+	await _frames(4)
+	_check(dish.supported_by == plate.id, "the dish stands on the hot plate")
+	await _drop_card("reagent", "copper_sulfate_pentahydrate", _screen_of(dish.id, 20.0))
+	_check(float(dish.vessel.solids.get("copper_sulfate_pentahydrate", 0.0)) > 0.0, "blue copper sulfate can be dragged into the dish")
+	await _shot("40_cuso4_blue")
+	_controller.call("_select", plate.id)
+	_controller.call("_on_action_requested", &"set_heater", {"power": "on", "target_c": 300.0})
+	for i in range(1, 401):
+		_host.simulation.step(0.5)
+		if i % 100 == 0:
+			await _frames(3)
+			print("t=%ds T=%.0f C solids=%s" % [i / 2, dish.vessel.temperature_c, str(dish.vessel.solids)])
+			await _shot("41_cuso4_%04d" % i)
+	_check(dish.vessel.solids.has("copper_sulfate_anhydrous"), "the blue crystals turn into white anhydrous copper sulfate in the UI scenario")
+	_controller.call("_select", dish.id)
+	await _frames(4)
+	await _shot("42_cuso4_inspector")

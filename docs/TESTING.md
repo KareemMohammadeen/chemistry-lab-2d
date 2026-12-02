@@ -37,6 +37,11 @@ identical on `main`; they are not caused by this work.
 `godot --headless --path . res://tests/run_no_reaction_tests.tscn` (50 checks): the catalogue loads, sand + dilute acid reports "no reaction"
 once, limestone + acid still reacts, unlisted pairs are silent, saved sessions do not repeat the note, and no entry contradicts a reaction.
 
+## 2f. Decomposition tests
+`godot --headless --path . res://tests/run_decomposition_tests.tscn` (49 checks): data balance by mass, stoichiometry and energy of the three
+heating reactions, nothing below the onset, venting in open vessels and retention in closed ones, a dry solid cannot dissolve, full simulations on
+the burner and hot plate, the Inspector's heating rows, saving.
+
 ## 2c. Scripted UI session (needs a display)
 `tests/gameplay_probe.tscn` boots the real main scene and does what a user does: opens the Library, adds every
 reagent to a beaker, adds plates, stands a beaker on a plate, switches it on, advances time and writes screenshots.

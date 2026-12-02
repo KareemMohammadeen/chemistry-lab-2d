@@ -154,6 +154,21 @@
       "id": "neutralisation_ammonia_hydrochloric_acid",
       "type": "neutralisation",
       "enabled": true
+    },
+    {
+      "id": "thermal_decomposition_calcium_carbonate",
+      "type": "thermal_decomposition",
+      "enabled": true
+    },
+    {
+      "id": "thermal_decomposition_sodium_bicarbonate",
+      "type": "thermal_decomposition",
+      "enabled": true
+    },
+    {
+      "id": "thermal_dehydration_copper_sulfate_pentahydrate",
+      "type": "thermal_decomposition",
+      "enabled": true
     }
   ]
 }

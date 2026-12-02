@@ -60,6 +60,10 @@ Format: ID - decision - reason - alternatives considered.
 
 **D-026 One data rule for Library reagents.** `ChemicalDefinition.is_library_reagent()` decides what the Library shows and what drops and commands accept. Three hand-written lists had drifted apart and refused substances the Library displayed. Alternative: keep per-file lists, rejected.
 
+**D-029 Heating behaviour is reaction data, not code.** Decomposition and dehydration are reactions of type `thermal_decomposition` with a temperature condition, an enthalpy and gas products flagged `vents_when_open`. The engine, the Inspector's "Heating:" rows and the tests all read the same definition. Alternative: a hard-coded list of heating rules per material, rejected (duplicates data, drifts).
+
+**D-030 A solid cannot dissolve without a solvent.** The dissolution handler now requires water in the vessel. Four "classroom" definitions listed only the solid as a reactant, so dry sodium carbonate "dissolved" into an empty hot dish. The one test that built vessels without water was corrected to add the solvent.
+
 **D-028 "No reaction" is curated data, never inferred.** `data/no_reaction/no_reaction_pairs.json` lists pairs that are known not to react, each with a source. `ContentDatabase` rejects an entry that names an unknown chemical or that covers all reactants of an enabled reaction. The engine reports a listed pair once per vessel (kind `no_reaction`). A pair that is not listed stays silent: absence means unknown. Alternative: report "no reaction" for every unmatched pair, rejected because it would assert chemistry nobody checked.
 
 **D-027 Appliances are added once and stay anchored.** `library_spawnable` lets the Library create a fixed appliance (movable false). A plate that moves under a vessel would need to carry its contents; anchoring is simpler and matches a real bench.

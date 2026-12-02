@@ -36,6 +36,7 @@ func _init(content: ContentDatabase) -> void:
 		"acid_carbonate": Callable(self, "_execute_generic_reaction"),
 		"combustion": Callable(self, "_execute_generic_reaction"),
 		"phase_change": Callable(self, "_execute_generic_reaction"),
+		"thermal_decomposition": Callable(self, "_execute_generic_reaction"),
 	}
 
 
@@ -212,13 +213,20 @@ func _execute_reaction(reaction: ReactionDefinition, vessel: VesselState, dt: fl
 
 
 func _execute_dissolution_reaction(reaction: ReactionDefinition, vessel: VesselState, extra_heat_capacity_j_per_k: float = 0.0, dt: float = 0.0) -> ReactionResult:
-	if not reaction.reactants.is_empty() or not reaction.products.is_empty():
-		return _execute_generic_reaction(reaction, vessel, extra_heat_capacity_j_per_k, dt)
-
 	var result := ReactionResult.new()
 	result.reaction_id = reaction.id
 	result.reaction_name = reaction.display_name
 	result.reaction_type = reaction.type
+	# A solid cannot dissolve with nothing to dissolve in. Without this check dry sodium carbonate
+	# "dissolved" into an empty hot dish (found while heating baking soda). It covers both the older
+	# solute-only definitions and the "classroom" ones that list only the solid as a reactant.
+	if AcidBase.aqueous_volume_ml(vessel, _db) <= VesselState.EPSILON:
+		result.status = ReactionResult.Status.NOT_MATCHED
+		result.message = "There is no water in the vessel to dissolve the solid in."
+		return result
+	if not reaction.reactants.is_empty() or not reaction.products.is_empty():
+		return _execute_generic_reaction(reaction, vessel, extra_heat_capacity_j_per_k, dt)
+
 	var solute_id := reaction.solute
 	if solute_id.is_empty() and not reaction.substance.is_empty():
 		solute_id = reaction.substance
@@ -407,6 +415,10 @@ func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState
 			"dissolved":
 				vessel.dissolved[chemical_id] = float(vessel.dissolved.get(chemical_id, 0.0)) + amount
 			"gas":
+				# A gas that "vents_when_open" leaves an open vessel (the vapour from a heated dish
+				# escapes into the room); the ledger in result.produced still records it.
+				if _vents(participant, vessel):
+					continue
 				var ambient_pressure := _db.constant("ambient_pressure_kpa", VesselState.DEFAULT_AMBIENT_PRESSURE_KPA) if _db != null else VesselState.DEFAULT_AMBIENT_PRESSURE_KPA
 				vessel.add_gas(chemical_id, amount, ambient_pressure)
 
@@ -631,6 +643,12 @@ func _remove_from_phase_ledger(vessel: VesselState, phase: String, chemical_id: 
 
 ## A reactant flagged `"atmospheric": true` (gas phase) is taken from room air, not from the vessel's
 ## gas ledger.
+## True when a gas product leaves the vessel instead of being kept: data flag `vents_when_open` and the
+## vessel is open. A closed vessel keeps every gas it makes.
+func _vents(participant: Dictionary, vessel: VesselState) -> bool:
+	return bool(participant.get("vents_when_open", false)) and not vessel.is_closed_system
+
+
 func _is_atmospheric(participant: Dictionary) -> bool:
 	return bool(participant.get("atmospheric", false)) and str(participant.get("phase", "")) == "gas"
 
@@ -730,7 +748,8 @@ func _generic_products_fit(vessel: VesselState, reaction: ReactionDefinition, ex
 			"gas":
 				if chemical.state != "gas":
 					return false
-				total_gas += amount
+				if not _vents(participant, vessel):
+					total_gas += amount
 			"liquid":
 				if chemical.state != "liquid":
 					return false

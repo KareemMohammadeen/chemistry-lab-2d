@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "id": "thermal_decomposition_calcium_carbonate",
+  "type": "thermal_decomposition",
+  "name": "Heating limestone (calcination)",
+  "tier": "stoichiometric_with_timescale",
+  "equation": "CaCO3(s) → CaO(s) + CO2(g)",
+  "enthalpy_kj_per_mol": 178.0,
+  "enthalpy_note": "Enthalpy of calcination 178 kJ/mol, https://en.wikipedia.org/wiki/Calcium_carbonate (fetched 2026-12-02). Cross-check: dHf(CaCO3) -1207 (same page) , CaO -634.9 and CO2 -393.51 (OpenStax Appendix G) give +178.6 kJ/mol. The OpenStax value for CaCO3 (-1220.0) disagrees with the Wikipedia value and was not used.",
+  "observations": {
+    "summary": "On strong heating the white limestone gives off carbon dioxide and leaves white quicklime (calcium oxide).",
+    "completed": "The limestone has decomposed to calcium oxide."
+  },
+  "explanation": "Calcium carbonate decomposes when heated strongly: CaCO3 → CaO + CO2. The reaction absorbs heat (endothermic) and the carbon dioxide escapes, so the solid loses mass. This is how quicklime is made from limestone.",
+  "level": "high_school",
+  "reactants": [
+    {
+      "chemical_id": "calcium_carbonate",
+      "coefficient": 1,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "calcium_oxide",
+      "coefficient": 1,
+      "phase": "solid"
+    },
+    {
+      "chemical_id": "carbon_dioxide",
+      "coefficient": 1,
+      "phase": "gas",
+      "vents_when_open": true
+    }
+  ],
+  "conditions": [
+    {
+      "type": "temperature",
+      "min": 825.0
+    }
+  ],
+  "condition_note": "825 C is the commonly quoted calcination temperature. The same source states that the true threshold depends on the carbon dioxide pressure around the sample (outgassing starts near 550 C in air and is rapid at 898 C at 101 kPa), so 825 C is a teaching threshold, not a sharp physical constant.",
+  "kinetics": {
+    "time_constant_s": 10.0,
+    "note": "placeholder timescale for a classroom-sized sample"
+  }
+}
