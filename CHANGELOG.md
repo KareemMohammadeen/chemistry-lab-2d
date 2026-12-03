@@ -12,6 +12,9 @@
 - Evolved gases now escape from open vessels (previously an open beaker was auto-"SEALED").
 - Heat of solution supported; Hess-derived, sourced enthalpies for Zn/Mg + acid, carbonate/bicarbonate + acid, NaCl/NH4Cl/Na2CO3 dissolution. Removed unsourced −25 kJ/mol for CaSO4 precipitation.
 
+## Unreleased — Phase 3 (equipment)
+- New 100 mL beaker and 100 mL graduated cylinder (flared foot, 10 mL graduations); both in the Library and the spawn whitelist. The existing glass rendering (meniscus, reflections, rims) was reviewed in screenshots and kept.
+
 ## Unreleased — Phase 2: rule-generated reactions
 - `tools/generate_reactions.py` + curated `data/generated/species_table.json` generate 732 sourced, atom-balanced reactions (precipitation by solubility rules, metal–acid, metal displacement from the activity series, acid–carbonate, neutralisation, acid–oxide, NH₃ release, acid–salt precipitation, dissolved-crystal tests) and 1,531 explicit no-reaction pairs, plus 173 materials. Coverage report: `docs/REACTION_COVERAGE.md`.
 - Loader/registry integration (`ContentDatabase`), reactant index (idle vessel step 2.1 ms → 0.1 ms), indexed no-reaction lookup.

@@ -217,6 +217,7 @@ func _run() -> void:
 	await _test_burning_magnesium()
 	await _test_copper_sulfate_dehydration()
 	await _test_fizzing_beaker()
+	await _test_glassware_gallery()
 
 
 func _test_library_contents() -> void:
@@ -480,3 +481,17 @@ func _test_fizzing_beaker() -> void:
 	_check(announced, "the What-happened log says carbon dioxide (CO₂) is released")
 	_check(not beaker.vessel.active_effects.is_empty(), "the beaker carries a visible fizzing effect")
 	_check(beaker.vessel.temperature_c < 22.0, "the mixture cools (endothermic): %.2f C" % beaker.vessel.temperature_c)
+
+
+func _test_glassware_gallery() -> void:
+	print("== glassware gallery (screenshot only)")
+	_controller.call("_on_reset_requested")
+	await _frames(4)
+	var ids := ["beaker_250ml", "beaker_100ml", "graduated_cylinder_100ml", "erlenmeyer_flask_250ml", "test_tube_20ml"]
+	var fractions := [0.2, 0.34, 0.48, 0.62, 0.78]
+	for index in range(ids.size()):
+		await _drop_card("equipment", ids[index], _stage_point(fractions[index], 0.6))
+		var item := _newest(ids[index])
+		await _drop_card("reagent", "copper_ii_sulfate_0_1m", _screen_of(item.id, 20.0))
+	await _frames(6)
+	await _shot("60_glassware")
