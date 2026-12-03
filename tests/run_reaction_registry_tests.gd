@@ -26,11 +26,15 @@ func _initialize() -> void:
 	var boiling := _content.first_enabled_reaction_of_type("boiling")
 	_check(boiling != null and boiling.id == "boil_water", "boiling lookup resolves the boiling handler")
 
+	# The generated reactions sort before the hand-written ones, so "first" is not a fixed id any more:
+	# check that the lookup returns an enabled reaction of the right type, and that the classic one is enabled.
 	var acid_carbonate := _content.first_enabled_reaction_of_type("acid_carbonate")
-	_check(acid_carbonate != null and acid_carbonate.id == "acid_carbonate_hydrochloric_sodium_bicarbonate", "acid-carbonate lookup resolves the generic handler")
+	_check(acid_carbonate != null and acid_carbonate.type == "acid_carbonate" and _content.reaction_registry.is_enabled(acid_carbonate.id), "acid-carbonate lookup resolves an enabled generic-handler reaction")
+	_check(_content.reaction_registry.is_enabled("acid_carbonate_hydrochloric_sodium_bicarbonate"), "the classic HCl + NaHCO3 reaction is enabled")
 
 	var neutralisation := _content.first_enabled_reaction_of_type("neutralisation")
-	_check(neutralisation != null and neutralisation.id == "neutralisation_strong_acid_strong_base", "neutralisation lookup resolves the neutralisation handler")
+	_check(neutralisation != null and neutralisation.type == "neutralisation" and _content.reaction_registry.is_enabled(neutralisation.id), "neutralisation lookup resolves an enabled neutralisation reaction")
+	_check(_content.reaction_registry.is_enabled("neutralisation_strong_acid_strong_base"), "the strong acid + strong base reaction is enabled")
 
 	var first_dissolution := _content.first_enabled_reaction_of_type("dissolution")
 	_check(first_dissolution != null and first_dissolution.type == "dissolution", "the registry exposes an enabled dissolution reaction")

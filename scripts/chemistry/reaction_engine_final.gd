@@ -523,10 +523,14 @@ func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState
 		var participant: Dictionary = participant_value
 		if str(participant.get("phase", "")) == "solid":
 			result.effects.append({"effect_id": "precipitate_cloud", "kind": "precipitate", "intensity": 0.8, "reaction_id": reaction.id})
-	if reaction.visual_effect != "":
-		result.effects.append({"effect_id": reaction.visual_effect, "kind": "reaction", "intensity": 1.0, "reaction_id": reaction.id})
+	# Dissolution definitions rarely name an effect; without a fallback dissolving gave no visual cue.
+	var effect_id := reaction.visual_effect
+	if effect_id.is_empty() and reaction.type == "dissolution":
+		effect_id = "dissolution_particles"
+	if effect_id != "":
+		result.effects.append({"effect_id": effect_id, "kind": "reaction", "intensity": 1.0, "reaction_id": reaction.id})
 
-	_append_result_observation(result, vessel, "generic_reaction:%s" % reaction.id, "reaction", result.message, reaction.explanation, reaction.visual_effect)
+	_append_result_observation(result, vessel, "generic_reaction:%s" % reaction.id, "reaction", result.message, reaction.explanation, effect_id)
 	result.status = ReactionResult.Status.EXECUTED
 	return result
 
