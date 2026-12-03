@@ -62,7 +62,7 @@ func execute_step_reactions(vessel: VesselState, dt: float = 1.0, extra_heat_cap
 	var results: Array = []
 	if _db == null or vessel == null:
 		return results
-	for reaction_id in _enabled_reaction_ids():
+	for reaction_id in _candidate_reaction_ids(vessel):
 		var reaction := _db.reactions.get(reaction_id) as ReactionDefinition
 		if reaction == null or reaction.virtual_only or reaction.type == "visual_demo":
 			continue
@@ -77,14 +77,62 @@ func execute_step_reactions(vessel: VesselState, dt: float = 1.0, extra_heat_cap
 	return results
 
 
+## Enabled reactions worth trying in this vessel, in registry order: those with no reactant list (always
+## tried) plus those that list a chemical the vessel holds. A reaction can only run when all its reactants
+## are present, so skipping the rest never changes behaviour; it keeps thousands of reactions cheap.
+func _candidate_reaction_ids(vessel: VesselState) -> Array[String]:
+	if _db.reactant_index.is_empty():
+		return _enabled_reaction_ids()
+	var wanted := {}
+	for chemical_id in _db.unindexed_reaction_ids:
+		wanted[chemical_id] = true
+	for pool in [vessel.liquids, vessel.solids, vessel.dissolved, vessel.gases]:
+		for chemical_id in (pool as Dictionary).keys():
+			for reaction_id in _db.reactant_index.get(str(chemical_id), []):
+				wanted[reaction_id] = true
+	var registry := _db.reaction_registry
+	var result: Array[String] = []
+	for reaction_id in wanted.keys():
+		if registry != null and not registry.is_enabled(reaction_id):
+			continue
+		if _db.unindexed_reaction_ids.has(reaction_id) or _all_reactants_present(reaction_id, vessel):
+			result.append(reaction_id)
+	result.sort()  # same deterministic order as the registry's sorted list
+	return result
+
+
+## Cheap pre-check: every reactant (or the solute) is in the vessel. Atmospheric reactants come from the
+## air, so they never block a reaction here; the executor still decides whether the oxygen is available.
+func _all_reactants_present(reaction_id: String, vessel: VesselState) -> bool:
+	var reaction := _db.reactions.get(reaction_id) as ReactionDefinition
+	if reaction == null:
+		return false
+	if reaction.reactants.is_empty():
+		return reaction.solute.is_empty() or _vessel_holds(vessel, reaction.solute)
+	for reactant_value in reaction.reactants:
+		var reactant: Dictionary = reactant_value
+		if _is_atmospheric(reactant):
+			continue
+		if not _vessel_holds(vessel, str(reactant.get("chemical_id", ""))):
+			return false
+	return true
+
+
 ## Observations for curated "these do not react" pairs whose substances are all in the vessel. Each is
 ## reported once per vessel. Only listed pairs are ever reported: absence of an entry means unknown.
 func no_reaction_observations(vessel: VesselState) -> Array:
 	var observations: Array = []
 	if _db == null or vessel == null:
 		return observations
-	for entry_value in _db.no_reaction_pairs:
-		var entry: Dictionary = entry_value
+	var candidates := {}
+	for pool in [vessel.liquids, vessel.solids, vessel.dissolved, vessel.gases]:
+		for chemical_id in (pool as Dictionary).keys():
+			for entry_index in _db.no_reaction_index.get(str(chemical_id), []):
+				candidates[entry_index] = true
+	var ordered: Array = candidates.keys()
+	ordered.sort()
+	for entry_index in ordered:
+		var entry: Dictionary = _db.no_reaction_pairs[entry_index]
 		var key := "no_reaction:%s" % str(entry.get("id", ""))
 		if vessel.fired_observations.has(key):
 			continue

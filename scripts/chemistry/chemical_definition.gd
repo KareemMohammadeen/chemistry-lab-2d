@@ -43,6 +43,8 @@ var simulation_role: String = ""
 ## False for bulk-generated catalogue entries (concentration series) that exist for the reaction
 ## data but would bury the real substances if each had its own Library card.
 var offered_in_library: bool = true
+## "core" reagents are listed in the Library; "extended" ones (the rule-generated solutions) are found by search.
+var library_tier: String = "core"
 ## Largest amount of a virtual gas one Library drop may add (mol); 0 when none is approved.
 var max_virtual_addition_mol: float = 0.0
 ## Names of data fields whose provenance status is not "reference" (see DataValue).
@@ -99,6 +101,7 @@ static func from_dictionary(data: Dictionary) -> ChemicalDefinition:
 	chemical.virtual_simulation_enabled = bool(simulation.get("enabled", false))
 	chemical.simulation_role = str(simulation.get("role", ""))
 	chemical.offered_in_library = bool(simulation.get("library", true))
+	chemical.library_tier = str(simulation.get("library_tier", "core"))
 	chemical.max_virtual_addition_mol = float(simulation.get("max_virtual_addition_mol", 0.0))
 	var thermal_data: Variant = data.get("thermal", {})
 	if typeof(thermal_data) == TYPE_DICTIONARY:

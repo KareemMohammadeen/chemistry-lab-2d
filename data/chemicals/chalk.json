@@ -7,9 +7,17 @@
   "formula_display": "CaCO₃",
   "state": "solid",
   "category": "mineral",
-  "color": [0.97, 0.97, 0.95, 1.0],
+  "color": [
+    0.97,
+    0.97,
+    0.95,
+    1.0
+  ],
   "color_status": "display",
-  "label_lines": ["Chalk", "CaCO₃"],
+  "label_lines": [
+    "Chalk",
+    "CaCO₃"
+  ],
   "safety": {
     "status": "unverified_reference",
     "summary": "Low hazard classroom solid. Dust can irritate eyes.",
@@ -23,5 +31,11 @@
     "enabled": true,
     "role": "classroom_reagent",
     "scope": "approved virtual teaching subset"
+  },
+  "molar_mass_g_mol": {
+    "value": 100.087,
+    "status": "reference",
+    "unit": "g/mol",
+    "source": "Sum of IUPAC standard atomic weights for CaCO3; chalk is treated as pure calcium carbonate (real blackboard chalk may be gypsum)"
   }
 }

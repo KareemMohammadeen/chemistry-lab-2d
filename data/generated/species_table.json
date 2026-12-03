@@ -1,0 +1,762 @@
+{
+ "version": 1,
+ "note": "Curated inputs for tools/generate_reactions.py. Every value says where it comes from; 'recalled' means a standard classroom value not re-fetched this session.",
+ "sources": {
+  "solubility_rules": "https://chem.libretexts.org/Core/Physical_and_Theoretical_Chemistry/Equilibria/Solubilty/Solubility_Rules (fetched 2026-12-02)",
+  "cation_and_halide_tests": "https://creative-chemistry.org.uk/gcse/inorganic/chemical-analysis (fetched 2026-12-02)",
+  "formation_enthalpies": "https://openstax.org/books/chemistry-2e/pages/g-standard-thermodynamic-properties-for-selected-substances (fetched 2026-12-02)"
+ },
+ "cations": [
+  {
+   "id": "sodium",
+   "name": "Sodium",
+   "symbol": "Na",
+   "charge": 1,
+   "composition": {
+    "Na": 1
+   },
+   "group": "alkali",
+   "dHf_aq": -240.1
+  },
+  {
+   "id": "potassium",
+   "name": "Potassium",
+   "symbol": "K",
+   "charge": 1,
+   "composition": {
+    "K": 1
+   },
+   "group": "alkali",
+   "dHf_aq": -252.4
+  },
+  {
+   "id": "ammonium",
+   "name": "Ammonium",
+   "symbol": "NH4",
+   "charge": 1,
+   "composition": {
+    "N": 1,
+    "H": 4
+   },
+   "group": "ammonium",
+   "polyatomic": true,
+   "dHf_aq": -132.5
+  },
+  {
+   "id": "magnesium",
+   "name": "Magnesium",
+   "symbol": "Mg",
+   "charge": 2,
+   "composition": {
+    "Mg": 1
+   },
+   "group": "alkaline_earth",
+   "dHf_aq": -466.9,
+   "metal": true,
+   "activity_rank": 1
+  },
+  {
+   "id": "calcium",
+   "name": "Calcium",
+   "symbol": "Ca",
+   "charge": 2,
+   "composition": {
+    "Ca": 1
+   },
+   "group": "alkaline_earth",
+   "dHf_aq": -542.96
+  },
+  {
+   "id": "barium",
+   "name": "Barium",
+   "symbol": "Ba",
+   "charge": 2,
+   "composition": {
+    "Ba": 1
+   },
+   "group": "alkaline_earth",
+   "dHf_aq": -537.6
+  },
+  {
+   "id": "aluminium",
+   "name": "Aluminium",
+   "symbol": "Al",
+   "charge": 3,
+   "composition": {
+    "Al": 1
+   },
+   "group": "post_transition",
+   "dHf_aq": -531,
+   "metal": true,
+   "activity_rank": 2
+  },
+  {
+   "id": "zinc",
+   "name": "Zinc",
+   "symbol": "Zn",
+   "charge": 2,
+   "composition": {
+    "Zn": 1
+   },
+   "group": "transition",
+   "dHf_aq": -153.9,
+   "metal": true,
+   "activity_rank": 3
+  },
+  {
+   "id": "iron_ii",
+   "name": "Iron(II)",
+   "symbol": "Fe",
+   "charge": 2,
+   "composition": {
+    "Fe": 1
+   },
+   "group": "transition",
+   "dHf_aq": -89.1,
+   "aq_colour": [
+    0.8,
+    0.92,
+    0.78,
+    0.42
+   ],
+   "metal": true,
+   "activity_rank": 4,
+   "metal_id": "iron"
+  },
+  {
+   "id": "iron_iii",
+   "name": "Iron(III)",
+   "symbol": "Fe",
+   "charge": 3,
+   "composition": {
+    "Fe": 1
+   },
+   "group": "transition",
+   "dHf_aq": -48.5,
+   "aq_colour": [
+    0.93,
+    0.78,
+    0.38,
+    0.5
+   ]
+  },
+  {
+   "id": "lead_ii",
+   "name": "Lead(II)",
+   "symbol": "Pb",
+   "charge": 2,
+   "composition": {
+    "Pb": 1
+   },
+   "group": "post_transition",
+   "dHf_aq": -1.7,
+   "activity_rank": 5
+  },
+  {
+   "id": "copper_ii",
+   "name": "Copper(II)",
+   "symbol": "Cu",
+   "charge": 2,
+   "composition": {
+    "Cu": 1
+   },
+   "group": "transition",
+   "dHf_aq": 64.77,
+   "aq_colour": [
+    0.36,
+    0.66,
+    0.93,
+    0.55
+   ],
+   "metal": true,
+   "activity_rank": 6,
+   "metal_id": "copper"
+  },
+  {
+   "id": "silver",
+   "name": "Silver",
+   "symbol": "Ag",
+   "charge": 1,
+   "composition": {
+    "Ag": 1
+   },
+   "group": "transition",
+   "dHf_aq": 105.6,
+   "metal": true,
+   "activity_rank": 7
+  }
+ ],
+ "anions": [
+  {
+   "id": "chloride",
+   "name": "chloride",
+   "symbol": "Cl",
+   "charge": 1,
+   "composition": {
+    "Cl": 1
+   },
+   "dHf_aq": -167.2
+  },
+  {
+   "id": "bromide",
+   "name": "bromide",
+   "symbol": "Br",
+   "charge": 1,
+   "composition": {
+    "Br": 1
+   },
+   "dHf_aq": -120.9
+  },
+  {
+   "id": "iodide",
+   "name": "iodide",
+   "symbol": "I",
+   "charge": 1,
+   "composition": {
+    "I": 1
+   },
+   "dHf_aq": -55.19
+  },
+  {
+   "id": "nitrate",
+   "name": "nitrate",
+   "symbol": "NO3",
+   "charge": 1,
+   "composition": {
+    "N": 1,
+    "O": 3
+   },
+   "polyatomic": true,
+   "dHf_aq": -205.0
+  },
+  {
+   "id": "sulfate",
+   "name": "sulfate",
+   "symbol": "SO4",
+   "charge": 2,
+   "composition": {
+    "S": 1,
+    "O": 4
+   },
+   "polyatomic": true,
+   "dHf_aq": -909.3
+  },
+  {
+   "id": "carbonate",
+   "name": "carbonate",
+   "symbol": "CO3",
+   "charge": 2,
+   "composition": {
+    "C": 1,
+    "O": 3
+   },
+   "polyatomic": true,
+   "dHf_aq": -677.1
+  },
+  {
+   "id": "hydroxide",
+   "name": "hydroxide",
+   "symbol": "OH",
+   "charge": 1,
+   "composition": {
+    "O": 1,
+    "H": 1
+   },
+   "polyatomic": true,
+   "dHf_aq": -230.0
+  },
+  {
+   "id": "acetate",
+   "name": "acetate",
+   "symbol": "CH3COO",
+   "charge": 1,
+   "composition": {
+    "C": 2,
+    "H": 3,
+    "O": 2
+   },
+   "polyatomic": true
+  },
+  {
+   "id": "phosphate",
+   "name": "phosphate",
+   "symbol": "PO4",
+   "charge": 3,
+   "composition": {
+    "P": 1,
+    "O": 4
+   },
+   "polyatomic": true
+  },
+  {
+   "id": "chromate",
+   "name": "chromate",
+   "symbol": "CrO4",
+   "charge": 2,
+   "composition": {
+    "Cr": 1,
+    "O": 4
+   },
+   "polyatomic": true,
+   "aq_colour": [
+    0.95,
+    0.88,
+    0.25,
+    0.6
+   ]
+  }
+ ],
+ "unmodelled_pairs": {
+  "note": "Cation/anion combinations that are unstable, redox-active or hydrolyse; no compound or reaction is generated and no 'no reaction' claim is made.",
+  "pairs": [
+   [
+    "silver",
+    "hydroxide"
+   ],
+   [
+    "aluminium",
+    "carbonate"
+   ],
+   [
+    "iron_iii",
+    "carbonate"
+   ],
+   [
+    "copper_ii",
+    "carbonate"
+   ],
+   [
+    "iron_iii",
+    "iodide"
+   ],
+   [
+    "copper_ii",
+    "iodide"
+   ],
+   [
+    "iron_iii",
+    "acetate"
+   ],
+   [
+    "aluminium",
+    "acetate"
+   ],
+   [
+    "ammonium",
+    "hydroxide"
+   ],
+   [
+    "aluminium",
+    "chromate"
+   ],
+   [
+    "iron_ii",
+    "chromate"
+   ],
+   [
+    "iron_iii",
+    "chromate"
+   ],
+   [
+    "copper_ii",
+    "chromate"
+   ],
+   [
+    "calcium",
+    "chromate"
+   ],
+   [
+    "magnesium",
+    "chromate"
+   ],
+   [
+    "zinc",
+    "chromate"
+   ],
+   [
+    "iron_ii",
+    "iodide"
+   ],
+   [
+    "iron_ii",
+    "carbonate"
+   ],
+   [
+    "lead_ii",
+    "carbonate"
+   ],
+   [
+    "silver",
+    "carbonate"
+   ],
+   [
+    "iron_ii",
+    "phosphate"
+   ],
+   [
+    "lead_ii",
+    "hydroxide"
+   ]
+  ]
+ },
+ "precipitate_colours": {
+  "source": "creative-chemistry (fetched 2026-12-02) for Cl/Br/I with Ag, BaSO4, and the hydroxides of Al, Ca, Cu, Fe, Zn; every other entry is a standard classroom colour marked 'recalled'.",
+  "entries": [
+   [
+    "silver",
+    "chloride",
+    "white",
+    "#F4F4EC",
+    "curdy",
+    "fetched"
+   ],
+   [
+    "silver",
+    "bromide",
+    "cream",
+    "#EFE6C0",
+    "curdy",
+    "fetched"
+   ],
+   [
+    "silver",
+    "iodide",
+    "yellow",
+    "#F1D94A",
+    "curdy",
+    "fetched"
+   ],
+   [
+    "lead_ii",
+    "chloride",
+    "white",
+    "#F4F4EC",
+    "crystalline",
+    "recalled"
+   ],
+   [
+    "lead_ii",
+    "bromide",
+    "white",
+    "#F4F4EC",
+    "crystalline",
+    "recalled"
+   ],
+   [
+    "lead_ii",
+    "iodide",
+    "bright yellow",
+    "#F5D52E",
+    "golden flakes",
+    "recalled"
+   ],
+   [
+    "barium",
+    "sulfate",
+    "white",
+    "#F4F4EC",
+    "fine",
+    "fetched"
+   ],
+   [
+    "calcium",
+    "sulfate",
+    "white",
+    "#F4F4EC",
+    "fine",
+    "recalled"
+   ],
+   [
+    "lead_ii",
+    "sulfate",
+    "white",
+    "#F4F4EC",
+    "fine",
+    "recalled"
+   ],
+   [
+    "silver",
+    "sulfate",
+    "white",
+    "#F4F4EC",
+    "fine",
+    "recalled"
+   ],
+   [
+    "calcium",
+    "carbonate",
+    "white",
+    "#F4F4EC",
+    "milky",
+    "fetched"
+   ],
+   [
+    "barium",
+    "carbonate",
+    "white",
+    "#F4F4EC",
+    "milky",
+    "recalled"
+   ],
+   [
+    "magnesium",
+    "carbonate",
+    "white",
+    "#F4F4EC",
+    "milky",
+    "recalled"
+   ],
+   [
+    "zinc",
+    "carbonate",
+    "white",
+    "#F4F4EC",
+    "milky",
+    "recalled"
+   ],
+   [
+    "magnesium",
+    "hydroxide",
+    "white",
+    "#F4F4EC",
+    "gelatinous",
+    "recalled"
+   ],
+   [
+    "aluminium",
+    "hydroxide",
+    "white",
+    "#F4F4EC",
+    "gelatinous",
+    "fetched"
+   ],
+   [
+    "zinc",
+    "hydroxide",
+    "white",
+    "#F4F4EC",
+    "gelatinous",
+    "fetched"
+   ],
+   [
+    "copper_ii",
+    "hydroxide",
+    "light blue",
+    "#8FB8F0",
+    "gelatinous",
+    "fetched"
+   ],
+   [
+    "iron_ii",
+    "hydroxide",
+    "green",
+    "#7FA37A",
+    "gelatinous (browns in air)",
+    "fetched"
+   ],
+   [
+    "iron_iii",
+    "hydroxide",
+    "red-brown",
+    "#A0522D",
+    "gelatinous",
+    "fetched"
+   ],
+   [
+    "calcium",
+    "phosphate",
+    "white",
+    "#F4F4EC",
+    "fine",
+    "recalled"
+   ],
+   [
+    "barium",
+    "phosphate",
+    "white",
+    "#F4F4EC",
+    "fine",
+    "recalled"
+   ],
+   [
+    "magnesium",
+    "phosphate",
+    "white",
+    "#F4F4EC",
+    "fine",
+    "recalled"
+   ],
+   [
+    "zinc",
+    "phosphate",
+    "white",
+    "#F4F4EC",
+    "fine",
+    "recalled"
+   ],
+   [
+    "aluminium",
+    "phosphate",
+    "white",
+    "#F4F4EC",
+    "fine",
+    "recalled"
+   ],
+   [
+    "lead_ii",
+    "phosphate",
+    "white",
+    "#F4F4EC",
+    "fine",
+    "recalled"
+   ],
+   [
+    "silver",
+    "phosphate",
+    "yellow",
+    "#F1D94A",
+    "fine",
+    "recalled"
+   ],
+   [
+    "copper_ii",
+    "phosphate",
+    "pale blue",
+    "#A9D0E8",
+    "fine",
+    "recalled"
+   ],
+   [
+    "iron_iii",
+    "phosphate",
+    "pale yellow",
+    "#F0E6A8",
+    "fine",
+    "recalled"
+   ],
+   [
+    "barium",
+    "chromate",
+    "yellow",
+    "#F1D94A",
+    "fine",
+    "recalled"
+   ],
+   [
+    "lead_ii",
+    "chromate",
+    "yellow",
+    "#F5D52E",
+    "fine",
+    "recalled"
+   ],
+   [
+    "silver",
+    "chromate",
+    "brick red",
+    "#A63A2B",
+    "fine",
+    "recalled"
+   ]
+  ]
+ },
+ "metals": [
+  {
+   "id": "iron",
+   "name": "Iron",
+   "symbol": "Fe",
+   "colour": [
+    0.45,
+    0.46,
+    0.5,
+    1.0
+   ]
+  },
+  {
+   "id": "aluminium",
+   "name": "Aluminium",
+   "symbol": "Al",
+   "colour": [
+    0.8,
+    0.82,
+    0.85,
+    1.0
+   ]
+  },
+  {
+   "id": "copper",
+   "name": "Copper",
+   "symbol": "Cu",
+   "colour": [
+    0.72,
+    0.45,
+    0.2,
+    1.0
+   ]
+  },
+  {
+   "id": "silver",
+   "name": "Silver",
+   "symbol": "Ag",
+   "colour": [
+    0.88,
+    0.88,
+    0.9,
+    1.0
+   ]
+  }
+ ],
+ "oxides": [
+  {
+   "id": "copper_ii_oxide",
+   "name": "Copper(II) oxide",
+   "cation": "copper_ii",
+   "colour": [
+    0.12,
+    0.12,
+    0.12,
+    1.0
+   ],
+   "colour_name": "black",
+   "needs_warming": true
+  },
+  {
+   "id": "zinc_oxide",
+   "name": "Zinc oxide",
+   "cation": "zinc",
+   "colour": [
+    0.96,
+    0.96,
+    0.94,
+    1.0
+   ],
+   "colour_name": "white",
+   "needs_warming": false
+  },
+  {
+   "id": "iron_iii_oxide",
+   "name": "Iron(III) oxide",
+   "cation": "iron_iii",
+   "colour": [
+    0.55,
+    0.25,
+    0.15,
+    1.0
+   ],
+   "colour_name": "red-brown",
+   "needs_warming": true
+  }
+ ],
+ "activity_series": {
+  "source": "https://chem.libretexts.org (activity series of metals; general chemistry) - order Mg > Al > Zn > Fe > Pb > Cu > Ag; not re-fetched this session",
+  "order": [
+   "magnesium",
+   "aluminium",
+   "zinc",
+   "iron_ii",
+   "lead_ii",
+   "copper_ii",
+   "silver"
+  ]
+ }
+}

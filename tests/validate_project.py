@@ -117,6 +117,102 @@ def check_ghost_interaction_guards() -> list[str]:
     return errors
 
 
+
+def _parse_formula(text: str):
+    """Element counts of a simple formula such as Ca(OH)2, CuSO4·5H2O, CH3COOH(aq). None if unparseable."""
+    import re
+    text = re.sub(r"\((aq|s|l|g)\)$", "", text.replace("₀", "0").replace("₁", "1").replace("₂", "2").replace("₃", "3").replace("₄", "4").replace("₅", "5").replace("₆", "6").replace("₇", "7").replace("₈", "8").replace("₉", "9"))
+    text = text.replace(".", "·")
+    if "·" in text:
+        total: dict = {}
+        for i, part in enumerate(text.split("·")):
+            m = re.match(r"^(\d+)(.*)$", part) if i else None
+            k, body = (int(m.group(1)), m.group(2)) if m else (1, part)
+            sub = _parse_formula(body)
+            if sub is None:
+                return None
+            for e, n in sub.items():
+                total[e] = total.get(e, 0) + n * k
+        return total
+    stack = [{}]
+    last_element = None
+    for token in re.findall(r"[A-Z][a-z]?|\d+|\(|\)", text):
+        if token == "(":
+            stack.append({})
+        elif token == ")":
+            stack.append(("close", stack.pop()))
+            last_element = None
+        elif token.isdigit():
+            top = stack.pop()
+            if isinstance(top, tuple):
+                for e, n in top[1].items():
+                    stack[-1][e] = stack[-1].get(e, 0) + n * int(token)
+            else:
+                if last_element is None:
+                    return None
+                top[last_element] += int(token) - 1
+                stack.append(top)
+        else:
+            top = stack[-1]
+            if isinstance(top, tuple):
+                return None
+            top[token] = top.get(token, 0) + 1
+            last_element = token
+    out: dict = {}
+    for item in stack:
+        d = item[1] if isinstance(item, tuple) else item
+        for e, n in d.items():
+            out[e] = out.get(e, 0) + n
+    return out
+
+
+def check_generated_reactions() -> list[str]:
+    """Generated reaction bundle: known chemicals, atom balance, no-reaction claims never contradict a reaction."""
+    errors: list[str] = []
+    chem = {p.stem: load_json(rel(p)) for p in sorted((ROOT / "data/chemicals").glob("*.json"))}
+    chem.update({c["id"]: c for c in load_json("data/generated/generated_chemicals.json")["chemicals"]})
+    reactions = load_json("data/generated/generated_reactions.json")["reactions"]
+    unparsed = 0
+    reactant_sets = []
+    for path in sorted((ROOT / "data/reactions").glob("*.json")):
+        d = json.loads(path.read_text(encoding="utf-8"))
+        if "reactants" in d and d.get("type") != "visual_demo" and all("chemical_id" in r for r in d["reactants"]):
+            reactant_sets.append(frozenset(r["chemical_id"] for r in d["reactants"]))
+    for r in reactions:
+        reactant_sets.append(frozenset(x["chemical_id"] for x in r["reactants"]))
+        sides = []
+        for side in ("reactants", "products"):
+            total: dict = {}
+            ok = True
+            for p in r[side]:
+                c = chem.get(p["chemical_id"])
+                if c is None:
+                    errors.append(f"generated reaction '{r['id']}' refers to unknown chemical '{p['chemical_id']}'")
+                    ok = False
+                    continue
+                counts = _parse_formula(c.get("formula", ""))
+                if counts is None:
+                    ok = False
+                    continue
+                for e, n in counts.items():
+                    total[e] = total.get(e, 0) + n * p["coefficient"]
+            sides.append(total if ok else None)
+        if sides[0] is None or sides[1] is None:
+            unparsed += 1
+        elif sides[0] != sides[1]:
+            errors.append(f"generated reaction '{r['id']}' is not atom-balanced: {sides[0]} vs {sides[1]}")
+        if not r.get("observable", {}).get("sources"):
+            errors.append(f"generated reaction '{r['id']}' has no observable sources")
+    for e in load_json("data/generated/generated_no_reaction.json")["entries"]:
+        for part in e["participants"]:
+            if part not in chem:
+                errors.append(f"generated no-reaction '{e['id']}' refers to unknown chemical '{part}'")
+        if any(rs <= frozenset(e["participants"]) for rs in reactant_sets):
+            errors.append(f"generated no-reaction '{e['id']}' contradicts a reaction")
+    if unparsed > len(reactions) * 0.1:
+        errors.append(f"{unparsed} generated reactions could not be balance-checked (formula parser gaps)")
+    return errors
+
 def check_reactions() -> list[str]:
     """Static consistency of reaction definitions, the V3 registry and chemical data."""
     errors: list[str] = []
@@ -124,6 +220,7 @@ def check_reactions() -> list[str]:
     handlers = registry.get("handlers", {})
     entries = {entry["id"]: entry for entry in registry.get("reactions", [])}
     chemicals = {p.stem: load_json(rel(p)) for p in sorted((ROOT / "data/chemicals").glob("*.json"))}
+    chemicals.update({c["id"]: c for c in load_json("data/generated/generated_chemicals.json").get("chemicals", [])})
     compounds = {}
     for path in sorted((ROOT / "data/compounds").glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -307,6 +404,7 @@ def main() -> int:
     errors.extend(check_workspace_layering())
     errors.extend(check_ghost_interaction_guards())
     errors.extend(check_reactions())
+    errors.extend(check_generated_reactions())
     errors.extend(check_thermal_data())
 
     if errors:

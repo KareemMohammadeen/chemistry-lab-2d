@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "acid_carbonate_hydrochloric_chalk",
+  "type": "acid_carbonate",
+  "name": "Chalk with hydrochloric acid",
+  "tier": "stoichiometric_with_timescale",
+  "equation": "2 HCl(aq) + CaCO3(s) → CaCl2(aq) + H2O(l) + CO2(g)",
+  "enthalpy_kj_per_mol": -13,
+  "observations": {
+    "summary": "The carbonate fizzes as carbon dioxide is released.",
+    "completed": "Carbon dioxide has been produced and bubbles are rising."
+  },
+  "explanation": "Acid reacting with carbonate produces a salt, water and carbon dioxide gas in the virtual vessel.",
+  "level": "middle_school",
+  "reactants": [
+    {
+      "chemical_id": "hydrochloric_acid_0_1m",
+      "coefficient": 2,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    },
+    {
+      "chemical_id": "chalk",
+      "coefficient": 1,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "calcium_chloride",
+      "coefficient": 1,
+      "phase": "dissolved"
+    },
+    {
+      "chemical_id": "water",
+      "coefficient": 1,
+      "phase": "liquid"
+    },
+    {
+      "chemical_id": "carbon_dioxide",
+      "coefficient": 1,
+      "phase": "gas",
+      "vents_when_open": true
+    }
+  ],
+  "conditions": [],
+  "observable": {
+    "gas": {
+      "chemical_id": "carbon_dioxide",
+      "name": "Carbon dioxide",
+      "formula": "CO₂",
+      "colour": "colourless",
+      "odour": "odourless",
+      "rate": "slow",
+      "test": "bubble the gas through limewater: it turns milky (cloudy white)"
+    },
+    "heat": "exothermic",
+    "sources": [
+      "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02): gas identification tests",
+      "https://pubchem.ncbi.nlm.nih.gov/compound/Carbon-dioxide (colour/odour; not re-fetched this session)",
+      "enthalpy kept at −13 kJ/mol: OpenStax (−1220.0) and LibreTexts (−1207.6) disagree on CaCO₃, giving −2 to −15 kJ; see docs/DECISIONS.md D-029"
+    ]
+  }
+}

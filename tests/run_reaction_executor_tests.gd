@@ -124,6 +124,7 @@ func _test_gas_evolution_executor() -> void:
 	var vessel := VesselState.new()
 	vessel.capacity_ml = 250.0
 	vessel.add_solid("zinc", 2.0)
+	vessel.seal_system()  # stoppered: evolved gas stays in (an open vessel lets it escape)
 	vessel.add_liquid("hydrochloric_acid_0_1m", 50.0)
 	var result: ReactionResult = sim.engine.execute_registered_reaction("gas_evolution_zinc_hydrochloric_acid", vessel)
 	_check(result.status == ReactionResult.Status.EXECUTED, "gas evolution returns EXECUTED")
@@ -137,6 +138,7 @@ func _test_single_displacement_executor() -> void:
 	var vessel := VesselState.new()
 	vessel.capacity_ml = 250.0
 	vessel.add_solid("magnesium", 2.0)
+	vessel.seal_system()  # stoppered: evolved gas stays in (an open vessel lets it escape)
 	vessel.add_liquid("hydrochloric_acid_0_1m", 50.0)
 	var result: ReactionResult = sim.engine.execute_registered_reaction("single_displacement_magnesium_hydrochloric_acid", vessel)
 	_check(result.status == ReactionResult.Status.EXECUTED, "single displacement returns EXECUTED")
@@ -177,6 +179,7 @@ func _test_generic_executor() -> void:
 	var vessel := VesselState.new()
 	vessel.capacity_ml = 250.0
 	vessel.add_liquid("hydrochloric_acid_0_1m", 50.0)
+	vessel.seal_system()  # stoppered: evolved gas stays in (an open vessel lets it escape)
 	vessel.add_solid("sodium_bicarbonate", 2.0)
 	var result: ReactionResult = sim.engine.execute_registered_reaction("acid_carbonate_hydrochloric_sodium_bicarbonate", vessel)
 	_check(result.status == ReactionResult.Status.EXECUTED, "acid-carbonate reaction returns EXECUTED")

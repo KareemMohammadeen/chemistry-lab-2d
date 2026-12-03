@@ -133,3 +133,7 @@ samples and remembered amounts follow the state. Manual:
 
 ## 2g. Observable effects
 `godot --headless --path . res://tests/run_observable_tests.tscn` (97 checks): coverage of gas/precipitate/heat declarations for every enabled reaction, validator rejection cases, gas notes, effect lifetime and save exclusion, heat sign vs enthalpy. `tests/gameplay_probe.gd` adds a fizzing-beaker scenario (screenshots 50_fizz_*).
+
+
+## 2h. Generated reactions
+`godot --headless --path . res://tests/run_generated_reaction_tests.tscn` (31): load time, classic experiments end to end, no-reaction notes, Library shelves, step cost. `python3 tests/validate_project.py` now also atom-balances every generated reaction, checks chemical references and rejects no-reaction claims that contradict a reaction. Regenerate with `python3 tools/generate_reactions.py` and commit the output.

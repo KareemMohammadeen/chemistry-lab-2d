@@ -314,6 +314,24 @@
       "handler_id": "thermal_decomposition_v1",
       "enabled": true,
       "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "gas_evolution_vinegar_sodium_bicarbonate",
+      "handler_id": "gas_evolution_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "acid_carbonate_hydrochloric_chalk",
+      "handler_id": "acid_carbonate_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "acid_carbonate_chalk_vinegar",
+      "handler_id": "acid_carbonate_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
     }
   ]
 }

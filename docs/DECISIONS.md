@@ -68,3 +68,8 @@ Format: ID - decision - reason - alternatives considered.
 
 **D-027 Appliances are added once and stay anchored.** `library_spawnable` lets the Library create a fixed appliance (movable false). A plate that moves under a vessel would need to carry its contents; anchoring is simpler and matches a real bench.
 
+
+
+## D-031 Rule-generated reaction bundle (Phase 2)
+Reactions that follow rules (solubility, activity series, acid–base, acid–carbonate) are generated offline by `tools/generate_reactions.py` from a curated, sourced species table and committed as `data/generated/*.json`; the game loads them like hand-written content and auto-registers them with the handler of their type. Reasons: reviewable diffs, no runtime generation cost, deterministic output. Rules never guess: combinations that are redox-active, hydrolyse or form unstable compounds are listed as *unmodelled* and get neither a reaction nor a "no reaction" claim. Hand-written data stays authoritative: a generated reaction is skipped when a curated one has the same reactants. Heat is only claimed where it follows from sourced formation enthalpies (Hess) or the existing neutralisation value; everything else is `status: unknown`.
+Known limits: amphoteric hydroxides dissolving in excess NaOH, complex ions (e.g. ammonia + Cu²⁺), nitric acid oxidation, halogen displacement and redox pairs (Fe³⁺/I⁻, Cu²⁺/I⁻) are not generated. Precipitate colours marked "recalled" in the table are standard classroom values not re-fetched.

@@ -12,6 +12,13 @@
 - Evolved gases now escape from open vessels (previously an open beaker was auto-"SEALED").
 - Heat of solution supported; Hess-derived, sourced enthalpies for Zn/Mg + acid, carbonate/bicarbonate + acid, NaCl/NH4Cl/Na2CO3 dissolution. Removed unsourced −25 kJ/mol for CaSO4 precipitation.
 
+## Unreleased — Phase 2: rule-generated reactions
+- `tools/generate_reactions.py` + curated `data/generated/species_table.json` generate 732 sourced, atom-balanced reactions (precipitation by solubility rules, metal–acid, metal displacement from the activity series, acid–carbonate, neutralisation, acid–oxide, NH₃ release, acid–salt precipitation, dissolved-crystal tests) and 1,531 explicit no-reaction pairs, plus 173 materials. Coverage report: `docs/REACTION_COVERAGE.md`.
+- Loader/registry integration (`ContentDatabase`), reactant index (idle vessel step 2.1 ms → 0.1 ms), indexed no-reaction lookup.
+- Library: 56 core reagents + 72 extended solutions found by a new search box.
+- Curated vinegar/chalk reactions; molar mass for chalk and magnesium carbonate; vinegar concentration.
+- `tests/run_generated_reaction_tests.gd` (31) and a Python atom-balance/contradiction validator for the generated bundle.
+
 ## Phase 2, slice 1: explicit "no reaction" results (2026-12-01) - verified in Godot 4.7.2 (headless)
 - New curated catalogue `data/no_reaction/no_reaction_pairs.json` (first entry: sand + dilute hydrochloric acid, sourced) loaded and validated by `ContentDatabase`; `ReactionEngineFinal.no_reaction_observations` reports a listed pair once per vessel as an observation of kind `no_reaction`. Unlisted pairs stay silent (D-028). This completes the limestone-versus-sandstone comparison from the Prep 1 listing (limestone fizzes, sand does not) apart from sandstone itself.
 - Tests: new `run_no_reaction_tests.tscn` 50/0 (message once, not repeated after save/load, limestone still reacts, no contradiction with any real reaction).

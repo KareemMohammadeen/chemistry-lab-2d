@@ -56,7 +56,10 @@ func _test_limestone_still_reacts() -> void:
 	var events: Array = sim.engine.step_vessel(vessel, 1.0, 0.0)
 	_check(not _kinds(events).has("no_reaction"), "limestone plus acid is not reported as no reaction")
 	_check(float(vessel.solids.get("calcium_carbonate", 0.0)) < 1.0, "limestone is consumed by the acid")
-	_check(vessel.gases.has("carbon_dioxide"), "carbon dioxide is released")
+	var fizz := ""
+	for event in events:
+		fizz += str(event.get("text", ""))
+	_check(fizz.contains("CO₂"), "carbon dioxide is released and announced (it escapes from the open vessel)")
 
 
 func _test_unlisted_pair_is_silent() -> void:

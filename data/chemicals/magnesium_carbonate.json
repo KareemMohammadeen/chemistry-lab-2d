@@ -7,7 +7,12 @@
   "formula_display": "MgCO₃",
   "state": "solid",
   "category": "carbonate",
-  "color": [0.97, 0.97, 0.96, 1.0],
+  "color": [
+    0.97,
+    0.97,
+    0.96,
+    1.0
+  ],
   "color_status": "display",
   "density_g_ml": {
     "value": 2.96,
@@ -15,7 +20,10 @@
     "unit": "g/mL",
     "source": "commonly quoted textbook value; check a primary source before citing"
   },
-  "label_lines": ["Magnesium carbonate", "MgCO₃"],
+  "label_lines": [
+    "Magnesium carbonate",
+    "MgCO₃"
+  ],
   "safety": {
     "status": "unverified_reference",
     "summary": "A white carbonate solid used in safe classroom acid-carbonate examples.",
@@ -34,6 +42,17 @@
     "unit": "g/100 mL",
     "status": "unverified_reference",
     "source": "very slightly soluble; commonly quoted textbook value; check a primary source before citing",
-    "curve": [[20, 0.01]]
+    "curve": [
+      [
+        20,
+        0.01
+      ]
+    ]
+  },
+  "molar_mass_g_mol": {
+    "value": 84.314,
+    "status": "reference",
+    "unit": "g/mol",
+    "source": "Sum of IUPAC standard atomic weights for MgCO3 (24.305 + 12.011 + 3×15.999)"
   }
 }

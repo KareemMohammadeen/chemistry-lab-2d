@@ -1,0 +1,139 @@
+extends Node
+## Headless tests for the rule-generated reaction bundle (tools/generate_reactions.py): classic school
+## experiments run end to end through the engine, explicit no-reaction notes, the extended Library
+## shelf, and the per-step cost of having ~800 reactions loaded.
+## Run: godot --headless --path . res://tests/run_generated_reaction_tests.tscn
+
+var _db: ContentDatabase
+var _checks := 0
+var _failures := 0
+
+
+func _ready() -> void:
+	var started := Time.get_ticks_msec()
+	_db = ContentDatabase.new()
+	_db.load_all()
+	var load_ms := Time.get_ticks_msec() - started
+	print("content load: %d ms, %d reactions (%d generated), %d no-reaction pairs" % [load_ms, _db.reactions.size(), _db.generated_reaction_ids.size(), _db.no_reaction_pairs.size()])
+	_check(_db.errors.is_empty(), "content loads without errors: %s" % str(_db.errors.slice(0, 5)))
+	_check(_db.generated_reaction_ids.size() >= 700, "at least 700 generated reactions are loaded (%d)" % _db.generated_reaction_ids.size())
+	_check(_db.no_reaction_pairs.size() >= 1500, "at least 1500 explicit no-reaction pairs are loaded (%d)" % _db.no_reaction_pairs.size())
+	_check(load_ms < 8000, "loading all content stays under 8 s (%d ms)" % load_ms)
+	_test_classic_experiments()
+	_test_no_reaction_notes()
+	_test_library_shelves()
+	_test_step_cost()
+	print("%d check(s), %d failure(s)" % [_checks, _failures])
+	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func _vessel(liquids: Dictionary, solids: Dictionary = {}, temperature_c: float = 22.0) -> VesselState:
+	var vessel := VesselState.new()
+	vessel.capacity_ml = 250.0
+	vessel.temperature_c = temperature_c
+	for id in liquids.keys():
+		vessel.add_liquid(id, float(liquids[id]))
+	for id in solids.keys():
+		vessel.add_solid(id, float(solids[id]))
+	return vessel
+
+
+func _run(vessel: VesselState, seconds: float, sim: LabSimulation) -> String:
+	var text := ""
+	var steps := int(seconds / 0.5)
+	for i in range(steps):
+		for event in sim.engine.step_vessel(vessel, 0.5, 30.0):
+			text += str(event.get("text", "")) + " | " + str(event.get("explanation", "")) + "\n"
+	return text
+
+
+func _test_classic_experiments() -> void:
+	print("-- classic school experiments")
+	var sim := LabSimulation.new(_db)
+	var cases := [
+		["silver nitrate + sodium chloride", {"silver_nitrate_0_1m": 20.0, "sodium_chloride_0_1m": 20.0}, {}, "white precipitate", "silver_chloride"],
+		["lead nitrate + potassium iodide", {"lead_ii_nitrate_0_1m": 20.0, "potassium_iodide_0_1m": 40.0}, {}, "yellow", "lead_ii_iodide"],
+		["barium chloride + sodium sulfate", {"barium_chloride_0_1m": 20.0, "sodium_sulfate_0_1m": 20.0}, {}, "white precipitate", "barium_sulfate"],
+		["iron(III) chloride + sodium hydroxide", {"iron_iii_chloride_0_1m": 20.0, "sodium_hydroxide_0_1m": 60.0}, {}, "red-brown", "iron_iii_hydroxide"],
+		["copper sulfate solution + sodium hydroxide", {"copper_ii_sulfate_0_1m": 20.0, "sodium_hydroxide_0_1m": 40.0}, {}, "light blue", "copper_ii_hydroxide"]]
+	for case in cases:
+		var vessel := _vessel(case[1])
+		var text := _run(vessel, 20.0, sim)
+		_check(text.contains(str(case[3])), "%s: the log says '%s'" % [case[0], case[3]])
+		_check(float(vessel.solids.get(str(case[4]), 0.0)) > 0.0, "%s: solid %s has formed" % [case[0], case[4]])
+	# zinc in copper sulfate: copper deposit, solution warms, ledger conserves the metals
+	var zinc_vessel := _vessel({"copper_ii_sulfate_0_1m": 50.0}, {"zinc": 0.5})
+	var before := zinc_vessel.temperature_c
+	var zinc_text := _run(zinc_vessel, 300.0, sim)
+	_check(float(zinc_vessel.solids.get("copper", 0.0)) > 0.0, "zinc displaces copper: copper metal forms")
+	_check(zinc_vessel.temperature_c > before, "the displacement releases heat (%.2f C -> %.2f C)" % [before, zinc_vessel.temperature_c])
+	_check(zinc_text.contains("reddish-brown"), "the reddish-brown copper deposit is announced")
+	# ammonium chloride + sodium hydroxide: ammonia only when warmed
+	var cold := _vessel({"ammonium_chloride_0_1m": 20.0, "sodium_hydroxide_0_1m": 20.0})
+	var cold_text := _run(cold, 10.0, sim)
+	_check(not cold_text.contains("Ammonia"), "no ammonia is announced at room temperature")
+	var warm := _vessel({"ammonium_chloride_0_1m": 20.0, "sodium_hydroxide_0_1m": 20.0}, {}, 60.0)
+	var warm_text := _run(warm, 20.0, sim)
+	_check(warm_text.contains("Ammonia") and warm_text.contains("litmus"), "warming releases ammonia, with its damp-litmus test")
+	_check(warm_text.contains("never sniff"), "the ammonia odour note warns never to sniff")
+	# oxide + acid needs warming
+	var oxide_cold := _vessel({"sulfuric_acid_0_1m": 30.0}, {"copper_ii_oxide": 0.2})
+	_run(oxide_cold, 20.0, sim)
+	_check(float(oxide_cold.solids.get("copper_ii_oxide", 0.0)) > 0.19, "copper(II) oxide does not dissolve in cold dilute sulfuric acid")
+	var oxide_hot := _vessel({"sulfuric_acid_0_1m": 30.0}, {"copper_ii_oxide": 0.2}, 70.0)
+	var oxide_text := _run(oxide_hot, 120.0, sim)
+	_check(float(oxide_hot.solids.get("copper_ii_oxide", 0.0)) < 0.19 and oxide_text.contains("blue solution"), "warm acid dissolves copper(II) oxide to a blue solution")
+
+
+func _test_no_reaction_notes() -> void:
+	print("-- explicit no-reaction statements")
+	var sim := LabSimulation.new(_db)
+	var cases := [
+		["sodium chloride + potassium nitrate", _vessel({"sodium_chloride_0_1m": 20.0, "potassium_nitrate_0_1m": 20.0}), "No reaction"],
+		["copper + hydrochloric acid", _vessel({"hydrochloric_acid_0_1m": 30.0}, {"copper": 1.0}), "No reaction"],
+		["copper + zinc sulfate", _vessel({"zinc_sulfate_0_1m": 30.0}, {"copper": 1.0}), "No reaction"]]
+	for case in cases:
+		var vessel: VesselState = case[1]
+		var text := _run(vessel, 2.0, sim)
+		_check(text.contains(str(case[2])), "%s is reported as no reaction" % case[0])
+	var inert := _vessel({"sodium_chloride_0_1m": 20.0, "potassium_nitrate_0_1m": 20.0})
+	_run(inert, 20.0, sim)
+	_check(inert.solids.is_empty() and inert.gases.is_empty(), "nothing precipitates or bubbles in an unreactive mixture")
+
+
+func _test_library_shelves() -> void:
+	print("-- Library shelves")
+	var core := _db.library_reagents().size()
+	var extended := _db.extended_library_reagents().size()
+	_check(core >= 40 and core <= 80, "the default Library stays a few dozen cards (%d)" % core)
+	_check(extended >= 50, "extra reagent solutions are available by search (%d)" % extended)
+	_check(_db.is_library_reagent("lead_ii_nitrate_0_1m"), "an extended reagent can still be dropped on a vessel")
+	for chemical in _db.extended_library_reagents():
+		_check((chemical as ChemicalDefinition).state == "liquid", "%s: extended shelf holds solutions only" % (chemical as ChemicalDefinition).id)
+		break
+
+
+func _test_step_cost() -> void:
+	print("-- per-step cost with all reactions loaded")
+	var sim := LabSimulation.new(_db)
+	var vessel := _vessel({"water": 100.0, "sodium_chloride_0_1m": 20.0, "hydrochloric_acid_0_1m": 20.0}, {"magnesium": 0.1})
+	var started := Time.get_ticks_usec()
+	for i in range(200):
+		sim.engine.step_vessel(vessel, 0.05, 30.0)
+	var per_step_us := float(Time.get_ticks_usec() - started) / 200.0
+	var plain := _vessel({"water": 100.0})
+	var plain_started := Time.get_ticks_usec()
+	for i in range(200):
+		sim.engine.step_vessel(plain, 0.05, 30.0)
+	print("  plain water vessel: %.0f microseconds per step; candidates in the busy vessel: %d" % [float(Time.get_ticks_usec() - plain_started) / 200.0, sim.engine._candidate_reaction_ids(vessel).size()])
+	print("  %.0f microseconds per vessel step" % per_step_us)
+	_check(per_step_us < 4000.0, "a vessel step costs under 4 ms with ~800 reactions loaded (%.0f us)" % per_step_us)
+
+
+func _check(condition: bool, message: String) -> void:
+	_checks += 1
+	if condition:
+		print("  PASS  ", message)
+	else:
+		_failures += 1
+		print("  FAIL  ", message)

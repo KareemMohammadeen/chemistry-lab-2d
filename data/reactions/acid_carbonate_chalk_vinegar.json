@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "id": "acid_carbonate_chalk_vinegar",
+  "type": "acid_carbonate",
+  "name": "Chalk with vinegar",
+  "tier": "stoichiometric_with_timescale",
+  "equation": "CaCO₃(s) + 2 CH₃COOH(aq) → Ca(CH₃COO)₂(aq) + CO₂(g) + H₂O(l)",
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "No sourced value: heat of this reaction is not modelled"
+  },
+  "observations": {
+    "summary": "The mixture fizzes as carbon dioxide gas is released.",
+    "completed": "Carbon dioxide bubbles rise through the liquid.",
+    "gas": "Carbon dioxide is bubbling out of the mixture."
+  },
+  "explanation": "A carbonate and an acid make a salt, water and carbon dioxide gas.",
+  "level": "secondary",
+  "time_constant_s": 4.0,
+  "reactants": [
+    {
+      "chemical_id": "chalk",
+      "coefficient": 1,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    },
+    {
+      "chemical_id": "vinegar",
+      "coefficient": 2,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "calcium_acetate",
+      "coefficient": 1,
+      "phase": "dissolved"
+    },
+    {
+      "chemical_id": "carbon_dioxide",
+      "coefficient": 1,
+      "phase": "gas",
+      "vents_when_open": true
+    },
+    {
+      "chemical_id": "water",
+      "coefficient": 1,
+      "phase": "liquid"
+    }
+  ],
+  "conditions": [],
+  "kinetics": {
+    "time_constant_s": 4.0,
+    "rate_multiplier": 1.0,
+    "status": "placeholder: teaching-pace timescale, not a measured rate"
+  },
+  "equilibrium": {},
+  "observable": {
+    "gas": {
+      "chemical_id": "carbon_dioxide",
+      "name": "Carbon dioxide",
+      "formula": "CO₂",
+      "colour": "colourless",
+      "odour": "odourless",
+      "rate": "steadily",
+      "test": "bubble the gas through limewater: it turns milky (cloudy white)"
+    },
+    "sources": [
+      "https://chem.libretexts.org/Core/Physical_and_Theoretical_Chemistry/Equilibria/Solubilty/Solubility_Rules (fetched 2026-12-02)",
+      "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02)"
+    ]
+  }
+}

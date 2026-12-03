@@ -169,6 +169,21 @@
       "id": "thermal_dehydration_copper_sulfate_pentahydrate",
       "type": "thermal_decomposition",
       "enabled": true
+    },
+    {
+      "id": "gas_evolution_vinegar_sodium_bicarbonate",
+      "enabled": true,
+      "type": "gas_evolution"
+    },
+    {
+      "id": "acid_carbonate_hydrochloric_chalk",
+      "enabled": true,
+      "type": "acid_carbonate"
+    },
+    {
+      "id": "acid_carbonate_chalk_vinegar",
+      "enabled": true,
+      "type": "acid_carbonate"
     }
   ]
 }
