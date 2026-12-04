@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "tier": "stoichiometric_with_timescale",
+  "level": "secondary",
+  "time_constant_s": 30.0,
+  "kinetics": {
+    "time_constant_s": 30.0,
+    "rate_multiplier": 1.0,
+    "status": "placeholder: the 50 °C threshold and the timescale are teaching approximations; the sources say only 'slow in dilute acid, heat is often required'"
+  },
+  "equilibrium": {},
+  "id": "gas_evolution_tin_hydrochloric_acid",
+  "type": "gas_evolution",
+  "name": "Tin with warm hydrochloric acid",
+  "equation": "Sn(s) + 2 HCl(aq) → SnCl₂(aq) + H₂(g)",
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "No sourced value: Sn²⁺(aq) and SnCl₂ are not listed in OpenStax App. G"
+  },
+  "observations": {
+    "summary": "Hydrogen bubbles form slowly on the tin.",
+    "completed": "Hydrogen gas is released slowly from the warm acid.",
+    "gas": "Hydrogen bubbles form slowly on the metal."
+  },
+  "explanation": "Tin sits just above hydrogen in the activity series, so it displaces hydrogen from acid, but only slowly. In the cold, dilute acid shows almost no change; warming speeds it up.",
+  "reactants": [
+    {
+      "chemical_id": "tin",
+      "coefficient": 1,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    },
+    {
+      "chemical_id": "hydrochloric_acid_0_1m",
+      "coefficient": 2,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "tin_ii_chloride",
+      "coefficient": 1,
+      "phase": "dissolved"
+    },
+    {
+      "chemical_id": "hydrogen_gas",
+      "coefficient": 1,
+      "phase": "gas",
+      "vents_when_open": true
+    }
+  ],
+  "conditions": [
+    {
+      "type": "temperature",
+      "min": 50.0
+    }
+  ],
+  "observable": {
+    "gas": {
+      "chemical_id": "hydrogen_gas",
+      "name": "Hydrogen",
+      "formula": "H₂",
+      "colour": "colourless",
+      "odour": "odourless",
+      "rate": "slowly",
+      "test": "hold a lit splint at the mouth of an upturned tube of the gas: it burns with a squeaky pop"
+    },
+    "sources": [
+      "https://mammothmemory.net/chemistry/the-metal-reactivity-series/metal--acid--salt--hydrogen/metal--acid--salt--hydrogen/tin-and-hydrochloric-acid.html (fetched 2026-12-03): Sn + 2HCl → SnCl2 + H2, slow, heat often required",
+      "https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Supplemental_Modules_(Analytical_Chemistry)/Qualitative_Analysis/Characteristic_Reactions_of_Select_Metal_Ions/Characteristic_Reactions_of_Tin_Ions_(Sn_Sn) (fetched 2026-12-03): dissolves slowly in dilute HCl",
+      "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02)"
+    ]
+  }
+}

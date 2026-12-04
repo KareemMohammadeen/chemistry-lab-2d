@@ -20,6 +20,7 @@ func _ready() -> void:
 	_check(_db.no_reaction_pairs.size() >= 1500, "at least 1500 explicit no-reaction pairs are loaded (%d)" % _db.no_reaction_pairs.size())
 	_check(load_ms < 8000, "loading all content stays under 8 s (%d ms)" % load_ms)
 	_test_classic_experiments()
+	_test_curated_gap_reactions()
 	_test_no_reaction_notes()
 	_test_library_shelves()
 	_test_step_cost()
@@ -83,6 +84,33 @@ func _test_classic_experiments() -> void:
 	var oxide_hot := _vessel({"sulfuric_acid_0_1m": 30.0}, {"copper_ii_oxide": 0.2}, 70.0)
 	var oxide_text := _run(oxide_hot, 120.0, sim)
 	_check(float(oxide_hot.solids.get("copper_ii_oxide", 0.0)) < 0.19 and oxide_text.contains("blue solution"), "warm acid dissolves copper(II) oxide to a blue solution")
+
+
+func _test_curated_gap_reactions() -> void:
+	print("-- curated gap-filling reactions (citric acid, tin, KCl)")
+	var sim := LabSimulation.new(_db)
+	# citric acid + baking soda: nothing while dry, fizz and CO2 once water is added
+	var dry := _vessel({}, {"citric_acid": 1.92, "sodium_bicarbonate": 2.52})
+	_run(dry, 10.0, sim)
+	_check(float(dry.solids.get("citric_acid", 0.0)) > 1.9, "dry citric acid and baking soda do not react")
+	var wet := _vessel({"water": 50.0}, {"citric_acid": 1.92, "sodium_bicarbonate": 2.52})
+	var wet_text := _run(wet, 20.0, sim)
+	_check(wet_text.to_lower().contains("carbon dioxide gas"), "citric acid + baking soda in water announces carbon dioxide")
+	_check(float(wet.solids.get("citric_acid", 0.0)) < 1.0, "citric acid is consumed once water is present")
+	_check(float(wet.dissolved.get("sodium_citrate", 0.0)) > 0.0, "sodium citrate forms")
+	# tin + hydrochloric acid: slow, so it needs warming
+	var tin_cold := _vessel({"hydrochloric_acid_0_1m": 50.0}, {"tin": 2.0})
+	_run(tin_cold, 20.0, sim)
+	_check(float(tin_cold.solids.get("tin", 0.0)) > 1.99, "tin does not react with cold dilute acid")
+	var tin_warm := _vessel({"hydrochloric_acid_0_1m": 50.0}, {"tin": 2.0}, 70.0)
+	var tin_text := _run(tin_warm, 60.0, sim)
+	_check(float(tin_warm.dissolved.get("tin_ii_chloride", 0.0)) > 0.0 and tin_text.contains("Hydrogen"), "warm acid dissolves tin and announces hydrogen")
+	# potassium chloride dissolves endothermically
+	var kcl := _vessel({"water": 100.0}, {"potassium_chloride": 5.0})
+	var kcl_before := kcl.temperature_c
+	_run(kcl, 40.0, sim)
+	_check(float(kcl.dissolved.get("potassium_chloride", 0.0)) > 4.9, "potassium chloride dissolves")
+	_check(kcl.temperature_c < kcl_before - 1.0, "dissolving KCl cools the solution (%.2f C -> %.2f C)" % [kcl_before, kcl.temperature_c])
 
 
 func _test_no_reaction_notes() -> void:

@@ -332,6 +332,24 @@
       "handler_id": "acid_carbonate_v1",
       "enabled": true,
       "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "acid_carbonate_citric_acid_sodium_bicarbonate",
+      "handler_id": "acid_carbonate_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "gas_evolution_tin_hydrochloric_acid",
+      "handler_id": "gas_evolution_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "dissolve_potassium_chloride",
+      "handler_id": "dissolution_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
     }
   ]
 }

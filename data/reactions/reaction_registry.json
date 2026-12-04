@@ -184,6 +184,21 @@
       "id": "acid_carbonate_chalk_vinegar",
       "enabled": true,
       "type": "acid_carbonate"
+    },
+    {
+      "id": "acid_carbonate_citric_acid_sodium_bicarbonate",
+      "type": "acid_carbonate",
+      "enabled": true
+    },
+    {
+      "id": "gas_evolution_tin_hydrochloric_acid",
+      "type": "gas_evolution",
+      "enabled": true
+    },
+    {
+      "id": "dissolve_potassium_chloride",
+      "type": "dissolution",
+      "enabled": true
     }
   ]
 }
