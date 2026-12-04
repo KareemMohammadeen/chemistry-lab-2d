@@ -26,7 +26,7 @@ const EQUIPMENT_GROUP_ORDER: Array = ["vessel", "appliance", "tool"]
 ## Equipment whose style is listed here is a container for reagents, shown through the reagent cards.
 const HIDDEN_EQUIPMENT_STYLES: Array = ["bottle"]
 ## Equipment shown in the Library. Reagents come from the data (ChemicalDefinition.is_library_reagent).
-const CLASSROOM_EQUIPMENT_IDS: Array[String] = ["beaker_250ml", "beaker_100ml", "graduated_cylinder_100ml", "erlenmeyer_flask_250ml", "test_tube_20ml", "thermometer_general", "dropper_3ml", "hot_plate_basic", "cold_plate_basic", "bunsen_burner", "evaporating_dish_porcelain"]
+const CLASSROOM_EQUIPMENT_IDS: Array[String] = ["beaker_250ml", "beaker_100ml", "graduated_cylinder_100ml", "burette_50ml", "erlenmeyer_flask_250ml", "test_tube_20ml", "thermometer_general", "dropper_3ml", "hot_plate_basic", "cold_plate_basic", "bunsen_burner", "evaporating_dish_porcelain"]
 const SAFE_REFERENCE_COMPOUND_IDS: Array[String] = ["glucose", "sucrose", "starch"]
 const LEARNING_GUIDE_PATH := "res://data/learning/learning_guide.json"
 const TEACHER_PREVIEWS_PATH := "res://data/learning/teacher_previews.json"

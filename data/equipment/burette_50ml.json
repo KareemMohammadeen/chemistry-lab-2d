@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "burette_50ml",
+  "name": "Burette 50 mL",
+  "category": "vessel",
+  "material": "borosilicate glass",
+  "capacity_ml": {
+    "value": 50.0,
+    "status": "placeholder",
+    "unit": "mL",
+    "source": "nominal capacity; graduations are approximate"
+  },
+  "default_state": "open",
+  "movable": true,
+  "interactions": [
+    "select",
+    "pick_up",
+    "drag",
+    "place",
+    "pour"
+  ],
+  "default_pour_ml": 0.5,
+  "default_solid_g": 0.0,
+  "glass_mass_g": {
+    "value": 90.0,
+    "status": "placeholder",
+    "unit": "g",
+    "source": "typical mass for glassware of this size"
+  },
+  "placement": {
+    "surface": true,
+    "support": false,
+    "insert_into_vessel": false
+  },
+  "interaction_points": {
+    "base": [
+      0,
+      0
+    ],
+    "opening": [
+      0,
+      -256
+    ],
+    "pour_lip": [
+      10,
+      -256
+    ]
+  },
+  "visual": {
+    "style": "burette",
+    "height": 260,
+    "profile": [
+      [
+        0,
+        6
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        256,
+        8
+      ]
+    ],
+    "wall_px": 2.5,
+    "graduation_ml": 5.0
+  }
+}

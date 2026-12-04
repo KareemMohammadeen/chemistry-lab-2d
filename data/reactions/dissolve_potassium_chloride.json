@@ -49,5 +49,11 @@
     "unit": "kJ/mol",
     "condition": "25 °C, per mole of reaction as written",
     "source": "Hess: K⁺ −252.4 + Cl⁻ −167.2 − KCl(s) −436.5 = +16.9 kJ/mol (OpenStax App. G, fetched 2026-12-03). Endothermic: the solution cools slightly."
+  },
+  "observable": {
+    "heat": "endothermic",
+    "sources": [
+      "https://openstax.org/books/chemistry-2e/pages/g-standard-thermodynamic-properties-for-selected-substances (fetched 2026-12-03): formation enthalpies of KCl(s), K⁺(aq), Cl⁻(aq)"
+    ]
   }
 }

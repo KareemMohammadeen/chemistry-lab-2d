@@ -49,6 +49,7 @@ func step_vessel(vessel: VesselState, dt: float, extra_heat_capacity_j_per_k: fl
 	for result in execute_step_reactions(vessel, dt, extra_heat_capacity_j_per_k):
 		events.append_array(result.observations)
 	events.append_array(no_reaction_observations(vessel))
+	events.append_array(indicator_observations(vessel))
 	for reaction_id in vessel.active_effects.keys():
 		var active: Dictionary = vessel.active_effects[reaction_id]
 		active["remaining_s"] = float(active.get("remaining_s", 0.0)) - dt
@@ -75,6 +76,45 @@ func execute_step_reactions(vessel: VesselState, dt: float = 1.0, extra_heat_cap
 		if result.status == ReactionResult.Status.EXECUTED or result.status == ReactionResult.Status.MATCHED:
 			results.append(result)
 	return results
+
+
+## Announces what an indicator in the vessel shows, the first time and whenever the pH moves it into another
+## colour band (below / inside / above its transition range). Observation only: it reads the pH, never changes it.
+func indicator_observations(vessel: VesselState) -> Array:
+	var events: Array = []
+	if _db == null:
+		return events
+	for chemical_id in vessel.liquids.keys():
+		var chemical := _db.get_chemical(str(chemical_id))
+		if chemical == null or not chemical.is_indicator() or float(vessel.liquids[chemical_id]) <= VesselState.EPSILON:
+			continue
+		var ph := AcidBase.compute_ph(vessel, _db)
+		if is_nan(ph):
+			continue
+		var low := float(chemical.indicator["low"])
+		var high := float(chemical.indicator["high"])
+		var band := "below" if ph < low else ("above" if ph > high else "transition")
+		var previous := str(vessel.indicator_states.get(str(chemical_id), ""))
+		if previous == band:
+			continue
+		vessel.indicator_states[str(chemical_id)] = band
+		var name := chemical.short_name
+		var text := ""
+		var explanation := ""
+		match band:
+			"below":
+				text = "%s is %s: the solution is more acidic than pH %.1f." % [name, chemical.indicator["name_below"], low]
+				explanation = "%s changes colour between pH %.1f and %.1f: %s below that range and %s above it." % [name, low, high, chemical.indicator["name_below"], chemical.indicator["name_above"]]
+			"above":
+				text = "%s is %s: the solution is more basic than pH %.1f." % [name, chemical.indicator["name_above"], high]
+				explanation = "%s changes colour between pH %.1f and %.1f: %s below that range and %s above it." % [name, low, high, chemical.indicator["name_below"], chemical.indicator["name_above"]]
+				if previous == "below" or previous == "transition":
+					explanation += " In a titration, the point where one drop makes this colour change is the end-point."
+			_:
+				text = "%s is changing colour: the pH is inside its %.1f to %.1f range." % [name, low, high]
+				explanation = "Inside its transition range an indicator shows a mixture of its two colours, so the change is gradual, not instant."
+		events.append({"key": "indicator:%s:%s" % [chemical_id, band], "kind": "indicator", "text": text, "explanation": explanation, "effect_id": "indicator_shift"})
+	return events
 
 
 ## Enabled reactions worth trying in this vessel, in registry order: those with no reactant list (always

@@ -143,8 +143,8 @@
         "barium_chloride",
         "sulfuric_acid"
       ],
-      "engine_support": "planned_phase2",
-      "notes": "Needs anion test reagents and observations (gas, precipitate, colour)."
+      "engine_support": "partial",
+      "notes": "Carbonate + dilute HCl (CO2), chloride/bromide/iodide + silver nitrate and sulfate + barium chloride precipitates are modelled. Concentrated H2SO4 group tests (e.g. brown ring, sulfite, nitrate) are not."
     },
     {
       "id": "sec3_basic_radicals",
@@ -156,8 +156,8 @@
       "materials": [
         "copper_sulfate_pentahydrate"
       ],
-      "engine_support": "planned_phase2",
-      "notes": "Needs group reagents (e.g. NaOH, NH3 solution) and precipitate colours from a sourced table."
+      "engine_support": "partial",
+      "notes": "Cation tests with NaOH (white/coloured hydroxide precipitates; Zn, Al and Pb dissolving in excess NaOH, and NH3 solution tests, are NOT modelled) and carbonate/halide-type precipitation run from the generated, sourced reaction bundle. Group-by-group analysis scheme is not modelled."
     },
     {
       "id": "sec3_titration",
@@ -168,13 +168,16 @@
         "nagwa_volumetric"
       ],
       "materials": [
-        "sulfuric_acid",
-        "sodium_hydroxide",
-        "phenolphthalein",
-        "sodium_carbonate"
+        "burette_50ml",
+        "erlenmeyer_flask_250ml",
+        "hydrochloric_acid_0_1m",
+        "sodium_hydroxide_0_1m",
+        "phenolphthalein_indicator",
+        "methyl_orange_indicator",
+        "bromothymol_blue_indicator"
       ],
-      "engine_support": "planned_needs_equipment",
-      "notes": "Needs a burette, indicators and a pH-aware endpoint. Neutralisation maths exists."
+      "engine_support": "implemented",
+      "notes": "Run with HCl and NaOH (0.1 mol/L) from a 50 mL burette into a flask holding an indicator; the indicator colour follows the computed pH and the log announces the end-point. The curriculum sources name H2SO4/KOH and a Na2CO3 standard; those are not modelled yet. There is no burette stand, no titre-volume readout beyond the graduations, and indicator intensity is a display choice. Verify against the official book."
     },
     {
       "id": "sec3_electrochemistry",

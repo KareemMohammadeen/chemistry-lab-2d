@@ -330,6 +330,9 @@ func _draw() -> void:
 		"bottle":
 			_draw_vessel_body(item.vessel)
 			_draw_bottle_parts(item.vessel)
+		"burette":
+			_draw_vessel_body(item.vessel)
+			_draw_burette_tap()
 		_:
 			_draw_vessel_body(item.vessel)
 	_draw_hot_label(item)
@@ -936,6 +939,13 @@ func _draw_dropper_bulb() -> void:
 	draw_colored_polygon(_ellipse(center, 13.0, 22.0), LabColors.RUBBER)
 	draw_colored_polygon(_ellipse(center + Vector2(4.0, 5.0), 9.0, 16.0), LabColors.RUBBER.darkened(0.2))
 	draw_colored_polygon(_ellipse(center + Vector2(-5.0, -9.0), 3.0, 8.0), Color(1.0, 1.0, 1.0, 0.3))
+
+
+## Burette: the stopcock and the narrow glass tip below the graduated tube.
+func _draw_burette_tap() -> void:
+	draw_rect(Rect2(-9.0, 2.0, 18.0, 7.0), LabColors.METAL)
+	draw_rect(Rect2(8.0, 3.0, 10.0, 5.0), LabColors.METAL.darkened(0.25))
+	draw_colored_polygon(PackedVector2Array([Vector2(-3.0, 9.0), Vector2(3.0, 9.0), Vector2(1.0, 24.0), Vector2(-1.0, 24.0)]), Color(LabColors.GLASS_EDGE, 0.8))
 
 
 func _draw_thermometer() -> void:

@@ -11,6 +11,9 @@ var state: String = "liquid"
 var category: String = ""
 ## Appearance of the substance itself (display value, not a measurement).
 var color: Color = Color.WHITE
+## Acid-base indicator behaviour (data "indicator" block): {low, high, below: Color, above: Color, name_below, name_above}.
+## Empty for every other chemical. Display and log only; it never changes the chemistry.
+var indicator: Dictionary = {}
 var has_solution_color: bool = false
 ## Colour of a concentrated solution of this substance in water.
 var solution_color: Color = Color.WHITE
@@ -57,6 +60,10 @@ var unreviewed_fields: Array = []
 ## `classroom_reagent`, and a gas additionally needs an explicit per-drop amount limit.
 ## Reaction products (`classroom_product`, `visual_demo_product`) and gases without a limit
 ## (water vapour, oxygen, ammonia) are not offered as Library reagents.
+func is_indicator() -> bool:
+	return not indicator.is_empty()
+
+
 func is_library_reagent() -> bool:
 	if not virtual_simulation_enabled or not offered_in_library:
 		return false
@@ -81,6 +88,16 @@ static func from_dictionary(data: Dictionary) -> ChemicalDefinition:
 	if data.has("solution_color"):
 		chemical.has_solution_color = true
 		chemical.solution_color = DataValue.color(data["solution_color"], Color.WHITE)
+	var indicator_data: Variant = data.get("indicator", {})
+	if typeof(indicator_data) == TYPE_DICTIONARY and not (indicator_data as Dictionary).is_empty():
+		var block: Dictionary = indicator_data
+		var range_values: Array = block.get("transition_ph", [])
+		if range_values.size() == 2 and float(range_values[1]) > float(range_values[0]):
+			chemical.indicator = {
+				"low": float(range_values[0]), "high": float(range_values[1]),
+				"below": DataValue.color(block.get("colour_below"), Color.WHITE),
+				"above": DataValue.color(block.get("colour_above"), Color.WHITE),
+				"name_below": str(block.get("name_below", "")), "name_above": str(block.get("name_above", ""))}
 	chemical.color_full_at_g_per_100ml = float(data.get("color_full_at_g_per_100ml", 1.0))
 	chemical.density_g_ml = DataValue.number(data, "density_g_ml", 1.0)
 	chemical.melting_point_c = DataValue.number(data, "melting_point_c", NAN)

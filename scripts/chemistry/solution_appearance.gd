@@ -4,6 +4,9 @@ extends RefCounted
 ## never feeds back into the simulation.
 
 const STRENGTH_EXPONENT := 0.7
+## Display only: tint opacity per mL of indicator, and its ceiling (0.4 mL, about 8 drops, is already full).
+const INDICATOR_TINT_PER_ML := 2.4
+const INDICATOR_TINT_MAX := 0.9
 
 
 ## Colour of the liquid (alpha 0 when there is no liquid).
@@ -25,7 +28,38 @@ static func liquid_color(vessel: VesselState, db: ContentDatabase) -> Color:
 		if chemical == null or not chemical.has_solution_color:
 			continue
 		result = result.lerp(chemical.solution_color, solute_strength(vessel, db, str(solute_id)))
+	return _with_indicators(result, vessel, db)
+
+
+## An indicator in the vessel tints the liquid according to the pH. The tint fades in with the amount of
+## indicator (a few drops are enough), and a colourless end (alpha 0, e.g. phenolphthalein in acid) adds none.
+static func _with_indicators(base: Color, vessel: VesselState, db: ContentDatabase) -> Color:
+	var result := base
+	for chemical_id in vessel.liquids.keys():
+		var chemical := db.get_chemical(str(chemical_id))
+		if chemical == null or not chemical.is_indicator():
+			continue
+		var tint := indicator_colour(chemical, AcidBase.compute_ph(vessel, db))
+		if tint.a <= 0.0:
+			continue
+		var strength := clampf(float(vessel.liquids[chemical_id]) * INDICATOR_TINT_PER_ML, 0.0, INDICATOR_TINT_MAX) * tint.a
+		result = result.lerp(Color(tint.r, tint.g, tint.b, base.a), strength)
 	return result
+
+
+## The colour of an indicator at a pH (alpha is the opacity of its colour). It changes smoothly across
+## the transition range. An unknown pH (no water) shows the acid-side colour.
+static func indicator_colour(chemical: ChemicalDefinition, ph: float) -> Color:
+	if not chemical.is_indicator():
+		return Color(1.0, 1.0, 1.0, 0.0)
+	var below: Color = chemical.indicator["below"]
+	var above: Color = chemical.indicator["above"]
+	if is_nan(ph):
+		return below
+	var t := clampf((ph - float(chemical.indicator["low"])) / (float(chemical.indicator["high"]) - float(chemical.indicator["low"])), 0.0, 1.0)
+	var rgb_below := below if below.a > 0.0 else Color(above.r, above.g, above.b, 0.0)
+	var rgb_above := above if above.a > 0.0 else Color(below.r, below.g, below.b, 0.0)
+	return rgb_below.lerp(rgb_above, t)
 
 
 ## 0..1 strength of a dissolved substance's colour, from its concentration.
