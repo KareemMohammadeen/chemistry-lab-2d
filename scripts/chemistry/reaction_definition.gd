@@ -35,6 +35,8 @@ var visual_effect: String = ""
 var observable: Dictionary = {}
 ## Electrolysis only: electrons transferred per mole of reaction as written (Faraday's law).
 var electrons_transferred: float = 0.0
+## Electrolysis only: mol of solvent water used per mole of reaction as written (taken from the electrolyte solution).
+var solvent_water_consumed_mol: float = 0.0
 var grade_suggestion: String = ""
 var curriculum_alignment_status: String = ""
 
@@ -71,6 +73,7 @@ static func from_dictionary(data: Dictionary) -> ReactionDefinition:
 	reaction.visual_effect = str(data.get("visual_effect", ""))
 	reaction.observable = _as_dictionary(data.get("observable", {}))
 	reaction.electrons_transferred = float(data.get("electrons_transferred", 0.0))
+	reaction.solvent_water_consumed_mol = float(data.get("solvent_water_consumed_mol", 0.0))
 	reaction.grade_suggestion = str(data.get("grade_suggestion", ""))
 	reaction.curriculum_alignment_status = str(data.get("curriculum_alignment_status", ""))
 	return reaction

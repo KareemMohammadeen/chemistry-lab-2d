@@ -68,6 +68,10 @@ func _test_water_electrolysis() -> void:
 	_check(absf(h2 / o2 - 2.0) < 0.01, "hydrogen and oxygen come out 2 : 1 (%.3f)" % (h2 / o2))
 	_check(log.to_lower().contains("hydrogen gas"), "the log announces the gas and its test")
 	_check(not vessel.active_effects.is_empty(), "bubbles are shown while current flows")
+	# Mass balance: 2 H2O are used per mole of reaction (n = 4 electrons), so the solvent shrinks accordingly.
+	var water_used_ml := 100.0 - vessel.liquid_volume_ml()
+	var expected_ml := charge / (4.0 * FARADAY) * 2.0 * 18.015
+	_check(absf(water_used_ml - expected_ml) / expected_ml < 0.05, "water is consumed, not created from nothing (%.4f mL, expected %.4f)" % [water_used_ml, expected_ml])
 	for electrolyte in ["sodium_hydroxide_0_1m", "sodium_sulfate_0_1m"]:
 		var other := _closed(_vessel({electrolyte: 100.0}))
 		for step in range(100):

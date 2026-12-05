@@ -55,13 +55,16 @@ def salt(c_id, a_id):
             "name": f"{c['name']} {a['name']}" if c_id != "ammonium" else f"Ammonium {a['name']}"}
 
 def is_soluble(c_id, a_id):
-    """LibreTexts solubility rules (SRC_SOL). Slightly soluble Ca(OH)2 / Ba(OH)2 are treated as soluble (limewater, baryta)."""
+    """LibreTexts solubility rules (SRC_SOL). Ba(OH)2 (about 0.2 mol/L at 20 C) is treated as soluble (baryta).
+    Ca(OH)2 (about 0.02 mol/L) and silver acetate (about 0.06 mol/L) cannot form a 0.1 mol/L solution, so they are
+    NOT offered as 0.1 M reagents and are generated as precipitates when 0.1 M ions are mixed (Q > Ksp)."""
     c, a = CAT[c_id], AN[a_id]
     if c["group"] in ("alkali", "ammonium"): return True
-    if a_id in ("nitrate", "acetate"): return True
+    if a_id == "acetate": return c_id != "silver"
+    if a_id == "nitrate": return True
     if a_id in ("chloride", "bromide", "iodide"): return c_id not in ("silver", "lead_ii")
     if a_id == "sulfate": return c_id not in ("calcium", "barium", "lead_ii", "silver")
-    if a_id == "hydroxide": return c_id in ("calcium", "barium")
+    if a_id == "hydroxide": return c_id == "barium"
     return False
 def stable(c_id, a_id):
     if (c_id, a_id) in UNMOD: return False
@@ -463,7 +466,7 @@ for c in ("calcium", "magnesium", "barium", "zinc"):
     acid_carbonate(sid_, "solid", c, s["comp"], s["display"], s["name"], "g", [])
 
 # ---- acid + base (neutralisation)
-BASES = [("sodium", "hydroxide"), ("potassium", "hydroxide"), ("calcium", "hydroxide"), ("barium", "hydroxide")]
+BASES = [("sodium", "hydroxide"), ("potassium", "hydroxide"), ("barium", "hydroxide")]
 for acid_id, an, nh, strong in ACIDS:
     for c, a in BASES:
         base_id = reagent_solutions[(c, a)]; bs = SALTS[(c, a)]; sp = SALTS[(c, an)]
@@ -519,7 +522,7 @@ if PENTA in existing_chem:
         sd = solid_salt(mc, a)
         dH = co[2] * SALTS[(mc, a)]["nc"] * CAT[mc]["dHf_aq"] - co[1] * CAT["copper_ii"]["dHf_aq"]
         emit(f"single_displacement_{mid}_dissolved_copper_sulfate", "single_displacement", f"{CAT[mc]['name'].split('(')[0]} in dissolved blue copper sulfate", LEVEL,
-             eq_text([(co[0], CAT[mc]["symbol"], "(s)"), (co[1], "CuSO₄·5H₂O", "(aq)")], [(co[2], SALTS[(mc, a)]["display"], "(aq)"), (co[3], "Cu", "(s)")]),
+             eq_text([(co[0], CAT[mc]["symbol"], "(s)"), (co[1], "CuSO₄·5H₂O", "(aq)")], [(co[2], SALTS[(mc, a)]["display"], "(aq)"), (co[3], "Cu", "(s)"), (co[4] * 5, "H₂O", "(l)")]),
              [part(mid, co[0], "solid", "g"), part(PENTA, co[1], "dissolved", "g")], [part(sd, co[2], "dissolved", None), part("copper", co[3], "solid", None), part("water", co[4] * 5, "liquid", None)], [], {"magnesium": 8.0, "aluminium": 60.0, "zinc": 40.0, "iron_ii": 60.0}[mc],
              {"precipitate": {"chemical_id": "copper", "colour": "reddish-brown", "kind": "metal deposit", "form": "coating on the metal", "explanation": "The metal displaces copper from the blue solution."},
               "colour_change": {"from_name": "blue", "to_name": "colourless" if mc != "iron_ii" else "pale green", "to_colour": "#EEF4F8" if mc != "iron_ii" else "#DCEBD6", "explanation": "The blue copper(II) ions are used up."}},
@@ -531,7 +534,7 @@ if PENTA in existing_chem:
         co = nullspace_1d([(penta_comp, 1), (bs["comp"], 1), (comp_of((base_c, "sulfate")), -1), (comp_of(("copper_ii", "hydroxide")), -1), ({"H": 2, "O": 1}, -5)])
         if co is None: continue
         emit(f"precipitation_dissolved_copper_sulfate__{bid[:-5]}", "precipitation", f"Blue copper sulfate solution with {bs['name'].lower()}", LEVEL,
-             eq_text([(co[0], "CuSO₄·5H₂O", "(aq)"), (co[1], bs["display"], "(aq)")], [(co[2], SALTS[(base_c, "sulfate")]["display"], "(aq)"), (co[3], "Cu(OH)₂", "(s)")]),
+             eq_text([(co[0], "CuSO₄·5H₂O", "(aq)"), (co[1], bs["display"], "(aq)")], [(co[2], SALTS[(base_c, "sulfate")]["display"], "(aq)"), (co[3], "Cu(OH)₂", "(s)"), (co[4] * 5, "H₂O", "(l)")]),
              [part(PENTA, co[0], "dissolved", "g"), part(bid, co[1], "liquid", "mL")], [part(solid_salt(base_c, "sulfate"), co[2], "dissolved", None), part(solid_salt("copper_ii", "hydroxide"), co[3], "solid", None), part("water", co[4] * 5, "liquid", None)], [], 1.5,
              {"precipitate": {"chemical_id": solid_salt("copper_ii", "hydroxide"), "colour": "light blue", "kind": "precipitate", "form": "gelatinous", "explanation": "Copper(II) hydroxide is insoluble: this is the classic test for Cu²⁺ ions."},
               "colour_change": {"from_name": "blue", "to_name": "paler", "to_colour": "#EEF4F8", "explanation": "Copper ions leave the solution as the solid forms."}},

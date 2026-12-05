@@ -145,7 +145,10 @@ func half_width() -> float:
 func local_bounds() -> Rect2:
 	var padding := THIN_HIT_PADDING if half_width() < THIN_HIT_PADDING else HIT_PADDING
 	var width := half_width() + padding
-	return Rect2(-width, -visual_height() - padding, width * 2.0, visual_height() + padding * 2.0)
+	var bounds := Rect2(-width, -visual_height() - padding, width * 2.0, visual_height() + padding * 2.0)
+	if _equipment != null and _equipment.is_electrolysis_cell():
+		bounds = bounds.expand(Vector2(half_width() + ELECTROLYSIS_SUPPLY_REACH_PX, 0.0))   # the supply box beside the glass
+	return bounds
 
 
 func drag_visual_progress() -> float:
@@ -946,6 +949,9 @@ func _draw_dropper_bulb() -> void:
 
 ## Electrolysis cell: two graphite electrodes dipping into the liquid, wires to a small DC supply, a green
 ## lamp while the power is on, and a copper sheath that thickens on the negative electrode as copper plates out.
+const ELECTROLYSIS_SUPPLY_REACH_PX := 52.0
+
+
 func _draw_electrolysis_parts(item: LabObject) -> void:
 	var top := VesselGeometry.top_height(_profile)
 	var electrode_x := 15.0
@@ -958,7 +964,7 @@ func _draw_electrolysis_parts(item: LabObject) -> void:
 		var x: float = sign * electrode_x
 		draw_rect(Rect2(x - 3.0, rod_top, 6.0, rod_bottom - rod_top), graphite)
 		if sign < 0.0 and plating > 0.0:
-			draw_rect(Rect2(x - 3.0 - 2.5 * plating, -top * 0.55, 6.0 + 5.0 * plating, -rod_bottom + top * 0.55 - 12.0 + 12.0), Color(0.72, 0.4, 0.22, 0.55 + 0.4 * plating))
+			draw_rect(Rect2(x - 3.0 - 2.5 * plating, -top * 0.55, 6.0 + 5.0 * plating, top * 0.55 + rod_bottom), Color(0.72, 0.4, 0.22, 0.55 + 0.4 * plating))
 		draw_rect(Rect2(x - 4.0, rod_top - 4.0, 8.0, 5.0), LabColors.METAL)
 	var box := Rect2(half_width() + 8.0, -44.0, 40.0, 40.0)
 	draw_rect(box, Color(0.17, 0.2, 0.26))

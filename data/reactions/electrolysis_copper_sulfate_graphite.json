@@ -13,7 +13,7 @@
     "value": 0.0,
     "status": "unknown",
     "unit": "kJ/mol",
-    "source": "Electrical energy drives the reaction; Joule heating of the cell is not modelled"
+    "source": "Electrical energy drives the reaction; Joule heating of the cell is not modelled The cell's electrical energy and Joule heating are not modelled, so no temperature change is applied."
   },
   "electrons_transferred": 4,
   "id": "electrolysis_copper_sulfate_graphite",
@@ -74,5 +74,6 @@
       "https://docbrown.info/page01/ExIndChem/electrochemistry04.htm (fetched 2026-12-04): graphite electrodes, brown copper at the cathode, O₂ at the anode, blue colour fades, Cu : O₂ = 2 : 1",
       "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02)"
     ]
-  }
+  },
+  "solvent_water_consumed_mol": 2.0
 }

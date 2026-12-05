@@ -514,7 +514,7 @@ func _test_electrochemistry_and_titration_views() -> void:
 		sim.step(0.1)
 	await _frames(6)
 	_check(float(cell.vessel.solids.get("copper", 0.0)) > 0.0, "the powered cell has plated copper")
-	_check(str(flask.vessel.indicator_states.get("phenolphthalein_indicator", "")) == "above", "phenolphthalein in the flask reports its basic (pink) state")
+	_check(str(flask.vessel.fired_observations.get("indicator_band:phenolphthalein_indicator", "")) == "above", "phenolphthalein in the flask reports its basic (pink) state")
 	await _shot("61_electrolysis_titration")
 
 

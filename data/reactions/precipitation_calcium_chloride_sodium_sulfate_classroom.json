@@ -5,7 +5,12 @@
   "name": "Precipitation of calcium sulfate",
   "tier": "stoichiometric_with_timescale",
   "equation": "CaCl2(aq) + Na2SO4(aq) → CaSO4(s) + 2 NaCl(aq)",
-  "enthalpy_kj_per_mol": 0.0,
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "Not sourced; 0 means 'not modelled', not 'no heat'."
+  },
   "observations": {
     "summary": "A white precipitate forms as the solutions are mixed.",
     "completed": "A white solid settles out of the mixture.",

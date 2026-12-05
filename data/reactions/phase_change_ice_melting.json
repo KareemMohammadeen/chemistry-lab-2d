@@ -5,7 +5,12 @@
   "name": "Melting of ice",
   "tier": "qualitative",
   "equation": "H2O(s) → H2O(l)",
-  "enthalpy_kj_per_mol": 0.0,
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "Not used: latent heat comes from the material's thermal data (PhaseChangeSystem), not from this field."
+  },
   "observations": {
     "summary": "The solid begins to melt into liquid water.",
     "completed": "Ice has melted into liquid water."

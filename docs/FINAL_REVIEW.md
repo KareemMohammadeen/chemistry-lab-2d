@@ -1,0 +1,35 @@
+# Final review (2026-12-05) — branch `feature/observable-reactions`
+
+Method: two independent read-only reviews (code audit of the branch diff; scientific audit of reaction, chemical and generated data), each finding re-checked by the author, then a full regression run in Godot 4.7.2.
+
+## Fixed in this review (all verified by running tests)
+| # | Finding | Fix |
+|---|---------|-----|
+| 1 | Electrolysis of water created gas without using water | `solvent_water_consumed_mol` on electrolysis reactions; the engine removes that solvent pro rata. Test: water used matches 2 × 18.015 mL per mole of reaction within 5 %. |
+| 2 | `get_enabled_reaction_ids_by_type` walked the whole registry for every powered cell every step | per-type cache in `ReactionRegistryV3` |
+| 3 | Indicator log lines repeated after undo / load | band stored in `fired_observations` (saved) instead of a transient field |
+| 6 | Copper plating rectangle hung below the glass | height fixed |
+| 7 | `compute_ph` ran once per indicator per frame | once per call |
+| 8 | Indicator drawn "acid-coloured" when pH undefined (no water) | no colour claimed, consistent with the log |
+| 9 | Indicator tint depended on absolute mL | now depends on the indicator's fraction of the liquid |
+| 13 | Electrolysis supply box outside the hit area | hit bounds extended for the cell |
+| S1 | NH₃ + 0.1 M HCl(aq) claimed white smoke / solid | now NH₄Cl(aq), no smoke; gas + gas smoke is **not modelled** (no HCl gas chemical) |
+| S2–S4 | 0.1 M Ca(OH)₂ and silver acetate solutions cannot exist (solubility ≈ 0.02 and ≈ 0.06 mol/L); "no reaction" claims for Ca²⁺ + OH⁻ and Ag⁺ + acetate were wrong | solutions removed; both pairs are now generated as precipitates |
+| S5 | Hydrate-crystal equations printed without the 5 H₂O | equation text balanced (data already carried the water) |
+| S6 | 0.0 kJ enthalpies with no status read as "athermal" | marked `unknown` with a note |
+| S7 | Electrolysis ΔH undocumented | note explains why no temperature change is applied (electrical energy, Joule heating) |
+| S14 | NaHCO₃ had a melting point of 50 °C (it decomposes) | removed |
+| — | Reactions consuming dilute solutions deleted their solvent water (100 mL → 0.09 mL) | D-034 (found during the titration check; before this review) |
+
+## Reviewed and left as known limits (not fixed)
+- **Performance (inferred, not measured):** per-frame allocations in `EquipmentView._draw_active_effects` (hex parse, StyleBox, string replaces); `observable_notes()` rebuilt each executing step; `_candidate_reaction_ids` rebuilt each step; Library search rebuilds all cards per keystroke (no debounce/cap). Idle step cost was measured earlier at 0.1 ms; these only matter with many busy vessels.
+- **Design debt:** two parallel equipment id lists (`CLASSROOM_EQUIPMENT_IDS`, `ALLOWED_EQUIPMENT`) must be edited together; the view holds a precipitate colour-name table and the id `"copper"` for plating (chemistry knowledge in the UI).
+- **Effects while paused:** active effects freeze at full strength and bubbles keep animating (unconfirmed).
+- **Science, doubtful but kept:** ammonium + hydroxide needs ≥ 40 °C (sources say "warm"; a cold test may smell faintly); Mg ignition threshold 650 °C is a teaching value (ribbon ignites ≈ 470–630 °C in a flame); Zn/Mg in 0.1 M acetic acid and Al in dilute acid have no rate/oxide-layer delay; Fe₂O₃ + dilute acid at 50 °C is optimistic; Ca/Ba sulfate neutralisation heats ignore precipitation enthalpy; Fe(OH)₂ oxidising in air and Ag⁺/Fe²⁺ redox are not modelled; ~30 chemicals still lack a molar mass.
+- **Not implemented from the plan:** NH₃ + HCl gas smoke, amphoteric hydroxides in excess NaOH, complex ions, halogen displacement, tongs, burette stand/titre readout, galvanic cells and electrode potentials, concentrated-brine electrolysis, official-textbook curriculum alignment, and the 14 library materials with no reaction (organics, bismuth, tin–water, etc., left unclassified because no source was found).
+
+## Verified by running (Godot 4.7.2, headless / xvfb + lavapipe)
+simulation 1655/0, observable 1444/0, generated 39/0, titration 34/0, electrolysis 34/0, decomposition 49/0, phase change 162/0, burner 16/0, element catalog 485/0, no-reaction 1,020,949/0, registry 17/0, executor 54/0, `ui_probe` and `gameplay_probe` 0 failures; Python validators pass (including atom balance of every generated reaction).
+
+## Needs manual testing
+Real mouse and touch drag from the Library (including search and the new burette/cell cards), different window sizes, undo/redo and save/load mid-electrolysis and mid-titration, the look of bubbles/plating/indicator colours at real speeds, performance on a phone, and a teacher's read-through of the wording.

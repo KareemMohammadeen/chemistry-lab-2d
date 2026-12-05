@@ -104,10 +104,40 @@ func execute_electrolysis(vessel: VesselState, current_a: float, dt: float, extr
 		var wanted := current_a * dt / (reaction.electrons_transferred * faraday)
 		var result := _execute_generic_reaction(reaction, vessel, extra_heat_capacity_j_per_k, 0.0, wanted)
 		if result.status == ReactionResult.Status.EXECUTED:
+			_consume_solvent_water(vessel, reaction.solvent_water_consumed_mol * result.extent_mol)
 			_apply_observable(reaction, vessel, result, true)
 			events.append_array(result.observations)
 			return events
 	return events
+
+
+## Removes `moles` of solvent water from the vessel's solutions (and plain water), pro rata to their volume.
+## Electrolysis really consumes water; the model has no solution-concentration state, so the solute carried
+## in that volume is removed with it (a fraction of a percent at 0.1 mol/L and lesson timescales).
+func _consume_solvent_water(vessel: VesselState, moles: float) -> void:
+	if moles <= 0.0:
+		return
+	var water_molar_mass := _molar_mass_g_mol("water")
+	var water_density := _db.liquid_density_g_ml("water")
+	if not is_finite(water_molar_mass) or not is_finite(water_density) or water_density <= 0.0:
+		return
+	var wanted_ml := moles * water_molar_mass / water_density
+	var pool: Array = []
+	var pool_ml := 0.0
+	for chemical_id in vessel.liquids.keys():
+		var chemical := _db.get_chemical(str(chemical_id))
+		if str(chemical_id) == "water" or (chemical != null and chemical.concentration_mol_per_l > 0.0):
+			pool.append(str(chemical_id))
+			pool_ml += float(vessel.liquids[chemical_id])
+	if pool_ml <= VesselState.EPSILON:
+		return
+	var fraction := minf(wanted_ml / pool_ml, 1.0)
+	for chemical_id in pool:
+		var remaining := float(vessel.liquids[chemical_id]) * (1.0 - fraction)
+		if remaining <= VesselState.EPSILON:
+			vessel.liquids.erase(chemical_id)
+		else:
+			vessel.liquids[chemical_id] = remaining
 
 
 ## Announces what an indicator in the vessel shows, the first time and whenever the pH moves it into another
@@ -126,10 +156,11 @@ func indicator_observations(vessel: VesselState) -> Array:
 		var low := float(chemical.indicator["low"])
 		var high := float(chemical.indicator["high"])
 		var band := "below" if ph < low else ("above" if ph > high else "transition")
-		var previous := str(vessel.indicator_states.get(str(chemical_id), ""))
+		var state_key := "indicator_band:%s" % chemical_id
+		var previous := str(vessel.fired_observations.get(state_key, ""))
 		if previous == band:
 			continue
-		vessel.indicator_states[str(chemical_id)] = band
+		vessel.fired_observations[state_key] = band
 		var name := chemical.short_name
 		var text := ""
 		var explanation := ""

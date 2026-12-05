@@ -13,7 +13,7 @@
     "value": 0.0,
     "status": "unknown",
     "unit": "kJ/mol",
-    "source": "Electrical energy drives the reaction; Joule heating of the cell is not modelled"
+    "source": "Electrical energy drives the reaction; Joule heating of the cell is not modelled Reaction enthalpy of 2 H₂O(l) → 2 H₂ + O₂ is about +571.6 kJ (2 × formation enthalpy of water, OpenStax App. G) but the supplied electrical energy and Joule heating are not modelled, so no temperature change is applied."
   },
   "electrons_transferred": 4,
   "id": "electrolysis_water_sodium_hydroxide_0_1m",
@@ -60,5 +60,6 @@
       "https://water.lsbu.ac.uk/water/electrolysis.html (fetched 2026-12-04): half-reactions, H₂:O₂ = 2:1, Na₂SO₄ as an electrolyte, 96,485 C/mol",
       "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02)"
     ]
-  }
+  },
+  "solvent_water_consumed_mol": 2.0
 }

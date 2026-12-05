@@ -4,8 +4,9 @@ extends RefCounted
 ## never feeds back into the simulation.
 
 const STRENGTH_EXPONENT := 0.7
-## Display only: tint opacity per mL of indicator, and its ceiling (0.4 mL, about 8 drops, is already full).
-const INDICATOR_TINT_PER_ML := 2.4
+## Display only: tint opacity per unit fraction of indicator in the liquid, and its ceiling. A few drops
+## (about 1 % of the liquid) already give a clear colour; a drop in a large volume is fainter.
+const INDICATOR_TINT_PER_FRACTION := 80.0
 const INDICATOR_TINT_MAX := 0.9
 
 
@@ -35,14 +36,22 @@ static func liquid_color(vessel: VesselState, db: ContentDatabase) -> Color:
 ## indicator (a few drops are enough), and a colourless end (alpha 0, e.g. phenolphthalein in acid) adds none.
 static func _with_indicators(base: Color, vessel: VesselState, db: ContentDatabase) -> Color:
 	var result := base
+	var ph := NAN
+	var ph_known := false
+	var total_ml := vessel.liquid_volume_ml()
 	for chemical_id in vessel.liquids.keys():
 		var chemical := db.get_chemical(str(chemical_id))
 		if chemical == null or not chemical.is_indicator():
 			continue
-		var tint := indicator_colour(chemical, AcidBase.compute_ph(vessel, db))
-		if tint.a <= 0.0:
+		if not ph_known:
+			ph = AcidBase.compute_ph(vessel, db)   # once per call, not once per indicator
+			ph_known = true
+		if is_nan(ph):
+			continue   # no water: the pH is undefined, so no colour is claimed (the log skips this case too)
+		var tint := indicator_colour(chemical, ph)
+		if tint.a <= 0.0 or total_ml <= 0.0:
 			continue
-		var strength := clampf(float(vessel.liquids[chemical_id]) * INDICATOR_TINT_PER_ML, 0.0, INDICATOR_TINT_MAX) * tint.a
+		var strength := clampf(float(vessel.liquids[chemical_id]) / total_ml * INDICATOR_TINT_PER_FRACTION, 0.0, INDICATOR_TINT_MAX) * tint.a
 		result = result.lerp(Color(tint.r, tint.g, tint.b, base.a), strength)
 	return result
 

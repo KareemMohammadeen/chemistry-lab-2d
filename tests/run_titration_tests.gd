@@ -16,6 +16,7 @@ func _ready() -> void:
 	_test_indicator_colours()
 	_test_burette_equipment()
 	_test_titration()
+	_test_indicator_state_survives_save()
 	print("%d check(s), %d failure(s)" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -115,6 +116,19 @@ func _test_titration() -> void:
 	var expected_ph := 14.0 + log(excess_mol / (flask.liquid_volume_ml() / 1000.0)) / log(10.0)
 	_check(absf(after_ph - expected_ph) < 0.2, "the pH matches the excess hydroxide in the real volume (%.2f, expected %.2f)" % [after_ph, expected_ph])
 	_check(float(burette.liquid_volume_ml()) < 25.0 and float(burette.liquid_volume_ml()) > 24.0, "the burette volume reads about 24.7 mL (%.2f)" % burette.liquid_volume_ml())
+
+
+func _test_indicator_state_survives_save() -> void:
+	print("-- indicator announcements are not repeated after save/load or undo")
+	var sim := LabSimulation.new(_db)
+	var flask := _vessel({"sodium_hydroxide_0_1m": 25.0, "phenolphthalein_indicator": 0.3})
+	var first: Array = sim.engine.step_vessel(flask, 0.5, 30.0)
+	_check(_has_text(first, "Phenolphthalein is pink"), "the first step announces the colour")
+	var restored := VesselState.from_dictionary(flask.to_dictionary())
+	var again: Array = sim.engine.step_vessel(restored, 0.5, 30.0)
+	_check(not _has_text(again, "Phenolphthalein is pink"), "a restored vessel does not announce it again")
+	var no_water := _vessel({"phenolphthalein_indicator": 0.3})
+	_check(sim.engine.step_vessel(no_water, 0.5, 30.0).is_empty() and SolutionAppearance.liquid_color(no_water, _db).a <= 0.5, "an indicator alone (no water, pH undefined) claims no colour")
 
 
 func _has_text(events: Array, fragment: String) -> bool:

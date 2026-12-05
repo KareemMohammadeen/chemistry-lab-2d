@@ -16,8 +16,8 @@ func _ready() -> void:
 	var load_ms := Time.get_ticks_msec() - started
 	print("content load: %d ms, %d reactions (%d generated), %d no-reaction pairs" % [load_ms, _db.reactions.size(), _db.generated_reaction_ids.size(), _db.no_reaction_pairs.size()])
 	_check(_db.errors.is_empty(), "content loads without errors: %s" % str(_db.errors.slice(0, 5)))
-	_check(_db.generated_reaction_ids.size() >= 700, "at least 700 generated reactions are loaded (%d)" % _db.generated_reaction_ids.size())
-	_check(_db.no_reaction_pairs.size() >= 1500, "at least 1500 explicit no-reaction pairs are loaded (%d)" % _db.no_reaction_pairs.size())
+	_check(_db.generated_reaction_ids.size() >= 650, "at least 650 generated reactions are loaded (700 before the final review removed impossible 0.1 M Ca(OH)2 and AgOAc solutions) (%d)" % _db.generated_reaction_ids.size())
+	_check(_db.no_reaction_pairs.size() >= 1400, "at least 1400 explicit no-reaction pairs are loaded (1500 before that review) (%d)" % _db.no_reaction_pairs.size())
 	_check(load_ms < 8000, "loading all content stays under 8 s (%d ms)" % load_ms)
 	_test_classic_experiments()
 	_test_curated_gap_reactions()

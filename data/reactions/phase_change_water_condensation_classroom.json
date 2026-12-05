@@ -5,7 +5,12 @@
   "name": "Condensation of water vapour",
   "tier": "qualitative",
   "equation": "H2O(g) → H2O(l)",
-  "enthalpy_kj_per_mol": 0.0,
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "Not used: latent heat comes from the material's thermal data (PhaseChangeSystem), not from this field."
+  },
   "observations": {
     "summary": "Water vapour condenses into liquid water.",
     "completed": "Water vapour has condensed into liquid water."
@@ -18,7 +23,7 @@
       "chemical_id": "water_vapor",
       "coefficient": 1,
       "phase": "gas",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mol"
     }
   ],

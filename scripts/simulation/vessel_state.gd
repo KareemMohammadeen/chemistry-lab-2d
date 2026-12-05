@@ -26,8 +26,6 @@ var fired_observations: Dictionary = {}
 ## Transient render state, never saved: reaction_id -> {remaining_s, intensity, observable}. Set by the
 ## reaction engine while a reaction is visibly in progress; the vessel view draws it.
 var active_effects: Dictionary = {}
-## Transient, never saved: indicator chemical id -> "below" | "transition" | "above" (what the log last announced).
-var indicator_states: Dictionary = {}
 var observations: Array = []
 ## Ids of binary melting systems (data/materials/binary_systems.json) whose components have been
 ## melted together in this vessel: system id -> true. Once set, re-frozen solid is one alloy,

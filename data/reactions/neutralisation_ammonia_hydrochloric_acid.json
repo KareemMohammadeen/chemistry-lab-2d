@@ -2,16 +2,20 @@
   "version": 1,
   "id": "neutralisation_ammonia_hydrochloric_acid",
   "type": "neutralisation",
-  "name": "Neutralisation: ammonia and hydrochloric acid",
+  "name": "Ammonia gas dissolving in and neutralising hydrochloric acid",
   "tier": "stoichiometric_with_timescale",
-  "equation": "NH3(g) + HCl(aq) → NH4Cl(s)",
-  "enthalpy_kj_per_mol": 0.0,
-  "observations": {
-    "summary": "A white solid or fumes appear where the acid and ammonia meet.",
-    "completed": "Ammonium chloride has formed.",
-    "precipitate": "White ammonium chloride has formed."
+  "equation": "NH₃(g) + HCl(aq) → NH₄Cl(aq)",
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "Not sourced; 0 means 'not modelled', not 'no heat'."
   },
-  "explanation": "Ammonia acts as a base and reacts with hydrochloric acid to form the ammonium chloride salt in the virtual vessel.",
+  "observations": {
+    "summary": "The ammonia gas is absorbed by the acid and neutralised. The solution stays clear.",
+    "completed": "Ammonium chloride has formed in solution."
+  },
+  "explanation": "Ammonia is a base: it takes a hydrogen ion from the acid to form ammonium chloride, which stays dissolved. (White smoke of ammonium chloride only appears when ammonia gas meets hydrogen chloride GAS, not the acid solution.)",
   "level": "middle_school",
   "reactants": [
     {
@@ -33,26 +37,18 @@
     {
       "chemical_id": "ammonium_chloride",
       "coefficient": 1,
-      "phase": "solid"
+      "phase": "dissolved"
     }
   ],
   "conditions": [],
   "observable": {
-    "precipitate": {
-      "chemical_id": "ammonium_chloride",
-      "colour": "white",
-      "kind": "solid",
-      "form": "a white ring or white smoke where the two vapours meet",
-      "explanation": "Ammonia and hydrogen chloride gases combine to give solid ammonium chloride."
-    },
-    "smoke": "White fumes of ammonium chloride form where the vapours meet.",
     "odour": {
       "description": "sharp and pungent (ammonia / hydrochloric acid vapour)",
       "hazard_note": "Vapours irritate the nose and lungs: never sniff; this is a demonstration with the vessel kept at arm's length."
     },
     "sources": [
-      "https://www.colorado.edu/lab/lecture-demo-manual/g420-grahams-law-diffusion-nh3-and-hcl-diffusion (fetched 2026-12-02): white ring of NH₄Cl; hazards",
-      "odour description: general reference, not stated on that page"
+      "odour description: general reference",
+      "Corrected in the final review: the white smoke of NH₄Cl needs gaseous HCl meeting gaseous NH₃ (CU Boulder g420, fetched 2026-12-02); with aqueous HCl the product stays dissolved and nothing visible forms. The gas + gas smoke demonstration is not modelled (there is no HCl gas chemical)."
     ]
   }
 }
