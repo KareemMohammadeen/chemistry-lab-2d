@@ -21,6 +21,7 @@ func _ready() -> void:
 	_check(load_ms < 8000, "loading all content stays under 8 s (%d ms)" % load_ms)
 	_test_classic_experiments()
 	_test_curated_gap_reactions()
+	_test_amphoteric_hydroxides()
 	_test_no_reaction_notes()
 	_test_library_shelves()
 	_test_step_cost()
@@ -111,6 +112,18 @@ func _test_curated_gap_reactions() -> void:
 	_run(kcl, 40.0, sim)
 	_check(float(kcl.dissolved.get("potassium_chloride", 0.0)) > 4.9, "potassium chloride dissolves")
 	_check(kcl.temperature_c < kcl_before - 1.0, "dissolving KCl cools the solution (%.2f C -> %.2f C)" % [kcl_before, kcl.temperature_c])
+
+
+func _test_amphoteric_hydroxides() -> void:
+	print("-- amphoteric hydroxides: precipitate with a little NaOH, dissolve in excess")
+	var sim := LabSimulation.new(_db)
+	for pair in [["aluminium_sulfate_0_1m", "aluminium_hydroxide", "sodium_tetrahydroxoaluminate", 3.0], ["zinc_sulfate_0_1m", "zinc_hydroxide", "sodium_tetrahydroxozincate", 2.0]]:
+		var little := _vessel({pair[0]: 20.0, "sodium_hydroxide_0_1m": 20.0})
+		_run(little, 60.0, sim)
+		_check(float(little.solids.get(pair[1], 0.0)) > 0.0, "%s: a little NaOH leaves the hydroxide precipitate" % pair[1])
+		var excess := _vessel({pair[0]: 20.0, "sodium_hydroxide_0_1m": 200.0})
+		_run(excess, 240.0, sim)
+		_check(float(excess.solids.get(pair[1], 0.0)) < float(little.solids.get(pair[1], 0.0)) * 0.1 and float(excess.dissolved.get(pair[2], 0.0)) > 0.0, "%s: excess NaOH redissolves it as the complex" % pair[1])
 
 
 func _test_no_reaction_notes() -> void:

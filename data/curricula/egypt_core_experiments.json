@@ -157,7 +157,7 @@
         "copper_sulfate_pentahydrate"
       ],
       "engine_support": "partial",
-      "notes": "Cation tests with NaOH (white/coloured hydroxide precipitates; Zn, Al and Pb dissolving in excess NaOH, and NH3 solution tests, are NOT modelled) and carbonate/halide-type precipitation run from the generated, sourced reaction bundle. Group-by-group analysis scheme is not modelled."
+      "notes": "Cation tests with NaOH (white/coloured hydroxide precipitates; Al and Zn hydroxides redissolving in excess NaOH are modelled (pH ≥ 12 gate); Pb(OH)2 and NH3 solution tests are NOT modelled) and carbonate/halide-type precipitation run from the generated, sourced reaction bundle. Group-by-group analysis scheme is not modelled."
     },
     {
       "id": "sec3_titration",

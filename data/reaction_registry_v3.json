@@ -379,6 +379,18 @@
       "handler_id": "electrolysis_v1",
       "enabled": true,
       "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "amphoteric_aluminium_hydroxide_excess_sodium_hydroxide",
+      "handler_id": "double_displacement_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "amphoteric_zinc_hydroxide_excess_sodium_hydroxide",
+      "handler_id": "double_displacement_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
     }
   ]
 }

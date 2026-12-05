@@ -219,6 +219,16 @@
       "id": "electrolysis_copper_sulfate_graphite",
       "type": "electrolysis",
       "enabled": true
+    },
+    {
+      "id": "amphoteric_aluminium_hydroxide_excess_sodium_hydroxide",
+      "type": "double_displacement",
+      "enabled": true
+    },
+    {
+      "id": "amphoteric_zinc_hydroxide_excess_sodium_hydroxide",
+      "type": "double_displacement",
+      "enabled": true
     }
   ]
 }

@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "tier": "stoichiometric_with_timescale",
+  "level": "secondary",
+  "time_constant_s": 6.0,
+  "kinetics": {
+    "time_constant_s": 6.0,
+    "rate_multiplier": 1.0,
+    "status": "placeholder: teaching-pace timescale; the pH 12 gate is a teaching approximation of 'excess hydroxide'"
+  },
+  "equilibrium": {},
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "No sourced value; 0 means 'not modelled'"
+  },
+  "conditions": [
+    {
+      "type": "ph",
+      "min": 12.0
+    }
+  ],
+  "type": "double_displacement",
+  "id": "amphoteric_zinc_hydroxide_excess_sodium_hydroxide",
+  "name": "Zinc hydroxide dissolving in excess sodium hydroxide",
+  "equation": "Zn(OH)₂(s) + 2 NaOH(aq) → Na₂[Zn(OH)₄](aq)",
+  "observations": {
+    "summary": "The white precipitate dissolves, leaving a colourless solution.",
+    "completed": "The precipitate has dissolved in the excess alkali."
+  },
+  "explanation": "Zinc hydroxide is amphoteric: with a lot of hydroxide it acts as an acid and forms a soluble complex ion, so the precipitate redissolves. This is how aluminium and zinc ions are told apart from calcium or magnesium in the test with sodium hydroxide.",
+  "reactants": [
+    {
+      "chemical_id": "zinc_hydroxide",
+      "coefficient": 1,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    },
+    {
+      "chemical_id": "sodium_hydroxide_0_1m",
+      "coefficient": 2,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "sodium_tetrahydroxozincate",
+      "coefficient": 1,
+      "phase": "dissolved"
+    }
+  ],
+  "observable": {
+    "colour_change": {
+      "from_name": "cloudy white",
+      "to_name": "clear and colourless",
+      "to_colour": "#EEF4F8",
+      "explanation": "The solid dissolves."
+    },
+    "sources": [
+      "https://www.creative-chemistry.org.uk (cation tests, fetched 2026-12-02): the white Al(OH)₃ / Zn(OH)₂ precipitate dissolves in excess sodium hydroxide to give a colourless solution"
+    ]
+  }
+}
