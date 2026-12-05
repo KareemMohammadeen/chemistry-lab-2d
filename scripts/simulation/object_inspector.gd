@@ -34,6 +34,8 @@ static func inspect(sim: LabSimulation, object_id: String) -> Dictionary:
 	}
 	var rows: Array = data["rows"]
 	rows.append({"label": "State", "value": _state_text(sim, item, equipment)})
+	if equipment.is_electrolysis_cell():
+		rows.append({"label": "Power", "value": ("On: %.0f V, %.1f A" % [float(equipment.electrolysis.get("voltage_v", 0.0)), float(equipment.electrolysis.get("current_a", 0.0))]) if item.power_on else "Off"})
 
 	if equipment.is_heater():
 		rows.append({"label": "Surface temperature", "value": UnitFormat.temperature_c(item.surface_temperature_c)})
@@ -143,6 +145,10 @@ static func _describe_vessel(sim: LabSimulation, item: LabObject, equipment: Equ
 		actions.append({"id": "mix", "label": "Mix", "hint": "Stir the contents."})
 	if equipment.supports("heat"):
 		actions.append({"id": "heat", "label": "Heat", "hint": "Switch the hot plate under this vessel on or off."})
+	if equipment.supports("power") and equipment.is_electrolysis_cell():
+		actions.append({"id": "power", "label": "Switch power off" if item.power_on else "Switch power on",
+			"hint": "Passes a constant %.1f A (%.0f V DC) through the liquid between the graphite electrodes." % [
+				float(equipment.electrolysis.get("current_a", 0.0)), float(equipment.electrolysis.get("voltage_v", 0.0))]})
 	if vessel.is_closed_system:
 		actions.append({"id": "vent_system", "label": "Return to open system", "hint": "Clear the retained virtual-gas ledger and return the model to ambient pressure."})
 	if db.reactions.has("magnesium_combustion_virtual_demo"):

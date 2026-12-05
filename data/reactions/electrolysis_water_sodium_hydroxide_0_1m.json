@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "tier": "stoichiometric_with_timescale",
+  "level": "secondary",
+  "time_constant_s": 1.0,
+  "kinetics": {
+    "time_constant_s": 1.0,
+    "rate_multiplier": 1.0,
+    "status": "not used: the extent follows the charge passed (Faraday's law)"
+  },
+  "equilibrium": {},
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "Electrical energy drives the reaction; Joule heating of the cell is not modelled"
+  },
+  "electrons_transferred": 4,
+  "id": "electrolysis_water_sodium_hydroxide_0_1m",
+  "type": "electrolysis",
+  "name": "Electrolysis of water in sodium hydroxide solution",
+  "equation": "2 H₂O(l) → 2 H₂(g) + O₂(g)",
+  "observations": {
+    "summary": "Bubbles of hydrogen rise from the negative electrode and bubbles of oxygen from the positive one, with about twice as much hydrogen.",
+    "gas": "Gas bubbles stream off both electrodes."
+  },
+  "explanation": "The electric current splits water into hydrogen (negative electrode) and oxygen (positive electrode). The sodium hydroxide solution only carries the current: it is not used up. Water is used up too slowly to show in a lesson.",
+  "reactants": [],
+  "products": [
+    {
+      "chemical_id": "hydrogen_gas",
+      "coefficient": 2,
+      "phase": "gas",
+      "vents_when_open": true
+    },
+    {
+      "chemical_id": "oxygen_gas",
+      "coefficient": 1,
+      "phase": "gas",
+      "vents_when_open": true
+    }
+  ],
+  "conditions": [
+    {
+      "type": "catalyst",
+      "chemical_id": "sodium_hydroxide_0_1m"
+    }
+  ],
+  "observable": {
+    "gas": {
+      "chemical_id": "hydrogen_gas",
+      "name": "Hydrogen",
+      "formula": "H₂",
+      "colour": "colourless",
+      "odour": "odourless",
+      "rate": "steadily",
+      "test": "hold a lit splint at the mouth of an upturned tube of the gas from the negative electrode: it burns with a squeaky pop. The gas from the positive electrode (oxygen) relights a glowing splint"
+    },
+    "sources": [
+      "https://water.lsbu.ac.uk/water/electrolysis.html (fetched 2026-12-04): half-reactions, H₂:O₂ = 2:1, Na₂SO₄ as an electrolyte, 96,485 C/mol",
+      "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02)"
+    ]
+  }
+}

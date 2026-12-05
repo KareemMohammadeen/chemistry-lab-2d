@@ -333,6 +333,9 @@ func _draw() -> void:
 		"burette":
 			_draw_vessel_body(item.vessel)
 			_draw_burette_tap()
+		"electrolysis_cell":
+			_draw_vessel_body(item.vessel)
+			_draw_electrolysis_parts(item)
 		_:
 			_draw_vessel_body(item.vessel)
 	_draw_hot_label(item)
@@ -939,6 +942,36 @@ func _draw_dropper_bulb() -> void:
 	draw_colored_polygon(_ellipse(center, 13.0, 22.0), LabColors.RUBBER)
 	draw_colored_polygon(_ellipse(center + Vector2(4.0, 5.0), 9.0, 16.0), LabColors.RUBBER.darkened(0.2))
 	draw_colored_polygon(_ellipse(center + Vector2(-5.0, -9.0), 3.0, 8.0), Color(1.0, 1.0, 1.0, 0.3))
+
+
+## Electrolysis cell: two graphite electrodes dipping into the liquid, wires to a small DC supply, a green
+## lamp while the power is on, and a copper sheath that thickens on the negative electrode as copper plates out.
+func _draw_electrolysis_parts(item: LabObject) -> void:
+	var top := VesselGeometry.top_height(_profile)
+	var electrode_x := 15.0
+	var rod_top := -top - 26.0
+	var rod_bottom := -12.0
+	var graphite := Color(0.16, 0.16, 0.18)
+	var copper_g := float(item.vessel.solids.get("copper", 0.0)) if item.vessel != null else 0.0
+	var plating := clampf(copper_g / 0.15, 0.0, 1.0)
+	for sign in [-1.0, 1.0]:
+		var x: float = sign * electrode_x
+		draw_rect(Rect2(x - 3.0, rod_top, 6.0, rod_bottom - rod_top), graphite)
+		if sign < 0.0 and plating > 0.0:
+			draw_rect(Rect2(x - 3.0 - 2.5 * plating, -top * 0.55, 6.0 + 5.0 * plating, -rod_bottom + top * 0.55 - 12.0 + 12.0), Color(0.72, 0.4, 0.22, 0.55 + 0.4 * plating))
+		draw_rect(Rect2(x - 4.0, rod_top - 4.0, 8.0, 5.0), LabColors.METAL)
+	var box := Rect2(half_width() + 8.0, -44.0, 40.0, 40.0)
+	draw_rect(box, Color(0.17, 0.2, 0.26))
+	draw_rect(box, LabColors.GLASS_EDGE, false, 1.5)
+	var powered := item.power_on
+	draw_circle(box.position + Vector2(10.0, 9.0), 4.0, Color(0.25, 0.9, 0.4) if powered else Color(0.25, 0.3, 0.3))
+	draw_string(ThemeDB.fallback_font, box.position + Vector2(2.0, 31.0), "%.0f V" % float(_equipment.electrolysis.get("voltage_v", 0.0)),
+		HORIZONTAL_ALIGNMENT_LEFT, 36.0, FONT_SIZE_SMALL, LabColors.TEXT_PRIMARY)
+	var wire := Color(0.75, 0.75, 0.78, 0.9)
+	draw_polyline(PackedVector2Array([Vector2(electrode_x, rod_top - 2.0), Vector2(electrode_x, rod_top - 14.0), Vector2(box.position.x + 28.0, rod_top - 14.0), Vector2(box.position.x + 28.0, box.position.y)]), Color(0.9, 0.25, 0.25, 0.9), 1.8)
+	draw_polyline(PackedVector2Array([Vector2(-electrode_x, rod_top - 2.0), Vector2(-electrode_x, rod_top - 20.0), Vector2(box.position.x + 12.0, rod_top - 20.0), Vector2(box.position.x + 12.0, box.position.y)]), wire.darkened(0.5), 1.8)
+	draw_string(ThemeDB.fallback_font, Vector2(-electrode_x - 4.0, rod_top - 24.0), "−", HORIZONTAL_ALIGNMENT_LEFT, 12.0, FONT_SIZE_SMALL, LabColors.TEXT_SECONDARY)
+	draw_string(ThemeDB.fallback_font, Vector2(electrode_x - 4.0, rod_top - 18.0), "+", HORIZONTAL_ALIGNMENT_LEFT, 12.0, FONT_SIZE_SMALL, LabColors.TEXT_SECONDARY)
 
 
 ## Burette: the stopcock and the narrow glass tip below the graduated tube.

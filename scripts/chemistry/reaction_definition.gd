@@ -33,6 +33,8 @@ var visual_effect: String = ""
 ## Structured, sourced description of what a student would SEE (gas, precipitate, colour change, heat,
 ## light, smoke, odour). See docs/OBSERVABLE_EFFECTS.md. Empty for reactions with nothing to observe.
 var observable: Dictionary = {}
+## Electrolysis only: electrons transferred per mole of reaction as written (Faraday's law).
+var electrons_transferred: float = 0.0
 var grade_suggestion: String = ""
 var curriculum_alignment_status: String = ""
 
@@ -68,6 +70,7 @@ static func from_dictionary(data: Dictionary) -> ReactionDefinition:
 	reaction.illustrative_output_g = DataValue.number(data, "illustrative_output_g", 0.0)
 	reaction.visual_effect = str(data.get("visual_effect", ""))
 	reaction.observable = _as_dictionary(data.get("observable", {}))
+	reaction.electrons_transferred = float(data.get("electrons_transferred", 0.0))
 	reaction.grade_suggestion = str(data.get("grade_suggestion", ""))
 	reaction.curriculum_alignment_status = str(data.get("curriculum_alignment_status", ""))
 	return reaction

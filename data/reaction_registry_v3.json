@@ -62,6 +62,11 @@
       "reaction_type": "thermal_decomposition",
       "execution_mode": "generic_pipeline",
       "enabled": true
+    },
+    "electrolysis_v1": {
+      "reaction_type": "electrolysis",
+      "execution_mode": "powered_cell",
+      "enabled": true
     }
   },
   "reactions": [
@@ -348,6 +353,30 @@
     {
       "id": "dissolve_potassium_chloride",
       "handler_id": "dissolution_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "electrolysis_water_sulfuric_acid_0_1m",
+      "handler_id": "electrolysis_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "electrolysis_water_sodium_hydroxide_0_1m",
+      "handler_id": "electrolysis_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "electrolysis_water_sodium_sulfate_0_1m",
+      "handler_id": "electrolysis_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "electrolysis_copper_sulfate_graphite",
+      "handler_id": "electrolysis_v1",
       "enabled": true,
       "safety_scope": "virtual_only_classroom_model"
     }

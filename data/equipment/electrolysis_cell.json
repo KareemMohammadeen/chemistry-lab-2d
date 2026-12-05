@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "id": "electrolysis_cell",
+  "name": "Electrolysis cell",
+  "category": "vessel",
+  "material": "borosilicate glass, graphite electrodes, 6 V DC supply",
+  "capacity_ml": {
+    "value": 150.0,
+    "status": "placeholder",
+    "unit": "mL",
+    "source": "nominal capacity; graduations are approximate"
+  },
+  "default_state": "open",
+  "movable": true,
+  "interactions": [
+    "select",
+    "pick_up",
+    "drag",
+    "place",
+    "pour",
+    "add_solid",
+    "mix",
+    "power"
+  ],
+  "default_pour_ml": 10.0,
+  "default_solid_g": 1.0,
+  "glass_mass_g": {
+    "value": 55.0,
+    "status": "placeholder",
+    "unit": "g",
+    "source": "typical mass for glassware of this size"
+  },
+  "placement": {
+    "surface": true,
+    "support": false,
+    "insert_into_vessel": false
+  },
+  "interaction_points": {
+    "base": [
+      0,
+      0
+    ],
+    "opening": [
+      0,
+      -108
+    ],
+    "pour_lip": [
+      43,
+      -108
+    ]
+  },
+  "visual": {
+    "style": "electrolysis_cell",
+    "height": 112,
+    "profile": [
+      [
+        0,
+        40
+      ],
+      [
+        108,
+        40
+      ]
+    ],
+    "wall_px": 3.0,
+    "graduation_ml": 20.0
+  },
+  "electrolysis": {
+    "voltage_v": 6.0,
+    "current_a": 0.5,
+    "status": "placeholder: a teaching value. A real current depends on the electrolyte, electrode area and distance; the model holds it constant while the power is on",
+    "electrodes": "graphite (inert)"
+  }
+}

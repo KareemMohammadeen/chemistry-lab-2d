@@ -710,7 +710,15 @@ func _test_every_registered_reaction() -> void:
 				"closed_system":
 					vessel.seal_system()
 		var before_total := vessel.liquid_volume_ml()
-		var result: ReactionResult = engine.execute_registered_reaction(reaction_id, vessel)
+		var result: ReactionResult
+		if reaction.type == "electrolysis":
+			# Electrolysis has no ambient step: it runs only while a powered cell passes current (Faraday's law).
+			result = ReactionResult.new()
+			engine.execute_electrolysis(vessel, 0.5, 1.0)
+			result.status = ReactionResult.Status.EXECUTED if vessel.active_effects.has(reaction_id) else ReactionResult.Status.NOT_MATCHED
+			result.message = "electrolysis did not run with its own electrolyte present"
+		else:
+			result = engine.execute_registered_reaction(reaction_id, vessel)
 		var sane := result.errors.is_empty() and result.status != ReactionResult.Status.INVALID \
 			and result.status != ReactionResult.Status.REJECTED
 		for bucket in [vessel.liquids, vessel.solids, vessel.dissolved, vessel.gases]:

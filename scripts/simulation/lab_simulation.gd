@@ -69,9 +69,14 @@ func step(dt: float) -> void:
 		var item: LabObject = state.objects[object_id]
 		if item.vessel == null:
 			continue
-		var glass := ThermalProperties.glass_capacity_j_per_k(database.get_equipment(item.equipment_id), database)
+		var item_equipment := database.get_equipment(item.equipment_id)
+		var glass := ThermalProperties.glass_capacity_j_per_k(item_equipment, database)
 		for event in engine.step_vessel(item.vessel, dt, glass):
 			_record_observation(item.id, event)
+		# A switched-on electrolysis cell passes its (constant) current through the electrolyte.
+		if item.power_on and item_equipment != null and item_equipment.is_electrolysis_cell():
+			for event in engine.execute_electrolysis(item.vessel, float(item_equipment.electrolysis.get("current_a", 0.0)), dt, glass):
+				_record_observation(item.id, event)
 	for heat_event in HeatSystem.step(state, database, dt, held_object_id):
 		_record_observation(str(heat_event["object_id"]), heat_event["entry"])
 

@@ -108,6 +108,12 @@ func _test_titration() -> void:
 	_check(_has_text(log, "end-point"), "the log explains the end-point")
 	var after_ph := AcidBase.compute_ph(flask, _db)
 	_check(after_ph > 8.2, "the flask is basic after the end-point (pH %.2f)" % after_ph)
+	# Solvent water must survive the reaction: 25.3 mL of base into 25.3 mL of acid + indicator keeps ~50.6 mL.
+	var expected_volume := 25.0 + 0.3 + added
+	_check(absf(flask.liquid_volume_ml() - expected_volume) < 0.5, "the flask keeps its volume through the titration (%.2f mL, expected %.2f)" % [flask.liquid_volume_ml(), expected_volume])
+	var excess_mol := (added - 25.0) / 1000.0 * 0.1
+	var expected_ph := 14.0 + log(excess_mol / (flask.liquid_volume_ml() / 1000.0)) / log(10.0)
+	_check(absf(after_ph - expected_ph) < 0.2, "the pH matches the excess hydroxide in the real volume (%.2f, expected %.2f)" % [after_ph, expected_ph])
 	_check(float(burette.liquid_volume_ml()) < 25.0 and float(burette.liquid_volume_ml()) > 24.0, "the burette volume reads about 24.7 mL (%.2f)" % burette.liquid_volume_ml())
 
 

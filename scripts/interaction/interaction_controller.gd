@@ -427,6 +427,8 @@ func _on_action_requested(action_id: StringName, payload: Dictionary) -> void:
 			_run_simple(&"heat", HeatCommand.new(), {"power": "toggle"})
 		&"set_heater":
 			_run_simple(&"heat", HeatCommand.new(), payload)
+		&"power":
+			_run_simple(&"power", PowerCommand.new(), {"power": "toggle"})
 		&"vent_system":
 			_run_simple(&"vent_system", VentSystemCommand.new(), {})
 		&"run_demo":

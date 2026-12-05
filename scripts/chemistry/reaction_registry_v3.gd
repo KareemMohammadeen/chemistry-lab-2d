@@ -19,6 +19,7 @@ const EXECUTABLE_REACTION_TYPES := {
 	"combustion": true,
 	"phase_change": true,
 	"thermal_decomposition": true,
+	"electrolysis": true,
 }
 
 var entries: Dictionary = {}

@@ -98,7 +98,8 @@ func _test_catalogue_rejects_contradictions() -> void:
 		var entry: Dictionary = entry_value
 		for reaction_id in _db.reactions.keys():
 			var reaction: ReactionDefinition = _db.reactions[reaction_id]
-			if reaction.reactants.is_empty():
+			# Electrolysis needs a powered cell, so mixing alone never triggers it (see ContentDatabase).
+			if reaction.reactants.is_empty() or reaction.type == "electrolysis":
 				continue
 			var covered := true
 			for reactant_value in reaction.reactants:

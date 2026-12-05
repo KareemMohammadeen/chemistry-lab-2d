@@ -199,6 +199,26 @@
       "id": "dissolve_potassium_chloride",
       "type": "dissolution",
       "enabled": true
+    },
+    {
+      "id": "electrolysis_water_sulfuric_acid_0_1m",
+      "type": "electrolysis",
+      "enabled": true
+    },
+    {
+      "id": "electrolysis_water_sodium_hydroxide_0_1m",
+      "type": "electrolysis",
+      "enabled": true
+    },
+    {
+      "id": "electrolysis_water_sodium_sulfate_0_1m",
+      "type": "electrolysis",
+      "enabled": true
+    },
+    {
+      "id": "electrolysis_copper_sulfate_graphite",
+      "type": "electrolysis",
+      "enabled": true
     }
   ]
 }

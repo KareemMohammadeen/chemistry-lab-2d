@@ -41,6 +41,7 @@ func _init(content: ContentDatabase) -> void:
 		"combustion": Callable(self, "_execute_generic_reaction"),
 		"phase_change": Callable(self, "_execute_generic_reaction"),
 		"thermal_decomposition": Callable(self, "_execute_generic_reaction"),
+		"electrolysis": Callable(self, "_execute_generic_reaction"),
 	}
 
 
@@ -72,10 +73,41 @@ func execute_step_reactions(vessel: VesselState, dt: float = 1.0, extra_heat_cap
 		# execution through execute_registered_reaction() but never run in the ambient step.
 		if reaction.type == "phase_change":
 			continue
+		# Electrolysis only runs while a powered cell passes current: see execute_electrolysis().
+		if reaction.type == "electrolysis":
+			continue
 		var result := _execute_reaction(reaction, vessel, dt, extra_heat_capacity_j_per_k, true)
 		if result.status == ReactionResult.Status.EXECUTED or result.status == ReactionResult.Status.MATCHED:
 			results.append(result)
 	return results
+
+
+## Passes `current_a` through the vessel's electrolyte for `dt` seconds. The first enabled electrolysis
+## reaction whose electrolyte (condition) or reactants are present runs, and its extent follows Faraday's law:
+## extent (mol of reaction as written) = I * t / (n * F), limited by any reactant. Returns the observation events.
+func execute_electrolysis(vessel: VesselState, current_a: float, dt: float, extra_heat_capacity_j_per_k: float = 0.0) -> Array:
+	var events: Array = []
+	if _db == null or vessel == null or current_a <= 0.0 or dt <= 0.0:
+		return events
+	var faraday := _db.constant("faraday_c_per_mol", 96485.33212)
+	for reaction_id in _db.reaction_registry.get_enabled_reaction_ids_by_type("electrolysis"):
+		var reaction := _db.reactions.get(reaction_id) as ReactionDefinition
+		if reaction == null or reaction.electrons_transferred <= 0.0:
+			continue
+		var gate := ReactionResult.new()
+		if not _conditions_allow_reaction(reaction, vessel, gate):
+			continue
+		if not reaction.reactants.is_empty() and not _all_reactants_present(reaction_id, vessel):
+			continue
+		if reaction.reactants.is_empty() and reaction.conditions.is_empty():
+			continue
+		var wanted := current_a * dt / (reaction.electrons_transferred * faraday)
+		var result := _execute_generic_reaction(reaction, vessel, extra_heat_capacity_j_per_k, 0.0, wanted)
+		if result.status == ReactionResult.Status.EXECUTED:
+			_apply_observable(reaction, vessel, result, true)
+			events.append_array(result.observations)
+			return events
+	return events
 
 
 ## Announces what an indicator in the vessel shows, the first time and whenever the pH moves it into another
@@ -314,10 +346,10 @@ func _execute_reaction(reaction: ReactionDefinition, vessel: VesselState, dt: fl
 
 ## Keeps the reaction's observable effects alive on the vessel for a short while after each executed
 ## step (the view draws them) and emits each student-facing note once per vessel.
-func _apply_observable(reaction: ReactionDefinition, vessel: VesselState, result: ReactionResult) -> void:
+func _apply_observable(reaction: ReactionDefinition, vessel: VesselState, result: ReactionResult, always_visible: bool = false) -> void:
 	if reaction.observable.is_empty():
 		return
-	if result.extent_mol >= VISIBLE_EXTENT_MOL:
+	if always_visible or result.extent_mol >= VISIBLE_EXTENT_MOL:
 		vessel.active_effects[reaction.id] = {"remaining_s": ACTIVE_EFFECT_S,
 			"intensity": clampf(0.3 + result.extent_mol * 200.0, 0.3, 1.0), "observable": reaction.observable}
 	for note in reaction.observable_notes():
@@ -459,7 +491,9 @@ func _execute_visual_demo_reaction(reaction: ReactionDefinition, vessel: VesselS
 	return result
 
 
-func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState, extra_heat_capacity_j_per_k: float = 0.0, dt: float = 0.0) -> ReactionResult:
+## `forced_extent` >= 0 (electrolysis): the extent is set by the charge passed, not by reactant-limited progress;
+## a reactant list, when present, still limits it.
+func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState, extra_heat_capacity_j_per_k: float = 0.0, dt: float = 0.0, forced_extent: float = -1.0) -> ReactionResult:
 	var result := ReactionResult.new()
 	result.reaction_id = reaction.id
 	result.reaction_name = reaction.display_name
@@ -472,16 +506,26 @@ func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState
 		result.errors.append(result.message)
 		return result
 
-	var reactant_extent := _reactant_extent(reaction, vessel)
-	if reactant_extent <= MIN_EXTENT_MOL:
-		result.status = ReactionResult.Status.NOT_MATCHED
-		result.message = "The required reactants are not present in enough quantity."
-		return result
-
-	var progress := _reaction_progress(reaction, vessel, dt)
-	result.progress = progress
-	var extent := reactant_extent * progress
-	if extent <= MIN_EXTENT_MOL:
+	var extent := 0.0
+	if forced_extent >= 0.0:
+		extent = forced_extent
+		if not reaction.reactants.is_empty():
+			extent = minf(extent, _reactant_extent(reaction, vessel))
+		result.progress = 1.0
+		if extent <= 0.0:
+			result.status = ReactionResult.Status.NOT_MATCHED
+			result.message = "The required reactants are not present in enough quantity."
+			return result
+	else:
+		var reactant_extent := _reactant_extent(reaction, vessel)
+		if reactant_extent <= MIN_EXTENT_MOL:
+			result.status = ReactionResult.Status.NOT_MATCHED
+			result.message = "The required reactants are not present in enough quantity."
+			return result
+		var progress := _reaction_progress(reaction, vessel, dt)
+		result.progress = progress
+		extent = reactant_extent * progress
+	if forced_extent < 0.0 and extent <= MIN_EXTENT_MOL:
 		result.status = ReactionResult.Status.NOT_MATCHED
 		result.message = "The reaction would proceed only negligibly at this time step."
 		return result
@@ -549,6 +593,11 @@ func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState
 				var ambient_pressure := _db.constant("ambient_pressure_kpa", VesselState.DEFAULT_AMBIENT_PRESSURE_KPA) if _db != null else VesselState.DEFAULT_AMBIENT_PRESSURE_KPA
 				vessel.add_gas(chemical_id, amount, ambient_pressure)
 
+	# A consumed solution (e.g. 0.1 mol/L HCl) takes only its solute out of the vessel: its solvent water stays.
+	var solvent_back_ml := _solution_solvent_ml(reaction.reactants, extent) - _solution_solvent_ml(reaction.products, extent)
+	if solvent_back_ml > VesselState.EPSILON:
+		vessel.add_liquid("water", solvent_back_ml)
+
 	result.extent_mol = extent
 	result.message = _reaction_message(reaction, extent)
 	if result.message.is_empty():
@@ -573,6 +622,26 @@ func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState
 	_append_result_observation(result, vessel, "generic_reaction:%s" % reaction.id, "reaction", result.message, reaction.explanation, effect_id)
 	result.status = ReactionResult.Status.EXECUTED
 	return result
+
+
+## Solvent water (mL) carried by the liquid solution participants (chemicals with a molar concentration) when
+## `extent` moles of reaction occur. The ledger counts a solution in mL of solution, so without returning this
+## water a neutralisation of 100 mL of dilute solutions would leave less than 1 mL of liquid. The solution's
+## volume is taken as its solvent water: the data declare these solutions within about 1 % of the density of
+## water, so the solute's own volume (a fraction of a percent at 0.1 mol/L) is neglected.
+func _solution_solvent_ml(participants: Array, extent: float) -> float:
+	var total_ml := 0.0
+	for participant_value in participants:
+		if typeof(participant_value) != TYPE_DICTIONARY:
+			continue
+		var participant: Dictionary = participant_value
+		if str(participant.get("phase", "")) != "liquid":
+			continue
+		var chemical := _db.get_chemical(str(participant.get("chemical_id", ""))) if _db != null else null
+		if chemical == null or chemical.concentration_mol_per_l <= 0.0:
+			continue
+		total_ml += _ledger_amount(participant, extent)
+	return total_ml
 
 
 ## Names the participants whose amounts cannot be converted to moles (missing data).

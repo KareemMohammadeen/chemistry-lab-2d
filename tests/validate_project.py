@@ -176,7 +176,8 @@ def check_generated_reactions() -> list[str]:
     reactant_sets = []
     for path in sorted((ROOT / "data/reactions").glob("*.json")):
         d = json.loads(path.read_text(encoding="utf-8"))
-        if "reactants" in d and d.get("type") != "visual_demo" and all("chemical_id" in r for r in d["reactants"]):
+        # Electrolysis only runs while a powered cell passes current, so it cannot contradict "mixing gives no reaction".
+        if "reactants" in d and d.get("type") not in ("visual_demo", "electrolysis") and all("chemical_id" in r for r in d["reactants"]):
             reactant_sets.append(frozenset(r["chemical_id"] for r in d["reactants"]))
     for r in reactions:
         reactant_sets.append(frozenset(x["chemical_id"] for x in r["reactants"]))
@@ -207,7 +208,7 @@ def check_generated_reactions() -> list[str]:
         for part in e["participants"]:
             if part not in chem:
                 errors.append(f"generated no-reaction '{e['id']}' refers to unknown chemical '{part}'")
-        if any(rs <= frozenset(e["participants"]) for rs in reactant_sets):
+        if any(rs and rs <= frozenset(e["participants"]) for rs in reactant_sets):
             errors.append(f"generated no-reaction '{e['id']}' contradicts a reaction")
     if unparsed > len(reactions) * 0.1:
         errors.append(f"{unparsed} generated reactions could not be balance-checked (formula parser gaps)")

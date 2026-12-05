@@ -186,9 +186,15 @@
       "source_ids": [
         "sahl_sec3_chemistry"
       ],
-      "materials": [],
-      "engine_support": "planned_needs_equipment",
-      "notes": "Needs electrodes, a power source and electrode potentials; no electrical model exists yet."
+      "materials": [
+        "electrolysis_cell",
+        "sulfuric_acid_0_1m",
+        "sodium_hydroxide_0_1m",
+        "sodium_sulfate_0_1m",
+        "copper_ii_sulfate_0_1m"
+      ],
+      "engine_support": "partial",
+      "notes": "Electrolysis of water (in dilute H2SO4, NaOH or Na2SO4) and of copper sulfate solution with graphite electrodes, with gas and copper amounts from Faraday's law at a constant 0.5 A. Not modelled: electrode potentials, galvanic cells, concentrated brine (chlor-alkali), copper electrodes/refining, electroplating of objects, voltage-dependent current."
     },
     {
       "id": "sec3_water_of_crystallisation",

@@ -25,6 +25,8 @@ var placement: Dictionary = {}
 var support: Dictionary = {}
 ## Set for heat sources: temperatures, rates and heat transfer (see HeatSystem).
 var heater: Dictionary = {}
+## Set for electrolysis cells: voltage_v, current_a (held constant while the power is on).
+var electrolysis: Dictionary = {}
 ## Set for thermometers: min_c, max_c, insert_offset.
 var thermometer: Dictionary = {}
 ## Named points in local pixels (origin at the bottom centre): base, opening, pour_lip, support_top.
@@ -54,10 +56,16 @@ static func from_dictionary(data: Dictionary) -> EquipmentDefinition:
 	equipment.placement = data.get("placement", {})
 	equipment.support = data.get("support", {})
 	equipment.heater = data.get("heater", {})
+	equipment.electrolysis = data.get("electrolysis", {})
 	equipment.thermometer = data.get("thermometer", {})
 	equipment.interaction_points = data.get("interaction_points", {})
 	equipment.visual = data.get("visual", {})
 	return equipment
+
+
+## True for a switchable electrolysis cell (data "electrolysis" block).
+func is_electrolysis_cell() -> bool:
+	return not electrolysis.is_empty()
 
 
 ## True for items that can hold liquids and solids.

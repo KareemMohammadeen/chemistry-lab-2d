@@ -67,6 +67,11 @@
       "mode": "instant"
     },
     {
+      "id": "power",
+      "label": "Switch power on or off",
+      "mode": "instant"
+    },
+    {
       "id": "run_virtual_demo",
       "label": "Run qualitative virtual demonstration",
       "mode": "instant"

@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "tier": "stoichiometric_with_timescale",
+  "level": "secondary",
+  "time_constant_s": 1.0,
+  "kinetics": {
+    "time_constant_s": 1.0,
+    "rate_multiplier": 1.0,
+    "status": "not used: the extent follows the charge passed (Faraday's law)"
+  },
+  "equilibrium": {},
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "Electrical energy drives the reaction; Joule heating of the cell is not modelled"
+  },
+  "electrons_transferred": 4,
+  "id": "electrolysis_copper_sulfate_graphite",
+  "type": "electrolysis",
+  "name": "Electrolysis of copper sulfate solution with graphite electrodes",
+  "equation": "2 CuSO₄(aq) + 2 H₂O(l) → 2 Cu(s) + O₂(g) + 2 H₂SO₄(aq)",
+  "observations": {
+    "summary": "A reddish-brown copper deposit grows on the negative electrode, oxygen bubbles rise from the positive electrode, and the blue colour of the solution fades.",
+    "gas": "Oxygen bubbles rise from the positive electrode."
+  },
+  "explanation": "Copper ions are discharged at the negative electrode (Cu²⁺ + 2e⁻ → Cu) in preference to hydrogen ions. At the positive electrode water is oxidised to oxygen, so the solution becomes more acidic and loses its blue colour as the Cu²⁺ ions are removed.",
+  "reactants": [
+    {
+      "chemical_id": "copper_ii_sulfate_0_1m",
+      "coefficient": 2,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "copper",
+      "coefficient": 2,
+      "phase": "solid"
+    },
+    {
+      "chemical_id": "oxygen_gas",
+      "coefficient": 1,
+      "phase": "gas",
+      "vents_when_open": true
+    },
+    {
+      "chemical_id": "sulfuric_acid_0_1m",
+      "coefficient": 2,
+      "phase": "liquid"
+    }
+  ],
+  "conditions": [],
+  "observable": {
+    "gas": {
+      "chemical_id": "oxygen_gas",
+      "name": "Oxygen",
+      "formula": "O₂",
+      "colour": "colourless",
+      "odour": "odourless",
+      "rate": "steadily",
+      "test": "a glowing splint relights in the gas from the positive electrode"
+    },
+    "precipitate": {
+      "chemical_id": "copper",
+      "colour": "reddish-brown",
+      "kind": "metal deposit",
+      "form": "on the negative electrode",
+      "explanation": "Copper metal is deposited where Cu²⁺ ions gain electrons."
+    },
+    "sources": [
+      "https://docbrown.info/page01/ExIndChem/electrochemistry04.htm (fetched 2026-12-04): graphite electrodes, brown copper at the cathode, O₂ at the anode, blue colour fades, Cu : O₂ = 2 : 1",
+      "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02)"
+    ]
+  }
+}

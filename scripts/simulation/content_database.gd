@@ -168,7 +168,8 @@ func _load_no_reaction_pairs() -> void:
 						continue
 					checked[reaction_id] = true
 					var reaction: ReactionDefinition = reactions[reaction_id]
-					var covered := not reaction.reactants.is_empty()
+					# Electrolysis needs a powered cell, so mixing alone never triggers it.
+					var covered := not reaction.reactants.is_empty() and reaction.type != "electrolysis"
 					for reactant_value in reaction.reactants:
 						var reactant_id := str((reactant_value as Dictionary).get("chemical_id", ""))
 						if reactant_id.is_empty() or not participants.has(reactant_id):

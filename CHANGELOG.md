@@ -210,3 +210,10 @@ Builds on `fix/stability-and-tests` (PR #22/#23). Found by reading the code; eac
 - UI: `_draw()` equipment views, pour animation, Inspector panel, top bar, toasts.
 - Tests: static validator (adapted), headless scenario test (`tests/run_simulation_tests.gd`).
 - Not run in the Godot engine yet (no binary was available while building).
+
+## Unreleased — titration, electrochemistry, gap-filling
+- Indicators (phenolphthalein, methyl orange, bromothymol blue; ranges from LibreTexts) colour the liquid by pH and announce colour changes and the end-point; 50 mL burette (0.5 mL default delivery). `tests/run_titration_tests.gd` (31).
+- Electrolysis cell with power switch and Faraday's-law amounts: water (acid/NaOH/Na₂SO₄) and copper sulfate with graphite. `tests/run_electrolysis_tests.gd` (33).
+- **Bug fixed (D-034):** neutralisation and other reactions that consume dilute solutions deleted their solvent water (100 mL became 0.09 mL), distorting pH and the vessel view.
+- Citric acid + baking soda, tin + warm HCl, KCl dissolution; molar masses for citric acid, glucose, KCl.
+- Fixed the seven long-standing failures in the registry/executor tests (stale expectations) and gave generic dissolution a fallback visual effect.
