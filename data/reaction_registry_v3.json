@@ -67,6 +67,11 @@
       "reaction_type": "electrolysis",
       "execution_mode": "powered_cell",
       "enabled": true
+    },
+    "synthesis_v1": {
+      "reaction_type": "synthesis",
+      "execution_mode": "generic_pipeline",
+      "enabled": true
     }
   },
   "reactions": [
@@ -389,6 +394,12 @@
     {
       "id": "amphoteric_zinc_hydroxide_excess_sodium_hydroxide",
       "handler_id": "double_displacement_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "gas_combination_ammonia_hydrogen_chloride",
+      "handler_id": "synthesis_v1",
       "enabled": true,
       "safety_scope": "virtual_only_classroom_model"
     }

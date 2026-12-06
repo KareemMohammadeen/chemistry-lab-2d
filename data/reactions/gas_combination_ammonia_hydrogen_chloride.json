@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "id": "gas_combination_ammonia_hydrogen_chloride",
+  "type": "synthesis",
+  "name": "Ammonia gas meeting hydrogen chloride gas (white smoke)",
+  "tier": "stoichiometric_with_timescale",
+  "equation": "NH₃(g) + HCl(g) → NH₄Cl(s)",
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "Not sourced; 0 means 'not modelled'."
+  },
+  "observations": {
+    "summary": "Dense white smoke of ammonium chloride forms where the two gases meet.",
+    "completed": "A white solid, ammonium chloride, has formed."
+  },
+  "explanation": "Ammonia (a base) and hydrogen chloride (an acid) are both gases. Where they meet they combine into tiny particles of solid ammonium chloride, seen as white smoke that settles as a white powder.",
+  "level": "middle_school",
+  "reactants": [
+    {
+      "chemical_id": "ammonia",
+      "coefficient": 1,
+      "phase": "gas",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mol"
+    },
+    {
+      "chemical_id": "hydrogen_chloride_gas",
+      "coefficient": 1,
+      "phase": "gas",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mol"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "ammonium_chloride",
+      "coefficient": 1,
+      "phase": "solid"
+    }
+  ],
+  "conditions": [],
+  "observable": {
+    "smoke": "Dense white smoke of ammonium chloride forms where the gases meet.",
+    "precipitate": {
+      "chemical_id": "ammonium_chloride",
+      "colour": "white",
+      "kind": "precipitate",
+      "form": "fine white powder settling out of the smoke",
+      "explanation": "Solid ammonium chloride formed directly from two gases."
+    },
+    "odour": {
+      "description": "sharp and pungent (ammonia / hydrochloric acid vapour)",
+      "hazard_note": "Vapours irritate the nose and lungs: never sniff; this is a demonstration with the vessel kept at arm's length."
+    },
+    "sources": [
+      "CU Boulder g420 ammonia/hydrogen chloride demonstration (fetched 2026-12-02): NH3 gas + HCl gas gives white NH4Cl smoke"
+    ]
+  }
+}

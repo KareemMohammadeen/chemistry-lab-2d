@@ -48,7 +48,7 @@
     },
     "sources": [
       "odour description: general reference",
-      "Corrected in the final review: the white smoke of NH₄Cl needs gaseous HCl meeting gaseous NH₃ (CU Boulder g420, fetched 2026-12-02); with aqueous HCl the product stays dissolved and nothing visible forms. The gas + gas smoke demonstration is not modelled (there is no HCl gas chemical)."
+      "Corrected in the final review: the white smoke of NH₄Cl needs gaseous HCl meeting gaseous NH₃ (CU Boulder g420, fetched 2026-12-02); with aqueous HCl the product stays dissolved and nothing visible forms. The gas + gas smoke demonstration is modelled by gas_combination_ammonia_hydrogen_chloride."
     ]
   }
 }

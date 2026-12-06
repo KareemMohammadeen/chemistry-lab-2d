@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "id": "hydrogen_chloride_gas",
+  "name": "Hydrogen chloride (gas)",
+  "short_name": "HCl gas",
+  "formula": "HCl",
+  "formula_display": "HCl",
+  "state": "gas",
+  "category": "gas",
+  "color": [
+    0.95,
+    0.97,
+    1.0,
+    0.1
+  ],
+  "color_status": "display",
+  "density_g_ml": {
+    "value": 0.001627,
+    "status": "computed",
+    "unit": "g/mL",
+    "source": "Ideal-gas estimate at 0 °C and 1 atm: 36.46 g/mol / 22.414 L/mol"
+  },
+  "melting_point_c": {
+    "value": -114.2,
+    "status": "reference",
+    "unit": "°C",
+    "source": "Standard reference value (CRC-type tables); not re-fetched this session, verify before citing"
+  },
+  "boiling_point_c": {
+    "value": -85.05,
+    "status": "reference",
+    "unit": "°C",
+    "source": "Standard reference value (CRC-type tables); not re-fetched this session, verify before citing"
+  },
+  "label_lines": [
+    "HCl gas",
+    "HCl"
+  ],
+  "safety": {
+    "status": "unverified_reference",
+    "summary": "A corrosive, choking gas; only a virtual teaching gas here.",
+    "storage": "Not compressed in this virtual model; handled as a gas symbol.",
+    "source": "General laboratory safety guidance written for this project; check the supplier's safety data sheet before real use."
+  },
+  "display": {
+    "summary": "Colourless gas that fumes in moist air; reacts with ammonia gas to make white smoke."
+  },
+  "simulation": {
+    "enabled": true,
+    "role": "classroom_reagent",
+    "scope": "approved virtual teaching subset"
+  },
+  "molar_mass_g_mol": {
+    "value": 36.46,
+    "status": "reference",
+    "unit": "g/mol",
+    "source": "Sum of IUPAC standard atomic weights for the formula"
+  }
+}

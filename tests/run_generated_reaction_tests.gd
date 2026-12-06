@@ -22,6 +22,7 @@ func _ready() -> void:
 	_test_classic_experiments()
 	_test_curated_gap_reactions()
 	_test_amphoteric_hydroxides()
+	_test_gas_smoke()
 	_test_no_reaction_notes()
 	_test_library_shelves()
 	_test_step_cost()
@@ -124,6 +125,24 @@ func _test_amphoteric_hydroxides() -> void:
 		var excess := _vessel({pair[0]: 20.0, "sodium_hydroxide_0_1m": 200.0})
 		_run(excess, 240.0, sim)
 		_check(float(excess.solids.get(pair[1], 0.0)) < float(little.solids.get(pair[1], 0.0)) * 0.1 and float(excess.dissolved.get(pair[2], 0.0)) > 0.0, "%s: excess NaOH redissolves it as the complex" % pair[1])
+
+
+func _test_gas_smoke() -> void:
+	print("-- NH3 gas + HCl gas: white smoke (solid NH4Cl)")
+	var sim := LabSimulation.new(_db)
+	var vessel := _vessel({})
+	vessel.add_gas("ammonia", 0.002)
+	vessel.add_gas("hydrogen_chloride_gas", 0.001)
+	var text := _run(vessel, 120.0, sim)
+	_check(float(vessel.solids.get("ammonium_chloride", 0.0)) > 0.0, "ammonium chloride solid forms")
+	_check(absf(float(vessel.solids.get("ammonium_chloride", 0.0)) / 53.49 - 0.001) < 1e-4, "1 mmol HCl gives 1 mmol NH4Cl (stoichiometry)")
+	_check(float(vessel.gases.get("hydrogen_chloride_gas", 0.0)) < 1e-6, "the limiting HCl gas is used up")
+	_check(absf(float(vessel.gases.get("ammonia", 0.0)) - 0.001) < 1e-4, "the excess ammonia remains")
+	_check(text.to_lower().contains("smoke"), "the log mentions the white smoke")
+	var alone := _vessel({})
+	alone.add_gas("hydrogen_chloride_gas", 0.001)
+	_run(alone, 10.0, sim)
+	_check(alone.solids.is_empty(), "HCl gas alone does not make a solid")
 
 
 func _test_no_reaction_notes() -> void:

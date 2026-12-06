@@ -42,6 +42,7 @@ func _init(content: ContentDatabase) -> void:
 		"phase_change": Callable(self, "_execute_generic_reaction"),
 		"thermal_decomposition": Callable(self, "_execute_generic_reaction"),
 		"electrolysis": Callable(self, "_execute_generic_reaction"),
+		"synthesis": Callable(self, "_execute_generic_reaction"),
 	}
 
 

@@ -7,6 +7,8 @@
 - Limits and source notes are in `docs/MATERIAL_THERMODYNAMICS.md` (threshold depends on CO2 pressure, intermediate hydrates not modelled, sample heat capacity not counted, one conflicting enthalpy found and recorded).
 
 ## Unreleased — observable reactions
+- Gas smoke: new `hydrogen_chloride_gas` chemical, new `synthesis` reaction type, and NH3(g) + HCl(g) -> NH4Cl(s) with white-smoke observable (ΔH unknown). Verified headless: generated 49/0, simulation 1661/0, observable 1447/0, no-reaction 0 failures, other suites unchanged.
+- Amphoteric Al(OH)3 and Zn(OH)2 redissolve in excess NaOH (pH >= 12 gate).
 - New `observable` data block (gas identity/colour/odour/test, precipitate, colour change, heat, light, flame, smoke, odour, sources) with load-time validation and `tests/run_observable_tests.gd` (97 checks).
 - Vessel view draws fizzing, a "CO2 ↑" chip, precipitate clouds, colour tint, warm/cold glow, flame, smoke, odour waves.
 - Evolved gases now escape from open vessels (previously an open beaker was auto-"SEALED").

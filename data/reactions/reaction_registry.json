@@ -229,6 +229,11 @@
       "id": "amphoteric_zinc_hydroxide_excess_sodium_hydroxide",
       "type": "double_displacement",
       "enabled": true
+    },
+    {
+      "id": "gas_combination_ammonia_hydrogen_chloride",
+      "type": "synthesis",
+      "enabled": true
     }
   ]
 }
