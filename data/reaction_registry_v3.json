@@ -402,6 +402,24 @@
       "handler_id": "synthesis_v1",
       "enabled": true,
       "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "halogen_displacement_chlorine_potassium_bromide",
+      "handler_id": "single_displacement_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "halogen_displacement_chlorine_potassium_iodide",
+      "handler_id": "single_displacement_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "halogen_displacement_bromine_potassium_iodide",
+      "handler_id": "single_displacement_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
     }
   ]
 }

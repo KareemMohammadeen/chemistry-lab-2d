@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "iodine",
+  "name": "Iodine",
+  "short_name": "Iodine",
+  "formula": "I2",
+  "formula_display": "I₂",
+  "state": "solid",
+  "category": "halogen",
+  "color": [
+    0.5,
+    0.27,
+    0.1,
+    1.0
+  ],
+  "color_status": "display",
+  "density_g_ml": {
+    "value": 4.93,
+    "status": "reference",
+    "unit": "g/mL",
+    "source": "Standard reference value (recalled, not re-fetched); only used for a dissolved product"
+  },
+  "label_lines": [
+    "Iodine",
+    "I2"
+  ],
+  "safety": {
+    "status": "unverified_reference",
+    "summary": "Toxic and corrosive; virtual product only.",
+    "storage": "Dry, closed container.",
+    "source": "General laboratory safety guidance written for this project; check the supplier's safety data sheet before real use."
+  },
+  "display": {
+    "summary": "Halogen formed when a more reactive halogen displaces it from a halide solution."
+  },
+  "simulation": {
+    "enabled": true,
+    "role": "classroom_product",
+    "scope": "approved virtual teaching subset"
+  },
+  "molar_mass_g_mol": {
+    "value": 253.809,
+    "status": "reference",
+    "unit": "g/mol",
+    "source": "Sum of IUPAC standard atomic weights for the formula"
+  },
+  "solution_color": [
+    0.5,
+    0.27,
+    0.1,
+    0.85
+  ],
+  "color_full_at_g_per_100ml": 0.3
+}

@@ -23,6 +23,7 @@ func _ready() -> void:
 	_test_curated_gap_reactions()
 	_test_amphoteric_hydroxides()
 	_test_gas_smoke()
+	_test_halogen_displacement()
 	_test_no_reaction_notes()
 	_test_library_shelves()
 	_test_step_cost()
@@ -143,6 +144,26 @@ func _test_gas_smoke() -> void:
 	alone.add_gas("hydrogen_chloride_gas", 0.001)
 	_run(alone, 10.0, sim)
 	_check(alone.solids.is_empty(), "HCl gas alone does not make a solid")
+
+
+func _test_halogen_displacement() -> void:
+	print("-- halogen displacement: more reactive halogen displaces the less reactive one")
+	var sim := LabSimulation.new(_db)
+	# [halogen water, halide solution, free halogen made, mmol of the limiting reagent]
+	for case in [["chlorine_water", "potassium_bromide_0_1m", "bromine"], ["chlorine_water", "potassium_iodide_0_1m", "iodine"], ["bromine_water", "potassium_iodide_0_1m", "iodine"]]:
+		var vessel := _vessel({case[0]: 20.0, case[1]: 20.0})
+		_run(vessel, 120.0, sim)
+		var made := float(vessel.dissolved.get(case[2], 0.0)) / (_db.get_chemical(case[2]) as ChemicalDefinition).molar_mass_g_mol
+		var halogen_mol := float((_db.get_chemical(case[0]) as ChemicalDefinition).concentration_mol_per_l) * 0.020
+		var halide_mol := 0.1 * 0.020
+		var expected := minf(halogen_mol, halide_mol / 2.0)
+		_check(absf(made - expected) < expected * 0.02, "%s + %s makes %s in the right amount (%.5f vs %.5f mol)" % [case[0], case[1], case[2], made, expected])
+		_check(float(vessel.liquids.get(case[0], 0.0)) < 0.5, "%s: the halogen water is used up" % case[0])
+	for case in [["bromine_water", "potassium_chloride_0_1m"], ["chlorine_water", "potassium_chloride_0_1m"], ["bromine_water", "potassium_bromide_0_1m"]]:
+		var vessel := _vessel({case[0]: 20.0, case[1]: 20.0})
+		var text := _run(vessel, 60.0, sim)
+		_check(vessel.dissolved.get("bromine", 0.0) == 0.0 and vessel.dissolved.get("iodine", 0.0) == 0.0, "%s + %s: no halogen is displaced" % case)
+		_check(text.contains("No reaction"), "%s + %s: reported as no reaction" % case)
 
 
 func _test_no_reaction_notes() -> void:

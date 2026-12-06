@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "bromine",
+  "name": "Bromine",
+  "short_name": "Bromine",
+  "formula": "Br2",
+  "formula_display": "Br₂",
+  "state": "solid",
+  "category": "halogen",
+  "color": [
+    0.98,
+    0.62,
+    0.12,
+    1.0
+  ],
+  "color_status": "display",
+  "density_g_ml": {
+    "value": 3.1,
+    "status": "reference",
+    "unit": "g/mL",
+    "source": "Standard reference value (recalled, not re-fetched); only used for a dissolved product"
+  },
+  "label_lines": [
+    "Bromine",
+    "Br2"
+  ],
+  "safety": {
+    "status": "unverified_reference",
+    "summary": "Toxic and corrosive; virtual product only.",
+    "storage": "Dry, closed container.",
+    "source": "General laboratory safety guidance written for this project; check the supplier's safety data sheet before real use."
+  },
+  "display": {
+    "summary": "Free bromine as a dissolved product (orange). Its state is 'solid' only because the engine's ledger holds every dissolved solute by mass; pure bromine is a liquid."
+  },
+  "simulation": {
+    "enabled": true,
+    "role": "classroom_product",
+    "scope": "approved virtual teaching subset"
+  },
+  "molar_mass_g_mol": {
+    "value": 159.808,
+    "status": "reference",
+    "unit": "g/mol",
+    "source": "Sum of IUPAC standard atomic weights for the formula"
+  },
+  "solution_color": [
+    0.98,
+    0.62,
+    0.12,
+    0.7
+  ],
+  "color_full_at_g_per_100ml": 0.3
+}

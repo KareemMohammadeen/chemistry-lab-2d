@@ -26,12 +26,14 @@ Method: two independent read-only reviews (code audit of the branch diff; scient
 - **Design debt:** two parallel equipment id lists (`CLASSROOM_EQUIPMENT_IDS`, `ALLOWED_EQUIPMENT`) must be edited together; the view holds a precipitate colour-name table and the id `"copper"` for plating (chemistry knowledge in the UI).
 - **Effects while paused:** active effects freeze at full strength and bubbles keep animating (unconfirmed).
 - **Science, doubtful but kept:** ammonium + hydroxide needs ≥ 40 °C (sources say "warm"; a cold test may smell faintly); Mg ignition threshold 650 °C is a teaching value (ribbon ignites ≈ 470–630 °C in a flame); Zn/Mg in 0.1 M acetic acid and Al in dilute acid have no rate/oxide-layer delay; Fe₂O₃ + dilute acid at 50 °C is optimistic; Ca/Ba sulfate neutralisation heats ignore precipitation enthalpy; Fe(OH)₂ oxidising in air and Ag⁺/Fe²⁺ redox are not modelled; ~30 chemicals still lack a molar mass.
-- **Not implemented from the plan:** complex ions (ammonia with Cu²⁺), amphoteric Pb(OH)₂ (no lead hydroxide chemical), halogen displacement, tongs, burette stand/titre readout, galvanic cells and electrode potentials, concentrated-brine electrolysis, official-textbook curriculum alignment, and the 14 library materials with no reaction (organics, bismuth, tin–water, etc., left unclassified because no source was found).
+- **Not implemented from the plan:** complex ions (ammonia with Cu²⁺), amphoteric Pb(OH)₂ (no lead hydroxide chemical), tongs, burette stand/titre readout, galvanic cells and electrode potentials, concentrated-brine electrolysis, official-textbook curriculum alignment, and the 14 library materials with no reaction (organics, bismuth, tin–water, etc., left unclassified because no source was found).
 
 ## Added after the review
 - Al(OH)₃ and Zn(OH)₂ redissolving in excess NaOH (gate: pH ≥ 12, a teaching approximation of "excess hydroxide"; source: creative-chemistry cation tests). Test: precipitate with a little NaOH, complex with excess.
 
 - NH₃(g) + HCl(g) → NH₄Cl(s) white smoke: new `hydrogen_chloride_gas` chemical and a `synthesis` reaction type (generic pipeline). ΔH unknown (no sourced value). HCl melting/boiling points are standard reference values not re-fetched this session.
+
+- Halogen displacement: chlorine water + KBr (yellow), chlorine water + KI and bromine water + KI (orange-brown), with explicit no-reaction statements for the reverse and same-halide pairs (source: RSC halogen displacement worksheet, fetched 2026-12-06). Halogen-water concentrations (0.05 and 0.02 mol/L) are teaching placeholders, not sourced values; ΔH is not modelled. I₃⁻ formation in excess iodide is not modelled.
 
 ## Verified by running (Godot 4.7.2, headless / xvfb + lavapipe)
 simulation 1655/0, observable 1444/0, generated 39/0, titration 34/0, electrolysis 34/0, decomposition 49/0, phase change 162/0, burner 16/0, element catalog 485/0, no-reaction 1,020,949/0, registry 17/0, executor 54/0, `ui_probe` and `gameplay_probe` 0 failures; Python validators pass (including atom balance of every generated reaction).

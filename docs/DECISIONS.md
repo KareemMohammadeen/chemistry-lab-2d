@@ -82,3 +82,7 @@ An `indicator` data block (transition pH range, colours below/above, sourced) ti
 
 ## D-034 A consumed solution returns its solvent water
 The generic ledger counts solutions in mL of solution, so a reaction consuming 0.1 mol/L solutions used to delete their water (100 mL of acid + base became 0.09 mL). The executor now returns the solvent of consumed solution reactants (minus the solvent carried by solution products), taking the solution volume as water (the data declare these solutions within ~1 % of water density). This fixed neutralisation pH (it is concentration-based) and the vessel view.
+
+## D-035: a dissolved product must have chemical state "solid"
+Found while adding halogen displacement: the generic executor only accepts a `dissolved` participant whose chemical `state` is `solid`, because the ledger holds every dissolved solute by mass (g). A first draft of `bromine` with the true state `liquid` was rejected silently (the reaction never fired). Decision: keep the contract and give dissolved-only products state `solid`, with the reason written in the chemical's display summary. A louder load-time error for this mismatch is a worthwhile follow-up (it failed closed with no message).
+

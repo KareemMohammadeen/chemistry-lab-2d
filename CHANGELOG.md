@@ -8,6 +8,7 @@
 
 ## Unreleased — observable reactions
 - Gas smoke: new `hydrogen_chloride_gas` chemical, new `synthesis` reaction type, and NH3(g) + HCl(g) -> NH4Cl(s) with white-smoke observable (ΔH unknown). Verified headless: generated 49/0, simulation 1661/0, observable 1447/0, no-reaction 0 failures, other suites unchanged.
+- Halogen displacement: new chlorine water, bromine water, bromine and iodine chemicals; three displacement reactions and three explicit no-reaction pairs. Verified headless: generated 61/0, simulation 1667/0, observable 1450/0, no-reaction 0 failures, ui_probe and gameplay_probe 0 failures.
 - Amphoteric Al(OH)3 and Zn(OH)2 redissolve in excess NaOH (pH >= 12 gate).
 - New `observable` data block (gas identity/colour/odour/test, precipitate, colour change, heat, light, flame, smoke, odour, sources) with load-time validation and `tests/run_observable_tests.gd` (97 checks).
 - Vessel view draws fizzing, a "CO2 ↑" chip, precipitate clouds, colour tint, warm/cold glow, flame, smoke, odour waves.

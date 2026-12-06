@@ -234,6 +234,21 @@
       "id": "gas_combination_ammonia_hydrogen_chloride",
       "type": "synthesis",
       "enabled": true
+    },
+    {
+      "id": "halogen_displacement_chlorine_potassium_bromide",
+      "type": "single_displacement",
+      "enabled": true
+    },
+    {
+      "id": "halogen_displacement_chlorine_potassium_iodide",
+      "type": "single_displacement",
+      "enabled": true
+    },
+    {
+      "id": "halogen_displacement_bromine_potassium_iodide",
+      "type": "single_displacement",
+      "enabled": true
     }
   ]
 }

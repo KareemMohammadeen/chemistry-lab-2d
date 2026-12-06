@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "tier": "stoichiometric_with_timescale",
+  "level": "secondary",
+  "time_constant_s": 4.0,
+  "kinetics": {
+    "time_constant_s": 4.0,
+    "rate_multiplier": 1.0,
+    "status": "placeholder: teaching-pace timescale"
+  },
+  "equilibrium": {},
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "No sourced value; 0 means 'not modelled'"
+  },
+  "conditions": [],
+  "type": "single_displacement",
+  "id": "halogen_displacement_bromine_potassium_iodide",
+  "name": "Halogen displacement: bromine + potassium iodide",
+  "equation": "Br₂(aq) + 2 KI(aq) → 2 KBr(aq) + I₂(aq)",
+  "observations": {
+    "summary": "The solution changes colour as the free halogen forms.",
+    "completed": "The more reactive halogen has displaced the less reactive one."
+  },
+  "explanation": "Bromine is more reactive than iodine, so it displaces iodine from potassium iodide. The less reactive halide ends up as the free halogen, which gives the colour.",
+  "reactants": [
+    {
+      "chemical_id": "bromine_water",
+      "coefficient": 1,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    },
+    {
+      "chemical_id": "potassium_iodide_0_1m",
+      "coefficient": 2,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "potassium_bromide",
+      "coefficient": 2,
+      "phase": "dissolved"
+    },
+    {
+      "chemical_id": "iodine",
+      "coefficient": 1,
+      "phase": "dissolved"
+    }
+  ],
+  "observable": {
+    "colour_change": {
+      "from_name": "yellow",
+      "to_name": "orange-brown",
+      "to_colour": "#9A5B22",
+      "explanation": "Free iodine is coloured in solution."
+    },
+    "sources": [
+      "https://edu.rsc.org/download?ac=512084 (RSC halogen displacement worksheet, fetched 2026-12-06)"
+    ]
+  }
+}

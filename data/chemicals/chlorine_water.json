@@ -1,0 +1,50 @@
+{
+  "name": "Chlorine water",
+  "short_name": "Chlorine water",
+  "formula": "Cl2(aq)",
+  "formula_display": "Cl₂(aq)",
+  "state": "liquid",
+  "category": "halogen water",
+  "color": [
+    0.88,
+    0.95,
+    0.7,
+    0.22
+  ],
+  "color_status": "display",
+  "density_g_ml": {
+    "value": 1.0,
+    "status": "derived",
+    "unit": "g/mL",
+    "source": "Dilute solution treated as water-like for the simulation"
+  },
+  "is_aqueous_solvent": true,
+  "concentration_mol_per_l": {
+    "value": 0.05,
+    "status": "placeholder",
+    "unit": "mol/L",
+    "source": "Teaching value chosen so that a few mL react visibly with 0.1 mol/L potassium halide; real halogen waters are saturated or freshly prepared and vary"
+  },
+  "label_lines": [
+    "Chlorine water",
+    "0.05 mol/L"
+  ],
+  "safety": {
+    "status": "unverified_reference",
+    "summary": "Toxic, corrosive halogen solution; virtual use only, never smell directly.",
+    "storage": "Not available as a real reagent in this model.",
+    "source": "General safety guidance written for this project"
+  },
+  "display": {
+    "summary": "Pale yellow-green chlorine solution for halogen displacement tests."
+  },
+  "simulation": {
+    "enabled": true,
+    "role": "classroom_reagent",
+    "scope": "approved virtual teaching subset",
+    "library": true,
+    "library_tier": "core"
+  },
+  "id": "chlorine_water",
+  "version": 1
+}
