@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "tier": "stoichiometric_with_timescale",
+  "level": "secondary",
+  "time_constant_s": 20.0,
+  "kinetics": {
+    "time_constant_s": 20.0,
+    "rate_multiplier": 1.0,
+    "status": "placeholder: teaching-pace timescale; the pH 10.5 gate is a teaching approximation of 'excess ammonia' (free NH3 of roughly 0.01 mol/L or more); precipitation is much faster than complex formation so that a little ammonia is used up making the precipitate before the complex can take it"
+  },
+  "equilibrium": {},
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "No sourced value; 0 means 'not modelled'"
+  },
+  "conditions": [
+    {
+      "type": "ph",
+      "min": 10.5
+    }
+  ],
+  "type": "double_displacement",
+  "id": "complex_copper_hydroxide_excess_ammonia",
+  "name": "Copper(II) hydroxide dissolving in excess ammonia solution",
+  "equation": "Cu(OH)₂(s) + 4 NH₃(aq) → [Cu(NH₃)₄](OH)₂(aq)",
+  "observations": {
+    "summary": "The pale blue precipitate dissolves, leaving a dark blue solution.",
+    "completed": "The precipitate has dissolved in excess ammonia."
+  },
+  "explanation": "With a lot of ammonia, four NH₃ molecules replace water as ligands around the copper ion. This soluble complex is deep blue, so the precipitate disappears and the solution turns dark blue.",
+  "reactants": [
+    {
+      "chemical_id": "copper_ii_hydroxide",
+      "coefficient": 1,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    },
+    {
+      "chemical_id": "ammonia_solution",
+      "coefficient": 4,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "tetraamminecopper_ii_hydroxide",
+      "coefficient": 1,
+      "phase": "dissolved"
+    }
+  ],
+  "observable": {
+    "colour_change": {
+      "from_name": "pale blue precipitate",
+      "to_name": "dark blue solution",
+      "to_colour": "#1530B8",
+      "explanation": "The complex ion is deep blue."
+    },
+    "sources": [
+      "https://edu.rsc.org/experiments/an-equilibrium-using-copperii-and-ammonia/1711.article (RSC; pale blue Cu(OH)2 precipitate, dark blue solution in excess ammonia; stored copy)"
+    ]
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "name": "Ammonia solution, 0.1 mol/L",
+  "short_name": "Ammonia solution",
+  "formula": "NH3(aq)",
+  "formula_display": "NH₃(aq)",
+  "state": "liquid",
+  "category": "base solution",
+  "color": [
+    0.93,
+    0.97,
+    1.0,
+    0.3
+  ],
+  "color_status": "display",
+  "density_g_ml": {
+    "value": 1.0,
+    "status": "derived",
+    "unit": "g/mL",
+    "source": "Dilute solution treated as water-like for the simulation"
+  },
+  "is_aqueous_solvent": true,
+  "concentration_mol_per_l": {
+    "value": 0.1,
+    "status": "placeholder",
+    "unit": "mol/L",
+    "source": "Teaching value matched to the 0.1 mol/L series; classroom dilute ammonia is stronger (about 1-2 mol/L) and the Cu2+ test uses drops"
+  },
+  "label_lines": [
+    "Ammonia solution",
+    "0.1 mol/L"
+  ],
+  "safety": {
+    "status": "unverified_reference",
+    "summary": "Pungent, irritating solution; virtual use only, never smell directly.",
+    "storage": "Closed, labelled container.",
+    "source": "General safety guidance written for this project (CLEAPSS Hazcard HC006 is the real-world reference)"
+  },
+  "display": {
+    "summary": "A weak base solution. It makes a pale blue precipitate with copper(II) ions that dissolves to a dark blue complex in excess."
+  },
+  "simulation": {
+    "enabled": true,
+    "role": "classroom_reagent",
+    "scope": "approved virtual teaching subset",
+    "library": true,
+    "library_tier": "core"
+  },
+  "id": "ammonia_solution",
+  "version": 1,
+  "acid_base": {
+    "h_plus_mol_per_l": 0,
+    "oh_minus_mol_per_l": 0.00134,
+    "status": "idealised",
+    "note": "Weak base: free OH- is sqrt(Kb*c) with Kb(NH3) = 1.8e-5 (recalled standard value, not re-fetched), about 1.3 % ionised at 0.1 mol/L. The undissociated NH3 is NOT counted as base capacity by the pH model, so acids must react with it through a reaction (they do: neutralisation_ammonia_solution_*)."
+  }
+}

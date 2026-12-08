@@ -24,6 +24,7 @@ func _ready() -> void:
 	_test_amphoteric_hydroxides()
 	_test_gas_smoke()
 	_test_halogen_displacement()
+	_test_copper_ammonia()
 	_test_no_reaction_notes()
 	_test_library_shelves()
 	_test_step_cost()
@@ -164,6 +165,28 @@ func _test_halogen_displacement() -> void:
 		var text := _run(vessel, 60.0, sim)
 		_check(vessel.dissolved.get("bromine", 0.0) == 0.0 and vessel.dissolved.get("iodine", 0.0) == 0.0, "%s + %s: no halogen is displaced" % case)
 		_check(text.contains("No reaction"), "%s + %s: reported as no reaction" % case)
+
+
+func _test_copper_ammonia() -> void:
+	print("-- copper(II) + ammonia: pale blue precipitate, dark blue complex in excess")
+	var sim := LabSimulation.new(_db)
+	var little := _vessel({"copper_ii_sulfate_0_1m": 20.0, "ammonia_solution": 10.0})
+	_run(little, 120.0, sim)
+	var ppt := float(little.solids.get("copper_ii_hydroxide", 0.0))
+	var made := ppt / (_db.get_chemical("copper_ii_hydroxide") as ChemicalDefinition).molar_mass_g_mol
+	_check(absf(made - 0.0005) < 0.0005 * 0.05, "1 mmol NH3 precipitates 0.5 mmol Cu(OH)2 (%.5f mol)" % made)
+	_check(float(little.dissolved.get("tetraamminecopper_ii_hydroxide", 0.0)) < 0.05 * ppt, "a little ammonia leaves the precipitate (almost no complex)")
+	var excess := _vessel({"copper_ii_sulfate_0_1m": 20.0, "ammonia_solution": 200.0})
+	_run(excess, 900.0, sim)
+	_check(float(excess.dissolved.get("tetraamminecopper_ii_hydroxide", 0.0)) > 0.0, "excess ammonia makes the complex")
+	_check(float(excess.solids.get("copper_ii_hydroxide", 0.0)) < ppt * 0.1, "the precipitate redissolves in excess ammonia")
+	var acid := _vessel({"ammonia_solution": 20.0, "hydrochloric_acid_0_1m": 20.0})
+	_run(acid, 60.0, sim)
+	var ph := AcidBase.compute_ph(acid, _db)
+	_check(not is_nan(ph) and ph > 6.5 and ph < 7.5, "equal moles of ammonia and HCl neutralise (pH %.2f)" % ph)
+	var alone := _vessel({"ammonia_solution": 20.0})
+	var alone_ph := AcidBase.compute_ph(alone, _db)
+	_check(alone_ph > 10.8 and alone_ph < 11.4, "0.1 mol/L ammonia is a weak base, pH about 11.1 (%.2f)" % alone_ph)
 
 
 func _test_no_reaction_notes() -> void:

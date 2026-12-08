@@ -249,6 +249,26 @@
       "id": "halogen_displacement_bromine_potassium_iodide",
       "type": "single_displacement",
       "enabled": true
+    },
+    {
+      "id": "complex_copper_sulfate_ammonia_precipitate",
+      "type": "double_displacement",
+      "enabled": true
+    },
+    {
+      "id": "complex_copper_hydroxide_excess_ammonia",
+      "type": "double_displacement",
+      "enabled": true
+    },
+    {
+      "id": "neutralisation_ammonia_solution_hydrochloric_acid",
+      "type": "neutralisation",
+      "enabled": true
+    },
+    {
+      "id": "neutralisation_ammonia_solution_sulfuric_acid",
+      "type": "neutralisation",
+      "enabled": true
     }
   ]
 }

@@ -420,6 +420,30 @@
       "handler_id": "single_displacement_v1",
       "enabled": true,
       "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "complex_copper_sulfate_ammonia_precipitate",
+      "handler_id": "double_displacement_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "complex_copper_hydroxide_excess_ammonia",
+      "handler_id": "double_displacement_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "neutralisation_ammonia_solution_hydrochloric_acid",
+      "handler_id": "neutralisation_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "neutralisation_ammonia_solution_sulfuric_acid",
+      "handler_id": "neutralisation_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
     }
   ]
 }
