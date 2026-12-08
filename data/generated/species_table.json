@@ -392,10 +392,6 @@
       [
         "iron_ii",
         "phosphate"
-      ],
-      [
-        "lead_ii",
-        "hydroxide"
       ]
     ]
   },
@@ -532,6 +528,14 @@
       ],
       [
         "zinc",
+        "hydroxide",
+        "white",
+        "#F4F4EC",
+        "gelatinous",
+        "fetched"
+      ],
+      [
+        "lead_ii",
         "hydroxide",
         "white",
         "#F4F4EC",

@@ -444,6 +444,12 @@
       "handler_id": "neutralisation_v1",
       "enabled": true,
       "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "amphoteric_lead_ii_hydroxide_excess_sodium_hydroxide",
+      "handler_id": "double_displacement_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
     }
   ]
 }

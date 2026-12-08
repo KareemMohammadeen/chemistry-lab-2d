@@ -121,7 +121,7 @@ func _test_curated_gap_reactions() -> void:
 func _test_amphoteric_hydroxides() -> void:
 	print("-- amphoteric hydroxides: precipitate with a little NaOH, dissolve in excess")
 	var sim := LabSimulation.new(_db)
-	for pair in [["aluminium_sulfate_0_1m", "aluminium_hydroxide", "sodium_tetrahydroxoaluminate", 3.0], ["zinc_sulfate_0_1m", "zinc_hydroxide", "sodium_tetrahydroxozincate", 2.0]]:
+	for pair in [["aluminium_sulfate_0_1m", "aluminium_hydroxide", "sodium_tetrahydroxoaluminate", 3.0], ["zinc_sulfate_0_1m", "zinc_hydroxide", "sodium_tetrahydroxozincate", 2.0], ["lead_ii_nitrate_0_1m", "lead_ii_hydroxide", "sodium_tetrahydroxoplumbate", 2.0]]:
 		var little := _vessel({pair[0]: 20.0, "sodium_hydroxide_0_1m": 20.0})
 		_run(little, 60.0, sim)
 		_check(float(little.solids.get(pair[1], 0.0)) > 0.0, "%s: a little NaOH leaves the hydroxide precipitate" % pair[1])

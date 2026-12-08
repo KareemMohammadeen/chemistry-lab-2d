@@ -269,6 +269,11 @@
       "id": "neutralisation_ammonia_solution_sulfuric_acid",
       "type": "neutralisation",
       "enabled": true
+    },
+    {
+      "id": "amphoteric_lead_ii_hydroxide_excess_sodium_hydroxide",
+      "type": "double_displacement",
+      "enabled": true
     }
   ]
 }
