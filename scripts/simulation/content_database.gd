@@ -28,6 +28,8 @@ var no_reaction_pairs: Array = []
 var generated_reaction_ids: Array[String] = []
 ## chemical_id -> reaction ids that list it as a reactant (or solute); lets the engine skip reactions
 ## whose substances are not in a vessel. Reactions without a reactant list are in `unindexed_reaction_ids`.
+## Bumped every time the reaction and no-reaction indexes are rebuilt; engine caches compare it.
+var content_revision: int = 0
 var reactant_index: Dictionary = {}
 var unindexed_reaction_ids: Array[String] = []
 ## chemical_id -> indexes into no_reaction_pairs that mention it.
@@ -237,6 +239,7 @@ func _add_generated_registry_entries(registry_data: Dictionary) -> void:
 
 
 func _build_reaction_indexes() -> void:
+	content_revision += 1
 	reactant_index.clear()
 	unindexed_reaction_ids.clear()
 	for reaction_id in reactions.keys():

@@ -37,6 +37,11 @@ Method: two independent read-only reviews (code audit of the branch diff; scient
 
 - Copper(II) + ammonia: pale blue Cu(OH)₂ with a little ammonia, dark blue [Cu(NH₃)₄]²⁺ in excess (source: RSC, stored copy), plus ammonia + HCl and H₂SO₄ neutralisation so the pH model does not ignore the weak base. Limits: ammonia solution is 0.1 mol/L (placeholder; classroom stock is 1–2 mol/L); the gate pH ≥ 10.5 is a teaching approximation of "excess ammonia"; precipitation is made faster than complexation (placeholder timescales) so a little ammonia makes the precipitate first; the two water molecules in the precipitation equation are not tracked (about 0.07 mL per 2 mmol); the "little ammonia" test allows <5 % complex; Kb(NH₃) 1.8×10⁻⁵ is a recalled value, not re-fetched.
 
+## Performance work (measured in headless Godot 4.7.2, editor binary, so absolute numbers are pessimistic)
+- Per-step engine cost for one vessel, before -> after presence-keyed caching of the reaction-candidate list and the no-reaction pair list: empty 33 -> 25 µs; water + two salts 337 -> 39 µs; six solutions 2234 -> 868 µs.
+- `ReactionDefinition.observable_notes()` is now built once per reaction instead of on every step a reaction progresses (not separately measured).
+- Still open: about 0.8 ms per step for a vessel with six solutions is spent executing ~20 candidate reactions (not reduced); Library search still rebuilds every card per keystroke (not measured, not changed: debouncing touches focus and input behaviour and needs manual testing); `_draw_active_effects` allocations only occur while an effect is fading (not measured).
+
 ## Verified by running (Godot 4.7.2, headless / xvfb + lavapipe)
 simulation 1655/0, observable 1444/0, generated 39/0, titration 34/0, electrolysis 34/0, decomposition 49/0, phase change 162/0, burner 16/0, element catalog 485/0, no-reaction 1,020,949/0, registry 17/0, executor 54/0, `ui_probe` and `gameplay_probe` 0 failures; Python validators pass (including atom balance of every generated reaction).
 

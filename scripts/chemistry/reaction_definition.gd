@@ -37,6 +37,8 @@ var observable: Dictionary = {}
 var electrons_transferred: float = 0.0
 ## Electrolysis only: mol of solvent water used per mole of reaction as written (taken from the electrolyte solution).
 var solvent_water_consumed_mol: float = 0.0
+var _notes_cache: Array = []
+var _notes_cache_built: bool = false
 var grade_suggestion: String = ""
 var curriculum_alignment_status: String = ""
 
@@ -98,6 +100,16 @@ static func _as_dictionary(value: Variant) -> Dictionary:
 ## Student-facing notes derived from the observable block, in the order a student notices them.
 ## Each entry: {aspect, text, explanation, effect_id}. Pure data -> text; no chemistry decisions.
 func observable_notes() -> Array:
+	# The observable block never changes after load, and the engine asks for the notes on every step a
+	# reaction progresses, so the text is built once. Callers only read the returned entries.
+	if _notes_cache_built:
+		return _notes_cache
+	_notes_cache = _build_observable_notes()
+	_notes_cache_built = true
+	return _notes_cache
+
+
+func _build_observable_notes() -> Array:
 	var notes: Array = []
 	var gas: Dictionary = _as_dictionary(observable.get("gas", {}))
 	if not gas.is_empty():

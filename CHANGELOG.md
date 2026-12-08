@@ -8,6 +8,7 @@
 
 ## Unreleased — observable reactions
 - Gas smoke: new `hydrogen_chloride_gas` chemical, new `synthesis` reaction type, and NH3(g) + HCl(g) -> NH4Cl(s) with white-smoke observable (ΔH unknown). Verified headless: generated 49/0, simulation 1661/0, observable 1447/0, no-reaction 0 failures, other suites unchanged.
+- Performance: reaction-candidate and no-reaction lookups are cached by which chemicals are present (six-solution vessel: 2.2 ms -> 0.87 ms per step; water + salts: 0.34 -> 0.04 ms); observable notes are built once per reaction. Regression test added for cache invalidation. All suites and both probes pass.
 - Copper(II) + ammonia: new ammonia solution (weak base) and Cu-ammonia complex chemicals; precipitation, redissolving in excess, and ammonia + HCl / H2SO4 neutralisation. Verified headless: generated 67/0, simulation 1675/0, observable 1455/0, no-reaction 0 failures, ui_probe and gameplay_probe 0 failures.
 - Halogen displacement: new chlorine water, bromine water, bromine and iodine chemicals; three displacement reactions and three explicit no-reaction pairs. Verified headless: generated 61/0, simulation 1667/0, observable 1450/0, no-reaction 0 failures, ui_probe and gameplay_probe 0 failures.
 - Amphoteric Al(OH)3 and Zn(OH)2 redissolve in excess NaOH (pH >= 12 gate).

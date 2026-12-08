@@ -25,6 +25,7 @@ func _ready() -> void:
 	_test_gas_smoke()
 	_test_halogen_displacement()
 	_test_copper_ammonia()
+	_test_presence_cache()
 	_test_no_reaction_notes()
 	_test_library_shelves()
 	_test_step_cost()
@@ -187,6 +188,21 @@ func _test_copper_ammonia() -> void:
 	var alone := _vessel({"ammonia_solution": 20.0})
 	var alone_ph := AcidBase.compute_ph(alone, _db)
 	_check(alone_ph > 10.8 and alone_ph < 11.4, "0.1 mol/L ammonia is a weak base, pH about 11.1 (%.2f)" % alone_ph)
+
+
+func _test_presence_cache() -> void:
+	print("-- the presence-keyed candidate cache follows the vessel contents")
+	var sim := LabSimulation.new(_db)
+	var vessel := _vessel({"hydrochloric_acid_0_1m": 20.0})
+	_run(vessel, 5.0, sim)  # fills the cache for the 'acid only' presence set
+	var before := AcidBase.compute_ph(vessel, _db)
+	vessel.add_liquid("sodium_hydroxide_0_1m", 20.0)  # new presence set: the neutralisation must now be found
+	_run(vessel, 30.0, sim)
+	var after := AcidBase.compute_ph(vessel, _db)
+	_check(before < 2.0 and after > 6.5 and after < 7.5, "adding the base after the cache was warm still neutralises (pH %.2f -> %.2f)" % [before, after])
+	var cold := _vessel({"hydrochloric_acid_0_1m": 20.0, "sodium_hydroxide_0_1m": 20.0})
+	_run(cold, 30.0, sim)
+	_check(absf(AcidBase.compute_ph(cold, _db) - after) < 0.05, "a warm cache and a cold cache give the same result")
 
 
 func _test_no_reaction_notes() -> void:
