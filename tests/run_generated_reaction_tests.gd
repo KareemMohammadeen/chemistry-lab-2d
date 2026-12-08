@@ -26,6 +26,7 @@ func _ready() -> void:
 	_test_halogen_displacement()
 	_test_copper_ammonia()
 	_test_presence_cache()
+	_test_starch_iodine()
 	_test_no_reaction_notes()
 	_test_library_shelves()
 	_test_step_cost()
@@ -203,6 +204,21 @@ func _test_presence_cache() -> void:
 	var cold := _vessel({"hydrochloric_acid_0_1m": 20.0, "sodium_hydroxide_0_1m": 20.0})
 	_run(cold, 30.0, sim)
 	_check(absf(AcidBase.compute_ph(cold, _db) - after) < 0.05, "a warm cache and a cold cache give the same result")
+
+
+func _test_starch_iodine() -> void:
+	print("-- iodine test for starch")
+	var sim := LabSimulation.new(_db)
+	var vessel := _vessel({"iodine_solution": 20.0}, {"starch": 0.5})
+	var before := SolutionAppearance.liquid_color(vessel, _db)
+	var text := _run(vessel, 60.0, sim)
+	var after := SolutionAppearance.liquid_color(vessel, _db)
+	_check(float(vessel.dissolved.get("starch_iodine_complex", 0.0)) > 0.0, "starch and iodine make the complex")
+	_check(after.b > after.r and after.get_luminance() < before.get_luminance(), "the liquid turns dark blue (before %s, after %s)" % [before, after])
+	_check(text.to_lower().contains("blue"), "the log mentions the blue-black colour")
+	var alone := _vessel({"iodine_solution": 20.0})
+	_run(alone, 30.0, sim)
+	_check(alone.dissolved.is_empty(), "iodine alone stays iodine")
 
 
 func _test_no_reaction_notes() -> void:

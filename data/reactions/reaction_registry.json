@@ -274,6 +274,11 @@
       "id": "amphoteric_lead_ii_hydroxide_excess_sodium_hydroxide",
       "type": "double_displacement",
       "enabled": true
+    },
+    {
+      "id": "synthesis_starch_iodine_test",
+      "type": "synthesis",
+      "enabled": true
     }
   ]
 }

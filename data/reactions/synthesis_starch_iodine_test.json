@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "tier": "qualitative",
+  "level": "secondary",
+  "time_constant_s": 3.0,
+  "kinetics": {
+    "time_constant_s": 3.0,
+    "rate_multiplier": 1.0,
+    "status": "placeholder: teaching-pace timescale; stoichiometry is a 1:1 per glucose unit PLACEHOLDER (LibreTexts gives the colour but no ratio)"
+  },
+  "equilibrium": {},
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "No sourced value; 0 means 'not modelled'"
+  },
+  "conditions": [],
+  "type": "synthesis",
+  "id": "synthesis_starch_iodine_test",
+  "name": "Iodine test for starch",
+  "equation": "starch + I₂(aq) → blue-black starch-iodine complex (colour-test model; the real I₂ : glucose-unit ratio is not modelled)",
+  "observations": {
+    "summary": "The orange-brown iodine turns deep blue-black where it meets starch.",
+    "completed": "The starch has taken up the iodine and turned blue-black."
+  },
+  "explanation": "Iodine molecules slip inside the coiled starch (amylose) chain. Trapped there they absorb light differently, so the orange-brown iodine turns deep blue-black. With no starch the iodine stays orange or yellow.",
+  "reactants": [
+    {
+      "chemical_id": "iodine_solution",
+      "coefficient": 1,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    },
+    {
+      "chemical_id": "starch",
+      "coefficient": 1,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "starch_iodine_complex",
+      "coefficient": 1,
+      "phase": "dissolved"
+    }
+  ],
+  "observable": {
+    "colour_change": {
+      "from_name": "orange-brown",
+      "to_name": "deep blue-black",
+      "to_colour": "#10123A",
+      "explanation": "Iodine trapped inside the starch coil is blue-black."
+    },
+    "sources": [
+      "https://chem.libretexts.org Starch and Iodine (stored copy fetched 2026-12-09): starch with iodine gives a deep blue to blue-black colour; without starch it stays orange or yellow"
+    ]
+  }
+}

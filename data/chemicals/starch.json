@@ -37,5 +37,11 @@
     "enabled": true,
     "role": "classroom_reagent",
     "scope": "approved virtual teaching subset"
+  },
+  "molar_mass_g_mol": {
+    "value": 162.141,
+    "status": "reference",
+    "unit": "g/mol",
+    "source": "Molar mass of ONE anhydroglucose unit C6H10O5 from IUPAC standard atomic weights; starch is a polymer, so the engine counts moles of glucose units"
   }
 }

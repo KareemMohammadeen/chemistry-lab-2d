@@ -450,6 +450,12 @@
       "handler_id": "double_displacement_v1",
       "enabled": true,
       "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "synthesis_starch_iodine_test",
+      "handler_id": "synthesis_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
     }
   ]
 }

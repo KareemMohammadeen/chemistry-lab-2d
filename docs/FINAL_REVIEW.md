@@ -39,6 +39,8 @@ Method: two independent read-only reviews (code audit of the branch diff; scient
 
 - Lead(II) hydroxide: `lead_ii` + hydroxide moved out of the generator's unmodelled pairs (white precipitate, six generated precipitations) and Pb(OH)₂ redissolves in excess NaOH (pH ≥ 12 gate, same teaching approximation as Al/Zn). Sources: chemguide lead page and LibreTexts lead-ion page, fetched 2026-12-09. Pb(OH)₂ real-world hydrolysis/basic-salt behaviour and its thermodynamics are not modelled (ΔH from the generator is unknown for it).
 
+- Iodine test for starch: new `iodine_solution` reagent and `starch_iodine_complex`; starch gets a per-glucose-unit molar mass (162.141 g/mol). Colour (orange-brown to blue-black) is sourced (LibreTexts, stored copy); the 1:1 iodine-to-glucose-unit stoichiometry and the 0.01 mol/L reagent strength are PLACEHOLDERS (no ratio found). Only pure starch is covered; cornstarch, flour and oatmeal are mixtures with no sourced starch fraction and still have no reaction.
+
 ## Performance work (measured in headless Godot 4.7.2, editor binary, so absolute numbers are pessimistic)
 - Per-step engine cost for one vessel, before -> after presence-keyed caching of the reaction-candidate list and the no-reaction pair list: empty 33 -> 25 µs; water + two salts 337 -> 39 µs; six solutions 2234 -> 868 µs.
 - `ReactionDefinition.observable_notes()` is now built once per reaction instead of on every step a reaction progresses (not separately measured).

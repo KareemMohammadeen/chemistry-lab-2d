@@ -1,0 +1,50 @@
+{
+  "name": "Iodine solution",
+  "short_name": "Iodine solution",
+  "formula": "I2(aq)",
+  "formula_display": "I₂(aq)",
+  "state": "liquid",
+  "category": "reagent solution",
+  "color": [
+    0.85,
+    0.55,
+    0.15,
+    0.5
+  ],
+  "color_status": "display",
+  "density_g_ml": {
+    "value": 1.0,
+    "status": "derived",
+    "unit": "g/mL",
+    "source": "Dilute solution treated as water-like for the simulation"
+  },
+  "is_aqueous_solvent": true,
+  "concentration_mol_per_l": {
+    "value": 0.01,
+    "status": "placeholder",
+    "unit": "mol/L",
+    "source": "Teaching value; real test solutions (dilute iodine / iodine-potassium iodide) vary and are very dilute"
+  },
+  "label_lines": [
+    "Iodine solution",
+    "I₂(aq)"
+  ],
+  "safety": {
+    "status": "unverified_reference",
+    "summary": "Stains skin and clothing; harmful if swallowed. Virtual use only.",
+    "storage": "Closed, labelled, dark bottle.",
+    "source": "General safety guidance written for this project"
+  },
+  "display": {
+    "summary": "Orange-brown iodine solution, the classic test reagent for starch."
+  },
+  "simulation": {
+    "enabled": true,
+    "role": "classroom_reagent",
+    "scope": "approved virtual teaching subset",
+    "library": true,
+    "library_tier": "core"
+  },
+  "id": "iodine_solution",
+  "version": 1
+}
