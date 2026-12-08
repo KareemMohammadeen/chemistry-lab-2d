@@ -73,6 +73,22 @@ func _test_burette_equipment() -> void:
 	_check(burette.supports("pour") and burette.is_vessel(), "the burette can hold and pour liquid")
 	_check(is_equal_approx(burette.capacity_ml, 50.0), "the burette holds 50 mL")
 	_check(burette.default_pour_ml > 0.0 and burette.default_pour_ml <= 1.0, "the burette delivers a fine default amount (%.2f mL)" % burette.default_pour_ml)
+	_check(burette.has_scale_from_top(), "the burette scale is numbered from 0 at the top")
+	var beaker := _db.get_equipment("beaker_250ml")
+	_check(beaker != null and not beaker.has_scale_from_top(), "an ordinary beaker is numbered from the bottom")
+	var sim := LabSimulation.new(_db)
+	var item := sim.spawn_object("burette_50ml", Vector2(0.0, 0.0), {"liquids": {"sodium_hydroxide_0_1m": 30.0}})
+	var reading := ""
+	for row in ObjectInspector.inspect(sim, item.id)["rows"]:
+		if str(row["label"]) == "Burette reading":
+			reading = str(row["value"])
+	_check(reading.begins_with("20.00 mL"), "30 mL in a 50 mL burette reads 20.00 mL (got '%s')" % reading)
+	var after: float = 30.0 - 12.4
+	item.vessel.take_liquid_fraction(12.4 / 30.0)
+	for row in ObjectInspector.inspect(sim, item.id)["rows"]:
+		if str(row["label"]) == "Burette reading":
+			reading = str(row["value"])
+	_check(reading.begins_with("32.40 mL"), "after delivering 12.4 mL the reading is 32.40 mL (titre = 32.40 - 20.00; got '%s', %.1f mL left)" % [reading, after])
 
 
 ## Moves volume from the burette to the flask the way PourCommand does, then lets the engine run.

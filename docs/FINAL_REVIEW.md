@@ -41,6 +41,9 @@ Method: two independent read-only reviews (code audit of the branch diff; scient
 
 - Iodine test for starch: new `iodine_solution` reagent and `starch_iodine_complex`; starch gets a per-glucose-unit molar mass (162.141 g/mol). Colour (orange-brown to blue-black) is sourced (LibreTexts, stored copy); the 1:1 iodine-to-glucose-unit stoichiometry and the 0.01 mol/L reagent strength are PLACEHOLDERS (no ratio found). Only pure starch is covered; cornstarch, flour and oatmeal are mixtures with no sourced starch fraction and still have no reaction.
 
+- Burette: scale numbered 0 at the top (numbers drawn beside the glass, because the tube is too narrow) and a "Burette reading" inspector row (capacity minus the liquid inside), so students compute titre = final - initial. No stand or clamp is drawn.
+- Brine electrolysis (chlor-alkali) is deliberately NOT built: the ledger cannot hold a product solution at an arbitrary concentration, and modelling NaOH as 0.1 mol/L liquid would create tens of mL of water per mmol. It needs a concentration-aware solution model first.
+
 ## Performance work (measured in headless Godot 4.7.2, editor binary, so absolute numbers are pessimistic)
 - Per-step engine cost for one vessel, before -> after presence-keyed caching of the reaction-candidate list and the no-reaction pair list: empty 33 -> 25 µs; water + two salts 337 -> 39 µs; six solutions 2234 -> 868 µs.
 - `ReactionDefinition.observable_notes()` is now built once per reaction instead of on every step a reaction progresses (not separately measured).

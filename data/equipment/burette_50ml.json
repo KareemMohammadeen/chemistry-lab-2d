@@ -68,6 +68,7 @@
       ]
     ],
     "wall_px": 2.5,
-    "graduation_ml": 5.0
+    "graduation_ml": 5.0,
+    "scale_from_top": true
   }
 }

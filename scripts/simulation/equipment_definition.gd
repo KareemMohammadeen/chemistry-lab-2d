@@ -68,6 +68,11 @@ func is_electrolysis_cell() -> bool:
 	return not electrolysis.is_empty()
 
 
+## True for a burette: its scale is numbered from 0 at the top, so a reading is capacity minus the liquid inside.
+func has_scale_from_top() -> bool:
+	return bool(visual.get("scale_from_top", false))
+
+
 ## True for items that can hold liquids and solids.
 func is_vessel() -> bool:
 	return category == "vessel"

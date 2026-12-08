@@ -66,6 +66,9 @@ static func _describe_vessel(sim: LabSimulation, item: LabObject, equipment: Equ
 	rows.append({"label": "Temperature", "value": UnitFormat.temperature_c(vessel.temperature_c)})
 	rows.append({"label": "Volume", "value": "%s of %s" % [
 		UnitFormat.volume_ml(vessel.liquid_volume_ml()), UnitFormat.volume_ml(vessel.capacity_ml)]})
+	if equipment.has_scale_from_top():
+		# Burette reading: 0 mL at the top mark. Titre = final reading - initial reading.
+		rows.append({"label": "Burette reading", "value": "%.2f mL (0 at the top; titre = final - initial)" % maxf(vessel.capacity_ml - vessel.liquid_volume_ml(), 0.0)})
 	var ph := AcidBase.compute_ph(vessel, db)
 	if not is_nan(ph):
 		rows.append({"label": "pH (calculated)", "value": "%.1f" % ph})

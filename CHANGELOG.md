@@ -8,6 +8,7 @@
 
 ## Unreleased — observable reactions
 - Gas smoke: new `hydrogen_chloride_gas` chemical, new `synthesis` reaction type, and NH3(g) + HCl(g) -> NH4Cl(s) with white-smoke observable (ΔH unknown). Verified headless: generated 49/0, simulation 1661/0, observable 1447/0, no-reaction 0 failures, other suites unchanged.
+- Burette: scale numbered from 0 at the top plus a "Burette reading" inspector row. Verified headless (titration 38/0) and by screenshot.
 - Iodine test for starch (orange-brown -> blue-black; placeholder stoichiometry). Verified headless: generated 75/0, simulation 1691/0, observable 1469/0, no-reaction 0 failures, both probes 0 failures.
 - Lead(II) hydroxide: white precipitate with NaOH (6 generated precipitations) and redissolving in excess NaOH as sodium tetrahydroxoplumbate. Verified headless: generated 71/0, simulation 1689/0, observable 1468/0, no-reaction 0 failures, both probes 0 failures.
 - Performance: reaction-candidate and no-reaction lookups are cached by which chemicals are present (six-solution vessel: 2.2 ms -> 0.87 ms per step; water + salts: 0.34 -> 0.04 ms); observable notes are built once per reaction. Regression test added for cache invalidation. All suites and both probes pass.
