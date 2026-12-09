@@ -20,10 +20,10 @@
   },
   "is_aqueous_solvent": true,
   "concentration_mol_per_l": {
-    "value": 0.01,
+    "value": 0.001,
     "status": "placeholder",
     "unit": "mol/L",
-    "source": "Teaching value; real test solutions (dilute iodine / iodine-potassium iodide) vary and are very dilute"
+    "source": "Teaching value below the solubility of I2 in water (about 0.001 mol/L at room temperature, recalled); real test reagents are I2/KI (Lugol-type) and vary"
   },
   "label_lines": [
     "Iodine solution",

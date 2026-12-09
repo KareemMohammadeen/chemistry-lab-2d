@@ -837,10 +837,10 @@ func _build_graduations() -> Array:
 	var count := int(floor(_equipment.capacity_ml / step_ml))
 	# A burette is numbered from 0 at the TOP and increases downward, so the reading is the volume delivered
 	# since the start. The tick positions are unchanged; only the numbers are inverted.
-	var from_top := bool(_equipment.visual.get("scale_from_top", false))
+	var from_top := _equipment.has_scale_from_top()
 	for index in range(1, count + 1):
 		var height := VesselGeometry.height_for_fraction(_profile, float(index) * step_ml / _equipment.capacity_ml)
-		if height >= VesselGeometry.top_height(_profile) - 4.0:
+		if height >= VesselGeometry.top_height(_profile) - 4.0 and not (from_top and index == count):
 			continue
 		marks.append({"height": height, "width": VesselGeometry.half_width_at(_profile, height),
 			"major": index % GRADUATION_MAJOR_EVERY == 0,
@@ -859,7 +859,7 @@ func _draw_graduations() -> void:
 		if major and width > 30.0:
 			draw_string(font, Vector2(width - length - 34.0, -height + 4.0), str(mark["label"]),
 				HORIZONTAL_ALIGNMENT_RIGHT, 30.0, FONT_SIZE_LABEL, LabColors.TEXT_SECONDARY)
-		elif major and bool(_equipment.visual.get("scale_from_top", false)):
+		elif major and _equipment.has_scale_from_top():
 			# A burette is too narrow to number inside the glass: put the number beside the tick.
 			draw_string(font, Vector2(width + 3.0, -height + 4.0), str(mark["label"]),
 				HORIZONTAL_ALIGNMENT_LEFT, 24.0, FONT_SIZE_LABEL, LabColors.TEXT_SECONDARY)

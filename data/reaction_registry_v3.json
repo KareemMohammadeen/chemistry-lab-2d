@@ -456,6 +456,18 @@
       "handler_id": "synthesis_v1",
       "enabled": true,
       "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "synthesis_starch_displaced_iodine_test",
+      "handler_id": "synthesis_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
+    },
+    {
+      "id": "halogen_displacement_displaced_bromine_potassium_iodide",
+      "handler_id": "single_displacement_v1",
+      "enabled": true,
+      "safety_scope": "virtual_only_classroom_model"
     }
   ]
 }

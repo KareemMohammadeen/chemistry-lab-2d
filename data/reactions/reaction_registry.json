@@ -279,6 +279,16 @@
       "id": "synthesis_starch_iodine_test",
       "type": "synthesis",
       "enabled": true
+    },
+    {
+      "id": "synthesis_starch_displaced_iodine_test",
+      "type": "synthesis",
+      "enabled": true
+    },
+    {
+      "id": "halogen_displacement_displaced_bromine_potassium_iodide",
+      "type": "single_displacement",
+      "enabled": true
     }
   ]
 }

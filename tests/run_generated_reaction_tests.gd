@@ -27,6 +27,7 @@ func _ready() -> void:
 	_test_copper_ammonia()
 	_test_presence_cache()
 	_test_starch_iodine()
+	_test_halogen_chain()
 	_test_no_reaction_notes()
 	_test_library_shelves()
 	_test_step_cost()
@@ -139,9 +140,10 @@ func _test_gas_smoke() -> void:
 	vessel.add_gas("hydrogen_chloride_gas", 0.001)
 	var text := _run(vessel, 120.0, sim)
 	_check(float(vessel.solids.get("ammonium_chloride", 0.0)) > 0.0, "ammonium chloride solid forms")
-	_check(absf(float(vessel.solids.get("ammonium_chloride", 0.0)) / 53.49 - 0.001) < 1e-4, "1 mmol HCl gives 1 mmol NH4Cl (stoichiometry)")
+	var nh4cl_mol := float(vessel.solids.get("ammonium_chloride", 0.0)) / sim.engine._molar_mass_g_mol("ammonium_chloride")
+	_check(absf(nh4cl_mol - 0.001) < 1e-5, "1 mmol HCl gives 1 mmol NH4Cl (1 %% tolerance; got %.6f mol)" % nh4cl_mol)
 	_check(float(vessel.gases.get("hydrogen_chloride_gas", 0.0)) < 1e-6, "the limiting HCl gas is used up")
-	_check(absf(float(vessel.gases.get("ammonia", 0.0)) - 0.001) < 1e-4, "the excess ammonia remains")
+	_check(absf(float(vessel.gases.get("ammonia", 0.0)) - 0.001) < 1e-5, "the excess ammonia remains (1 mmol, 1 % tolerance)")
 	_check(text.to_lower().contains("smoke"), "the log mentions the white smoke")
 	var alone := _vessel({})
 	alone.add_gas("hydrogen_chloride_gas", 0.001)
@@ -162,6 +164,12 @@ func _test_halogen_displacement() -> void:
 		var expected := minf(halogen_mol, halide_mol / 2.0)
 		_check(absf(made - expected) < expected * 0.02, "%s + %s makes %s in the right amount (%.5f vs %.5f mol)" % [case[0], case[1], case[2], made, expected])
 		_check(float(vessel.liquids.get(case[0], 0.0)) < 0.5, "%s: the halogen water is used up" % case[0])
+	# Non-stoichiometric mixes: either reagent can limit. Expected amounts come from the equation, not the engine.
+	for mix in [["chlorine_water", 20.0, "potassium_bromide_0_1m", 40.0, "bromine", 0.001], ["chlorine_water", 40.0, "potassium_bromide_0_1m", 20.0, "bromine", 0.001]]:
+		var limited := _vessel({mix[0]: mix[1], mix[2]: mix[3]})
+		_run(limited, 200.0, sim)
+		var made_mol := float(limited.dissolved.get(mix[4], 0.0)) / (_db.get_chemical(mix[4]) as ChemicalDefinition).molar_mass_g_mol
+		_check(absf(made_mol - float(mix[5])) < 1e-5, "%.0f mL %s + %.0f mL %s makes %.4f mol %s (equation: %.4f)" % [mix[1], mix[0], mix[3], mix[2], made_mol, mix[4], mix[5]])
 	for case in [["bromine_water", "potassium_chloride_0_1m"], ["chlorine_water", "potassium_chloride_0_1m"], ["bromine_water", "potassium_bromide_0_1m"]]:
 		var vessel := _vessel({case[0]: 20.0, case[1]: 20.0})
 		var text := _run(vessel, 60.0, sim)
@@ -202,8 +210,15 @@ func _test_presence_cache() -> void:
 	var after := AcidBase.compute_ph(vessel, _db)
 	_check(before < 2.0 and after > 6.5 and after < 7.5, "adding the base after the cache was warm still neutralises (pH %.2f -> %.2f)" % [before, after])
 	var cold := _vessel({"hydrochloric_acid_0_1m": 20.0, "sodium_hydroxide_0_1m": 20.0})
-	_run(cold, 30.0, sim)
-	_check(absf(AcidBase.compute_ph(cold, _db) - after) < 0.05, "a warm cache and a cold cache give the same result")
+	_run(cold, 30.0, LabSimulation.new(_db))  # a NEW engine: its cache is empty
+	_check(absf(AcidBase.compute_ph(cold, _db) - after) < 0.05, "a warm cache and an empty cache give the same result")
+	var engine := sim.engine
+	_check(not engine._candidate_cache.is_empty() and not engine._no_reaction_cache.is_empty(), "the caches are filled after stepping")
+	_db.content_revision += 1  # what a content rebuild does
+	engine._presence_key(vessel)
+	_check(engine._candidate_cache.is_empty() and engine._no_reaction_cache.is_empty(), "a content revision change clears both caches")
+	var ids: Array = engine._candidate_reaction_ids(vessel)
+	_check(not ids.is_empty() and engine._candidate_cache.size() == 1, "the candidate list is rebuilt and cached again")
 
 
 func _test_starch_iodine() -> void:
@@ -219,6 +234,17 @@ func _test_starch_iodine() -> void:
 	var alone := _vessel({"iodine_solution": 20.0})
 	_run(alone, 30.0, sim)
 	_check(alone.dissolved.is_empty(), "iodine alone stays iodine")
+
+
+func _test_halogen_chain() -> void:
+	print("-- halogen products feed the next test (chlorine water + KI + starch; bromine + KI)")
+	var sim := LabSimulation.new(_db)
+	var vessel := _vessel({"chlorine_water": 20.0, "potassium_iodide_0_1m": 20.0}, {"starch": 0.5})
+	_run(vessel, 200.0, sim)
+	_check(float(vessel.dissolved.get("starch_iodine_complex", 0.0)) > 0.0, "iodine made from chlorine water + KI turns starch blue-black")
+	var bromine_chain := _vessel({"chlorine_water": 20.0, "potassium_bromide_0_1m": 20.0, "potassium_iodide_0_1m": 40.0})
+	_run(bromine_chain, 300.0, sim)
+	_check(float(bromine_chain.dissolved.get("iodine", 0.0)) > 0.0, "bromine made from chlorine water + KBr goes on to displace iodine from KI")
 
 
 func _test_no_reaction_notes() -> void:

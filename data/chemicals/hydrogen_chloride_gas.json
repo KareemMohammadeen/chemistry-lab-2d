@@ -22,13 +22,13 @@
   },
   "melting_point_c": {
     "value": -114.2,
-    "status": "reference",
+    "status": "unverified_reference",
     "unit": "°C",
     "source": "Standard reference value (CRC-type tables); not re-fetched this session, verify before citing"
   },
   "boiling_point_c": {
     "value": -85.05,
-    "status": "reference",
+    "status": "unverified_reference",
     "unit": "°C",
     "source": "Standard reference value (CRC-type tables); not re-fetched this session, verify before citing"
   },

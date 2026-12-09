@@ -16,7 +16,7 @@
   "color_status": "display",
   "density_g_ml": {
     "value": 4.93,
-    "status": "reference",
+    "status": "unverified_reference",
     "unit": "g/mL",
     "source": "Standard reference value (recalled, not re-fetched); only used for a dissolved product"
   },

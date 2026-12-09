@@ -26,10 +26,10 @@ var reactions: Dictionary = {}
 var no_reaction_pairs: Array = []
 ## Reaction ids that came from the generated bundle (registered automatically, enabled by type).
 var generated_reaction_ids: Array[String] = []
+## Bumped every time the reaction or no-reaction data is (re)built; engine caches compare it.
+var content_revision: int = 0
 ## chemical_id -> reaction ids that list it as a reactant (or solute); lets the engine skip reactions
 ## whose substances are not in a vessel. Reactions without a reactant list are in `unindexed_reaction_ids`.
-## Bumped every time the reaction and no-reaction indexes are rebuilt; engine caches compare it.
-var content_revision: int = 0
 var reactant_index: Dictionary = {}
 var unindexed_reaction_ids: Array[String] = []
 ## chemical_id -> indexes into no_reaction_pairs that mention it.
@@ -136,6 +136,7 @@ static func onset_temperature_c(reaction: ReactionDefinition) -> float:
 ## chemical, or that contradict an enabled reaction (a pair is a contradiction when every reactant of a
 ## reaction is among its participants).
 func _load_no_reaction_pairs() -> void:
+	content_revision += 1
 	no_reaction_pairs.clear()
 	no_reaction_index.clear()
 	var seen := {}
