@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "description": "Data for the galvanic cell (two half-cells, a salt bridge and a voltmeter). Standard potentials are reduction potentials M^z+ + z e- -> M, in volts, relative to the standard hydrogen electrode.",
+  "constants": {
+    "gas_constant_j_per_mol_k": {
+      "value": 8.314462618,
+      "status": "reference",
+      "source": "CODATA 2018 exact value"
+    },
+    "standard_temperature_k": {
+      "value": 298.15,
+      "status": "reference",
+      "source": "standard thermodynamic temperature, 25 C"
+    }
+  },
+  "couples": [
+    {
+      "id": "zinc",
+      "metal_chemical": "zinc",
+      "cation_species": "zinc",
+      "charge": 2,
+      "electrons": 2,
+      "standard_potential_v": {
+        "value": -0.7618,
+        "status": "reference",
+        "unit": "V",
+        "source": "OpenStax Chemistry 2e, Appendix: Standard Electrode (Half-Cell) Potentials (stored copy at https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Electrochemistry_Tables/P2%3A_Standard_Electrode_Potentials, fetched 2026-12-09); the page does not state its standard conditions (taken as 25 C, 1 mol/L, 1 bar)"
+      }
+    },
+    {
+      "id": "copper",
+      "metal_chemical": "copper",
+      "cation_species": "copper_ii",
+      "charge": 2,
+      "electrons": 2,
+      "standard_potential_v": {
+        "value": 0.34,
+        "status": "reference",
+        "unit": "V",
+        "source": "OpenStax Chemistry 2e, Appendix: Standard Electrode (Half-Cell) Potentials (stored copy at https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Electrochemistry_Tables/P2%3A_Standard_Electrode_Potentials, fetched 2026-12-09); the page does not state its standard conditions (taken as 25 C, 1 mol/L, 1 bar)"
+      }
+    },
+    {
+      "id": "silver",
+      "metal_chemical": "silver",
+      "cation_species": "silver",
+      "charge": 1,
+      "electrons": 1,
+      "standard_potential_v": {
+        "value": 0.7996,
+        "status": "reference",
+        "unit": "V",
+        "source": "OpenStax Chemistry 2e, Appendix: Standard Electrode (Half-Cell) Potentials (stored copy at https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Electrochemistry_Tables/P2%3A_Standard_Electrode_Potentials, fetched 2026-12-09); the page does not state its standard conditions (taken as 25 C, 1 mol/L, 1 bar)"
+      }
+    },
+    {
+      "id": "iron",
+      "metal_chemical": "iron",
+      "cation_species": "iron_ii",
+      "charge": 2,
+      "electrons": 2,
+      "standard_potential_v": {
+        "value": -0.447,
+        "status": "reference",
+        "unit": "V",
+        "source": "OpenStax Chemistry 2e, Appendix: Standard Electrode (Half-Cell) Potentials (stored copy at https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Electrochemistry_Tables/P2%3A_Standard_Electrode_Potentials, fetched 2026-12-09); the page does not state its standard conditions (taken as 25 C, 1 mol/L, 1 bar)"
+      }
+    }
+  ],
+  "salts": [
+    {
+      "solid": "zinc_sulfate",
+      "solution": "zinc_sulfate_0_1m",
+      "cation_species": "zinc",
+      "cation_count": 1,
+      "anion_species": "sulfate",
+      "anion_count": 1,
+      "anion_charge": 2
+    },
+    {
+      "solid": "zinc_nitrate",
+      "solution": "zinc_nitrate_0_1m",
+      "cation_species": "zinc",
+      "cation_count": 1,
+      "anion_species": "nitrate",
+      "anion_count": 2,
+      "anion_charge": 1
+    },
+    {
+      "solid": "zinc_chloride",
+      "solution": "zinc_chloride_0_1m",
+      "cation_species": "zinc",
+      "cation_count": 1,
+      "anion_species": "chloride",
+      "anion_count": 2,
+      "anion_charge": 1
+    },
+    {
+      "solid": "copper_ii_sulfate",
+      "solution": "copper_ii_sulfate_0_1m",
+      "cation_species": "copper_ii",
+      "cation_count": 1,
+      "anion_species": "sulfate",
+      "anion_count": 1,
+      "anion_charge": 2
+    },
+    {
+      "solid": "copper_ii_nitrate",
+      "solution": "copper_ii_nitrate_0_1m",
+      "cation_species": "copper_ii",
+      "cation_count": 1,
+      "anion_species": "nitrate",
+      "anion_count": 2,
+      "anion_charge": 1
+    },
+    {
+      "solid": "copper_ii_chloride",
+      "solution": "copper_ii_chloride_0_1m",
+      "cation_species": "copper_ii",
+      "cation_count": 1,
+      "anion_species": "chloride",
+      "anion_count": 2,
+      "anion_charge": 1
+    },
+    {
+      "solid": "iron_ii_sulfate",
+      "solution": "iron_ii_sulfate_0_1m",
+      "cation_species": "iron_ii",
+      "cation_count": 1,
+      "anion_species": "sulfate",
+      "anion_count": 1,
+      "anion_charge": 2
+    },
+    {
+      "solid": "iron_ii_nitrate",
+      "solution": "iron_ii_nitrate_0_1m",
+      "cation_species": "iron_ii",
+      "cation_count": 1,
+      "anion_species": "nitrate",
+      "anion_count": 2,
+      "anion_charge": 1
+    },
+    {
+      "solid": "iron_ii_chloride",
+      "solution": "iron_ii_chloride_0_1m",
+      "cation_species": "iron_ii",
+      "cation_count": 1,
+      "anion_species": "chloride",
+      "anion_count": 2,
+      "anion_charge": 1
+    },
+    {
+      "solid": "silver_nitrate",
+      "solution": "silver_nitrate_0_1m",
+      "cation_species": "silver",
+      "cation_count": 1,
+      "anion_species": "nitrate",
+      "anion_count": 1,
+      "anion_charge": 1
+    },
+    {
+      "solid": "potassium_nitrate",
+      "solution": "potassium_nitrate_0_1m",
+      "cation_species": "potassium",
+      "cation_count": 1,
+      "anion_species": "nitrate",
+      "anion_count": 1,
+      "anion_charge": 1
+    },
+    {
+      "solid": "potassium_chloride",
+      "solution": "potassium_chloride_0_1m",
+      "cation_species": "potassium",
+      "cation_count": 1,
+      "anion_species": "chloride",
+      "anion_count": 1,
+      "anion_charge": 1
+    },
+    {
+      "solid": "potassium_sulfate",
+      "solution": "potassium_sulfate_0_1m",
+      "cation_species": "potassium",
+      "cation_count": 2,
+      "anion_species": "sulfate",
+      "anion_count": 1,
+      "anion_charge": 2
+    },
+    {
+      "solid": "copper_sulfate_pentahydrate",
+      "solution": null,
+      "cation_species": "copper_ii",
+      "cation_count": 1,
+      "anion_species": "sulfate",
+      "anion_count": 1,
+      "anion_charge": 2
+    },
+    {
+      "solid": "copper_sulfate_anhydrous",
+      "solution": null,
+      "cation_species": "copper_ii",
+      "cation_count": 1,
+      "anion_species": "sulfate",
+      "anion_count": 1,
+      "anion_charge": 2
+    }
+  ],
+  "spectator_cations": [
+    {
+      "species": "potassium",
+      "charge": 1
+    }
+  ],
+  "insoluble_pairs": {
+    "note": "Cation/anion pairs that precipitate. A cell is refused when its solutions and bridge would put such a pair in one vessel, because the model's discharge bookkeeping does not form precipitates.",
+    "pairs": [
+      [
+        "silver",
+        "chloride"
+      ],
+      [
+        "silver",
+        "sulfate"
+      ]
+    ],
+    "source": "solubility rules, https://chem.libretexts.org/Core/Physical_and_Theoretical_Chemistry/Equilibria/Solubilty/Solubility_Rules (fetched 2026-12-02); Ag2SO4 is only slightly soluble (about 0.8 g/100 mL), so it is refused rather than approximated"
+  }
+}

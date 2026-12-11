@@ -17,6 +17,7 @@ const EQUIPMENT_DIR := "res://data/equipment"
 const ELEMENTS_PATH := "res://data/elements/elements.json"
 const COMPOUNDS_DIR := "res://data/compounds"
 const CONSTANTS_PATH := "res://data/simulation/simulation_constants.json"
+const GALVANIC_PATH := "res://data/electrochemistry/galvanic_couples.json"
 const LAYOUT_PATH := "res://data/lab/layout.json"
 const BINARY_SYSTEMS_PATH := "res://data/materials/binary_systems.json"
 
@@ -43,6 +44,8 @@ var elements_by_number: Dictionary = {}
 var element_catalog: Dictionary = {}
 var compounds: Dictionary = {}
 var layout: LabLayout = null
+## Galvanic cell physics (standard potentials, salts); built from GALVANIC_PATH.
+var galvanic: GalvanicCell = null
 ## ThermalProfile by family root id (one entry per substance family, not per phase id).
 var thermal_families: Dictionary = {}
 ## BinaryMeltSystem list from data/materials/binary_systems.json.
@@ -90,6 +93,7 @@ func load_all() -> void:
 	_load_reference_data()
 	_resolve_thermal_profiles()
 	_load_binary_systems()
+	_load_galvanic()
 	for reaction_id in reactions.keys():
 		var reaction: ReactionDefinition = reactions[reaction_id]
 		if reaction.type == "dissolution":
@@ -460,6 +464,12 @@ func _resolve_thermal_profiles() -> void:
 		var chemical: ChemicalDefinition = chemicals[chemical_id]
 		if not chemical.thermal_family_id.is_empty() and not thermal_families.has(chemical.thermal_family_id):
 			errors.append("Chemical '%s' declares thermal family '%s', which has no thermal profile." % [chemical.id, chemical.thermal_family_id])
+
+
+func _load_galvanic() -> void:
+	galvanic = GalvanicCell.new(self, JsonDataLoader.load_dictionary(GALVANIC_PATH))
+	for problem in galvanic.validate():
+		errors.append(problem)
 
 
 func _load_binary_systems() -> void:
