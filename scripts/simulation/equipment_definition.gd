@@ -27,6 +27,8 @@ var support: Dictionary = {}
 var heater: Dictionary = {}
 ## Set for electrolysis cells: voltage_v, current_a (held constant while the power is on).
 var electrolysis: Dictionary = {}
+## Set for galvanic-cell parts: role ("bridge" or "meter") and, for a meter, load_resistance_ohm.
+var galvanic: Dictionary = {}
 ## Set for thermometers: min_c, max_c, insert_offset.
 var thermometer: Dictionary = {}
 ## Named points in local pixels (origin at the bottom centre): base, opening, pour_lip, support_top.
@@ -57,6 +59,7 @@ static func from_dictionary(data: Dictionary) -> EquipmentDefinition:
 	equipment.support = data.get("support", {})
 	equipment.heater = data.get("heater", {})
 	equipment.electrolysis = data.get("electrolysis", {})
+	equipment.galvanic = data.get("galvanic", {})
 	equipment.thermometer = data.get("thermometer", {})
 	equipment.interaction_points = data.get("interaction_points", {})
 	equipment.visual = data.get("visual", {})
@@ -66,6 +69,21 @@ static func from_dictionary(data: Dictionary) -> EquipmentDefinition:
 ## True for a switchable electrolysis cell (data "electrolysis" block).
 func is_electrolysis_cell() -> bool:
 	return not electrolysis.is_empty()
+
+
+## True for the voltmeter/load of a galvanic cell.
+func is_galvanic_meter() -> bool:
+	return str(galvanic.get("role", "")) == "meter"
+
+
+## True for a salt bridge (a small vessel of electrolyte whose two legs dip into two beakers).
+func is_salt_bridge() -> bool:
+	return str(galvanic.get("role", "")) == "bridge"
+
+
+## True when this equipment can be wired between two vessels.
+func is_galvanic_link() -> bool:
+	return is_galvanic_meter() or is_salt_bridge()
 
 
 ## True for a burette: its scale is numbered from 0 at the top, so a reading is capacity minus the liquid inside.

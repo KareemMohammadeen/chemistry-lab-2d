@@ -67,6 +67,11 @@
       "mode": "instant"
     },
     {
+      "id": "connect",
+      "label": "Connect to two beakers",
+      "mode": "instant"
+    },
+    {
       "id": "power",
       "label": "Switch power on or off",
       "mode": "instant"

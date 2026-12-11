@@ -4,6 +4,7 @@ extends Node
 ## while discharging. Run: godot --headless --path . res://tests/run_galvanic_tests.tscn
 
 const FARADAY := 96485.33212
+const SETUP_PATH := "res://data/setups/first_demo.json"
 
 var _db: ContentDatabase
 var _g: GalvanicCell
@@ -21,6 +22,7 @@ func _ready() -> void:
 	_test_discharge_conservation()
 	_test_limits()
 	_test_mixed_salts()
+	_test_circuit_in_simulation()
 	print("%d check(s), %d failure(s)" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -190,6 +192,97 @@ func _test_mixed_salts() -> void:
 	_check(absf(after_k - before_k) < 1.0e-12, "potassium is conserved with a K2SO4 bridge")
 	var sulfate_total := _g.species_moles(zinc, "sulfate") + _g.species_moles(copper, "sulfate") + _g.species_moles(bridge, "sulfate")
 	_check(sulfate_total > 0.0, "sulfate is still tracked")
+
+
+# ---------------------------------------------------------------- the whole circuit as lab objects
+
+var _host: SimulationHost
+
+
+func _submit(command: LabCommand, interaction: StringName, source: String, target: String, payload: Dictionary) -> InteractionResult:
+	var context := InteractionContext.create(interaction, source, target, {"device": "test"}, payload, _host.simulation.state.time_s)
+	return _host.submit(command.with_context(context))
+
+
+func _spawn(equipment_id: String, x: float, contents: Dictionary = {}) -> LabObject:
+	var command := SpawnObjectCommand.new()
+	var result := _submit(command, &"spawn", "", "", {"equipment_id": equipment_id, "position": Vector2(x, 0.0), "contents": contents})
+	_check(result.is_success, "spawn %s (%s)" % [equipment_id, result.message])
+	return _host.simulation.state.get_object(command.created_object_id)
+
+
+func _test_circuit_in_simulation() -> void:
+	print("-- circuit in the simulation")
+	_host = SimulationHost.new()
+	_check(_host.initialise(_db, SETUP_PATH), "the demo bench loads")
+	var sim := _host.simulation
+	var zinc_cell := _spawn("beaker_100ml", 100.0, {"liquids": {"zinc_sulfate_0_1m": 50.0}, "solids": {"zinc": 3.0}})
+	var copper_cell := _spawn("beaker_100ml", 300.0, {"liquids": {"copper_ii_sulfate_0_1m": 50.0}, "solids": {"copper": 3.0}})
+	var bridge := _spawn("salt_bridge", 200.0, {"liquids": {"potassium_nitrate_0_1m": 15.0}})
+	var meter := _spawn("galvanic_meter", 200.0)
+	_check(bridge != null and meter != null and bridge.vessel != null and meter.vessel == null, "the bridge holds liquid, the meter does not")
+	var status := sim.galvanic_status(meter.id)
+	_check(not bool(status["connected"]), "an unwired meter reports that it is not connected")
+	_check(_submit(ConnectCommand.new(), &"connect", meter.id, "", {"vessel_ids": [zinc_cell.id, copper_cell.id]}).is_success, "wire the meter to the two beakers")
+	status = sim.galvanic_status(meter.id)
+	_check(bool(status["connected"]) and not bool(status["complete"]) and str(status["reason"]).contains("salt bridge"), "without a bridge the meter shows open circuit: %s" % status["reason"])
+	_check(float((status["analysis"] as Dictionary)["e_cell_v"]) > 1.0, "the open-circuit voltage is still read")
+	_check(not _submit(ConnectCommand.new(), &"connect", bridge.id, "", {"vessel_ids": [zinc_cell.id, zinc_cell.id]}).is_success, "the same beaker twice is refused")
+	_check(not _submit(ConnectCommand.new(), &"connect", bridge.id, "", {"vessel_ids": [zinc_cell.id, meter.id]}).is_success, "a meter is not a beaker")
+	_check(not _submit(ConnectCommand.new(), &"connect", zinc_cell.id, "", {"vessel_ids": [zinc_cell.id, copper_cell.id]}).is_success, "a beaker cannot be wired like a bridge")
+	_check(_submit(ConnectCommand.new(), &"connect", bridge.id, "", {"vessel_ids": [zinc_cell.id, copper_cell.id]}).is_success, "wire the bridge")
+	_check(absf(bridge.position.x - 200.0) < 1.0e-6, "the bridge stands midway between the beakers")
+	status = sim.galvanic_status(meter.id)
+	_check(bool(status["complete"]) and float(status["current_a"]) == 0.0, "with the bridge the circuit is complete but the load is off, so no current")
+	var zinc_before := float(zinc_cell.vessel.solids["zinc"])
+	for _step in range(50):
+		sim.step(0.1)
+	_check(is_equal_approx(float(zinc_cell.vessel.solids["zinc"]), zinc_before), "an open circuit consumes nothing")
+	_check(_submit(PowerCommand.new(), &"power", meter.id, "", {"power": "on"}).is_success and meter.power_on, "close the load switch")
+	for _step in range(100):
+		sim.step(0.1)
+	_check(float(zinc_cell.vessel.solids["zinc"]) < zinc_before, "with the load on the zinc electrode dissolves")
+	_check(float(copper_cell.vessel.solids["copper"]) > 3.0, "with the load on the copper electrode grows")
+	# Charge: the zinc lost n_e/2 mol, with n_e = I t / F and I = E / R. E is almost constant over 10 s.
+	var lost_mol := (zinc_before - float(zinc_cell.vessel.solids["zinc"])) / _db.molar_mass_g_mol("zinc")
+	var expected_mol := 1.1018 / 10.0 * 10.0 / FARADAY / 2.0
+	_check(absf(lost_mol - expected_mol) / expected_mol < 0.01, "the zinc lost matches Faraday's law within 1%% (%s vs %s mol)" % [str(lost_mol), str(expected_mol)])
+	# Moving a wired beaker carries the bridge along; picking the bridge up takes it out of the circuit.
+	sim.move_object(copper_cell.id, Vector2(500.0, 0.0))
+	_check(absf(bridge.position.x - 300.0) < 1.0e-6 and bridge.links.size() == 2, "moving a beaker keeps the bridge connected and re-centres it")
+	# Undo and redo restore wiring, switch and contents together.
+	var linked_before := bridge.links.duplicate()
+	var undone := _host.undo()
+	_check(undone.is_success, "undo works with a circuit on the bench")
+	sim = _host.simulation
+	var bridge_after := sim.state.get_object(bridge.id)
+	_check(bridge_after != null and bridge_after.links.size() == 2 and linked_before.size() == 2, "undo keeps the wiring of the earlier state")
+	# Save and load round trip.
+	var path := "user://galvanic_roundtrip_test.json"
+	var saved := LabSessionStore.save_to_path(sim, _host.commands, path)
+	_check(bool(saved.get("ok", saved.get("success", true))), "the session with a circuit saves")
+	var meter_before := sim.state.get_object(meter.id)
+	meter_before.links.clear()
+	var loaded := LabSessionStore.load_from_path(sim, _host.commands, _host.database, path)
+	_check(bool(loaded.get("ok", loaded.get("success", true))), "the session with a circuit loads: %s" % str(loaded))
+	var meter_loaded := _host.simulation.state.get_object(meter.id)
+	_check(meter_loaded != null and meter_loaded.links.size() == 2, "the meter's wiring survives save and load")
+	_check(bool(_host.simulation.galvanic_status(meter.id)["connected"]), "the loaded circuit is connected again")
+	# A saved wire to a missing object is refused or pruned, never trusted.
+	_host.simulation.state.objects.erase(zinc_cell.id)
+	_host.simulation.prune_links()
+	_check(_host.simulation.state.get_object(meter.id).links.is_empty(), "wiring to a removed beaker is dropped")
+	# Exhaustion switches the load off and says why.
+	var tiny_zinc := _spawn("beaker_100ml", 700.0, {"liquids": {"zinc_sulfate_0_1m": 50.0}, "solids": {"zinc": 0.001}})
+	var plate := _spawn("beaker_100ml", 900.0, {"liquids": {"copper_ii_sulfate_0_1m": 50.0}, "solids": {"copper": 3.0}})
+	var bridge_two := _spawn("salt_bridge", 800.0, {"liquids": {"potassium_nitrate_0_1m": 15.0}})
+	var meter_two := _spawn("galvanic_meter", 800.0)
+	_submit(ConnectCommand.new(), &"connect", bridge_two.id, "", {"vessel_ids": [tiny_zinc.id, plate.id]})
+	_submit(ConnectCommand.new(), &"connect", meter_two.id, "", {"vessel_ids": [tiny_zinc.id, plate.id]})
+	_submit(PowerCommand.new(), &"power", meter_two.id, "", {"power": "on"})
+	for _step in range(600):
+		_host.simulation.step(0.1)
+	_check(not meter_two.power_on and tiny_zinc.vessel.observations.size() > 0, "a used-up electrode opens the load and records why")
 
 
 func _check(condition: bool, message: String) -> void:

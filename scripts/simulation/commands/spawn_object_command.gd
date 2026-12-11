@@ -4,7 +4,7 @@ extends LabCommand
 ## All state changes still pass through CommandStack snapshots for undo/redo.
 
 const ALLOWED_EQUIPMENT: Array[String] = [
-	"beaker_250ml", "beaker_100ml", "graduated_cylinder_100ml", "burette_50ml", "electrolysis_cell", "erlenmeyer_flask_250ml", "test_tube_20ml",
+	"beaker_250ml", "beaker_100ml", "graduated_cylinder_100ml", "burette_50ml", "electrolysis_cell", "salt_bridge", "galvanic_meter", "erlenmeyer_flask_250ml", "test_tube_20ml",
 	"reagent_bottle_500ml", "dropper_3ml", "thermometer_general", "hot_plate_basic", "cold_plate_basic",
 	"bunsen_burner", "evaporating_dish_porcelain"
 ]

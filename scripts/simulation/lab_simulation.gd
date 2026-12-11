@@ -77,20 +77,140 @@ func step(dt: float) -> void:
 		if item.power_on and item_equipment != null and item_equipment.is_electrolysis_cell():
 			for event in engine.execute_electrolysis(item.vessel, float(item_equipment.electrolysis.get("current_a", 0.0)), dt, glass):
 				_record_observation(item.id, event)
+	_step_galvanic(dt)
 	for heat_event in HeatSystem.step(state, database, dt, held_object_id):
 		_record_observation(str(heat_event["object_id"]), heat_event["entry"])
 
 
-## Moves an object and everything inserted in it (thermometers).
+## Moves an object and everything inserted in it (thermometers). Moving a wired object (salt bridge,
+## meter) takes it out of the circuit; moving a beaker carries the objects wired to it along.
 func move_object(object_id: String, new_position: Vector2) -> void:
 	var item := state.get_object(object_id)
 	if item == null:
 		return
+	item.links.clear()
 	item.position = new_position
+	for other_id in state.objects.keys():
+		var wired: LabObject = state.objects[other_id]
+		if wired.links.has(object_id):
+			_place_linked(wired)
 	for other_id in state.objects.keys():
 		var attached: LabObject = state.objects[other_id]
 		if attached.inserted_in == object_id:
 			attached.position = new_position + insert_offset(attached)
+
+
+# ---------------------------------------------------------------- galvanic cell
+
+## Wires a salt bridge or meter between two vessels and stands it between them.
+func connect_object(object_id: String, first_id: String, second_id: String) -> void:
+	var item := state.get_object(object_id)
+	if item == null:
+		return
+	item.links = [first_id, second_id]
+	item.supported_by = ""
+	item.inserted_in = ""
+	_place_linked(item)
+
+
+## A wired object stands on the bench midway between its two vessels.
+func _place_linked(item: LabObject) -> void:
+	var first := state.get_object(str(item.links[0])) if item.links.size() == 2 else null
+	var second := state.get_object(str(item.links[1])) if item.links.size() == 2 else null
+	if first == null or second == null:
+		item.links.clear()
+		return
+	item.position = Vector2((first.position.x + second.position.x) * 0.5, maxf(first.position.y, second.position.y))
+
+
+## Drops wiring that points at vessels that no longer exist (after an undo, a load or a reset).
+func prune_links() -> void:
+	for object_id in state.objects.keys():
+		var item: LabObject = state.objects[object_id]
+		if item.links.is_empty():
+			continue
+		var valid := item.links.size() == 2 and str(item.links[0]) != str(item.links[1])
+		for linked_id in item.links:
+			var other := state.get_object(str(linked_id))
+			if other == null or other.vessel == null or other.id == item.id:
+				valid = false
+		if not valid:
+			item.links.clear()
+
+
+## The salt bridge wired to exactly these two vessels, or null.
+func bridge_between(first_id: String, second_id: String) -> LabObject:
+	for object_id in state.objects.keys():
+		var candidate: LabObject = state.objects[object_id]
+		if candidate.vessel == null or candidate.links.size() != 2:
+			continue
+		var equipment := database.get_equipment(candidate.equipment_id)
+		if equipment == null or not equipment.is_salt_bridge():
+			continue
+		if (str(candidate.links[0]) == first_id and str(candidate.links[1]) == second_id) \
+				or (str(candidate.links[0]) == second_id and str(candidate.links[1]) == first_id):
+			return candidate
+	return null
+
+
+## What a galvanic meter shows: {"connected", "complete", "reason", "analysis", "first", "second", "bridge",
+## "load_ohm", "current_a"}. Nothing is stored; it is computed from the vessels.
+func galvanic_status(meter_id: String) -> Dictionary:
+	var status := {"connected": false, "complete": false, "reason": "", "analysis": {}, "first": "", "second": "",
+		"bridge": "", "load_ohm": 0.0, "current_a": 0.0}
+	var meter := state.get_object(meter_id)
+	if meter == null:
+		return status
+	var equipment := database.get_equipment(meter.equipment_id)
+	if equipment == null or not equipment.is_galvanic_meter():
+		return status
+	status["load_ohm"] = DataValue.number(equipment.galvanic, "load_resistance_ohm", 10.0)
+	if meter.links.size() != 2:
+		status["reason"] = "The leads are not connected. Select the meter and press Connect, then click the two beakers."
+		return status
+	var first := state.get_object(str(meter.links[0]))
+	var second := state.get_object(str(meter.links[1]))
+	if first == null or second == null or first.vessel == null or second.vessel == null:
+		status["reason"] = "A connected beaker is gone."
+		return status
+	status["connected"] = true
+	status["first"] = first.id
+	status["second"] = second.id
+	var bridge := bridge_between(first.id, second.id)
+	status["bridge"] = "" if bridge == null else bridge.id
+	var analysis := database.galvanic.analyse(first.vessel, second.vessel, null if bridge == null else bridge.vessel)
+	status["analysis"] = analysis
+	status["complete"] = bool(analysis["complete"])
+	status["reason"] = str(analysis["reason"])
+	if bool(analysis["complete"]) and meter.power_on:
+		status["current_a"] = float(analysis["e_cell_v"]) / float(status["load_ohm"])
+	return status
+
+
+func _step_galvanic(dt: float) -> void:
+	prune_links()
+	for object_id in state.objects.keys():
+		var meter: LabObject = state.objects[object_id]
+		if not meter.power_on or meter.links.size() != 2:
+			continue
+		var equipment := database.get_equipment(meter.equipment_id)
+		if equipment == null or not equipment.is_galvanic_meter():
+			continue
+		var status := galvanic_status(meter.id)
+		if not bool(status["complete"]):
+			continue
+		var analysis: Dictionary = status["analysis"]
+		var first := state.get_object(str(status["first"]))
+		var second := state.get_object(str(status["second"]))
+		var bridge := state.get_object(str(status["bridge"]))
+		var anode := first if int(analysis["anode"]) == 0 else second
+		var cathode := second if int(analysis["anode"]) == 0 else first
+		var outcome := database.galvanic.discharge(anode.vessel, cathode.vessel, bridge.vessel, analysis, float(status["current_a"]), dt)
+		var limited := str(outcome["limited_by"])
+		if limited != "":
+			meter.power_on = false
+			_record_observation(anode.id, {"text": "The current stops: the %s has run out." % limited,
+				"explanation": "Charge can only flow while the anode has metal to dissolve, the cathode has ions to plate out and the salt bridge has ions to carry the current."})
 
 
 ## Offset of an inserted object (thermometer) from the vessel's base point.
@@ -134,6 +254,7 @@ func capture_snapshot() -> Dictionary:
 
 func restore_snapshot(snapshot: Dictionary) -> void:
 	state.restore_from_dictionary(snapshot)
+	prune_links()
 	held_object_id = ""
 	state_restored.emit()
 

@@ -251,6 +251,18 @@ static func _validate_snapshot(snapshot: Dictionary, database: ContentDatabase) 
 				if related_item.get("vessel") == null or not bool(database.get_equipment(str(item.get("equipment_id", ""))).placement.get("insert_into_vessel", false)):
 					return "A saved insertion relationship is not supported by the equipment definitions."
 	for object_key in objects.keys():
+		var wired: Variant = (objects[object_key] as Dictionary).get("links", [])
+		if typeof(wired) != TYPE_ARRAY:
+			return "A saved object has invalid wiring."
+		var wired_ids: Array = wired
+		if wired_ids.is_empty():
+			continue
+		if wired_ids.size() != 2 or str(wired_ids[0]) == str(wired_ids[1]):
+			return "A saved object is wired to the wrong number of beakers."
+		for wired_id in wired_ids:
+			if not objects.has(str(wired_id)) or str(wired_id) == str(object_key) or (objects[str(wired_id)] as Dictionary).get("vessel") == null:
+				return "A saved object is wired to something that is not a vessel."
+	for object_key in objects.keys():
 		if _has_relation_cycle(objects, str(object_key)):
 			return "A saved object is part of a circular support or insertion chain."
 	return ""
