@@ -116,6 +116,7 @@ func _apply_view_transforms(sim: LabSimulation) -> void:
 		var view: EquipmentView = _views[object_id]
 		var item := sim.state.get_object(str(object_id))
 		view.anchor = _anchor_for(sim, item)
+		view.link_tips = _link_tips_for(sim, item, view)
 		view.z_index = _z_for(sim, item)
 		view.is_being_dragged = str(object_id) == _drag_id
 		view.is_drop_target = str(object_id) == _drop_preview_id
@@ -194,9 +195,44 @@ func _on_state_restored() -> void:
 func _anchor_for(sim: LabSimulation, item: LabObject) -> Vector2:
 	if item.id == _drag_id:
 		return _drag_anchor
+	if item.links.size() == 2:
+		# A wired object stands midway between its two beakers, following them while one is dragged.
+		var first := sim.state.get_object(str(item.links[0]))
+		var second := sim.state.get_object(str(item.links[1]))
+		if first != null and second != null:
+			var first_anchor := _anchor_for(sim, first)
+			var second_anchor := _anchor_for(sim, second)
+			return Vector2((first_anchor.x + second_anchor.x) * 0.5, maxf(first_anchor.y, second_anchor.y))
 	if _drag_id != "" and item.inserted_in == _drag_id:
 		return _drag_anchor + sim.insert_offset(item)
 	return item.position
+
+
+## Where the legs of a wired salt bridge, or the leads of a wired meter, end, in the view's own coordinates:
+## inside each beaker, on the side facing the other beaker (bridge) or away from it (leads).
+func _link_tips_for(sim: LabSimulation, item: LabObject, view: EquipmentView) -> Array:
+	var tips: Array = []
+	if item.links.size() != 2:
+		return tips
+	var equipment := view.equipment_definition()
+	var anchors: Array = []
+	var heights: Array = []
+	for linked_id in item.links:
+		var linked := sim.state.get_object(str(linked_id))
+		var linked_view := _views.get(str(linked_id)) as EquipmentView
+		if linked == null or linked_view == null:
+			return []
+		anchors.append(_anchor_for(sim, linked))
+		heights.append(linked_view.visual_height())
+	for index in range(2):
+		var here: Vector2 = anchors[index]
+		var there: Vector2 = anchors[1 - index]
+		var direction := 1.0 if there.x >= here.x else -1.0
+		var height := float(heights[index])
+		var tip := Vector2(here.x + direction * 14.0, here.y - height * 0.55) if equipment.is_salt_bridge() \
+			else Vector2(here.x - direction * 14.0, here.y - height * 0.22)
+		tips.append(tip - view.anchor)
+	return tips
 
 
 ## `depth` stops a circular support/insertion chain (only possible in a hand-edited session file) from

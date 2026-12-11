@@ -7,6 +7,7 @@
 - Limits and source notes are in `docs/MATERIAL_THERMODYNAMICS.md` (threshold depends on CO2 pressure, intermediate hydrates not modelled, sample heat capacity not counted, one conflicting enthalpy found and recorded).
 
 ## Unreleased — observable reactions
+- Galvanic cell (decision D-036): `salt_bridge` and `galvanic_meter` equipment, sourced standard potentials for Zn/Cu/Ag/Fe, Nernst voltage, a connect command, a load switch that discharges the cell by Faraday's law with exact ion bookkeeping, inspector rows, drawing and precise hit-testing of the wired parts. Wiring is saved and undone with the rest of the state. Verified headless: galvanic 80/0, all older suites unchanged, ui_probe, gameplay_probe and the new galvanic_probe 0 failures.
 - Gas smoke: new `hydrogen_chloride_gas` chemical, new `synthesis` reaction type, and NH3(g) + HCl(g) -> NH4Cl(s) with white-smoke observable (ΔH unknown). Verified headless: generated 49/0, simulation 1661/0, observable 1447/0, no-reaction 0 failures, other suites unchanged.
 - Review fixes (see docs/FINAL_REVIEW.md, second review): real cache invalidation tests, tighter tolerances, halogen products chain into later tests, iodine reagent strength, provenance labels, burette 0 mark.
 - Burette: scale numbered from 0 at the top plus a "Burette reading" inspector row. Verified headless (titration 38/0) and by screenshot.

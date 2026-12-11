@@ -51,6 +51,8 @@ static func inspect(sim: LabSimulation, object_id: String) -> Dictionary:
 			data["summary"] = "Cooled surfaces warm slowly back to room temperature. Very cold surfaces can hurt skin; check the surface temperature before touching."
 		else:
 			data["summary"] = "Hot surfaces stay hot after switching off. Check the surface temperature before touching."
+	elif equipment.is_galvanic_meter():
+		_describe_meter(sim, item, equipment, data)
 	elif not equipment.thermometer.is_empty():
 		rows.append({"label": "Reading", "value": UnitFormat.temperature_c(sim.thermometer_reading_c(object_id))})
 		data["summary"] = "Put it into a vessel to measure the temperature of its contents."
@@ -69,6 +71,7 @@ static func _describe_vessel(sim: LabSimulation, item: LabObject, equipment: Equ
 	if equipment.has_scale_from_top():
 		# Burette reading: 0 mL at the top mark. Titre = final reading - initial reading.
 		rows.append({"label": "Burette reading", "value": "%.2f mL (0 at the top; titre = final - initial)" % maxf(vessel.capacity_ml - vessel.liquid_volume_ml(), 0.0)})
+	_describe_galvanic_vessel(sim, item, equipment, data)
 	var ph := AcidBase.compute_ph(vessel, db)
 	if not is_nan(ph):
 		rows.append({"label": "pH (calculated)", "value": "%.1f" % ph})
@@ -152,6 +155,11 @@ static func _describe_vessel(sim: LabSimulation, item: LabObject, equipment: Equ
 		actions.append({"id": "power", "label": "Switch power off" if item.power_on else "Switch power on",
 			"hint": "Passes a constant %.1f A (%.0f V DC) through the liquid between the graphite electrodes." % [
 				float(equipment.electrolysis.get("current_a", 0.0)), float(equipment.electrolysis.get("voltage_v", 0.0))]})
+	if equipment.is_salt_bridge():
+		actions.append({"id": "connect", "label": "Connect to beakers" if item.links.is_empty() else "Move to other beakers",
+			"hint": "Then click the first beaker and the second beaker. The legs dip into their solutions."})
+		if not item.links.is_empty():
+			actions.append({"id": "disconnect", "label": "Disconnect", "hint": "Lift the legs out of both beakers."})
 	if vessel.is_closed_system:
 		actions.append({"id": "vent_system", "label": "Return to open system", "hint": "Clear the retained virtual-gas ledger and return the model to ambient pressure."})
 	if db.reactions.has("magnesium_combustion_virtual_demo"):
@@ -176,6 +184,87 @@ static func _describe_vessel(sim: LabSimulation, item: LabObject, equipment: Equ
 			rows.append({"label": "Suggested experiments", "value": "%d virtual demos" % experiments.size()})
 			data["experiments"] = experiments.slice(0, 5)
 	data["summary"] = main_chemical.summary if main_chemical != null else "Empty. Drag a bottle onto it to fill it."
+
+
+## Half-cell facts for a beaker with a metal electrode, and the connection of a salt bridge.
+static func _describe_galvanic_vessel(sim: LabSimulation, item: LabObject, equipment: EquipmentDefinition, data: Dictionary) -> void:
+	var rows: Array = data["rows"]
+	if equipment.is_salt_bridge():
+		var electrolyte := sim.database.galvanic.bridge_electrolyte(item.vessel)
+		rows.append({"label": "Electrolyte", "value": "none: fill it with a potassium salt solution" if electrolyte.is_empty()
+			else _name_of(sim.database.get_chemical(str((electrolyte["salt"] as Dictionary)["solid"])), str((electrolyte["salt"] as Dictionary)["solid"]))})
+		rows.append({"label": "Legs", "value": _wired_text(sim, item)})
+		return
+	var has_electrode := false
+	for solid_id in item.vessel.solids.keys():
+		if sim.database.galvanic.has_couple_for_metal(str(solid_id)):
+			has_electrode = true
+	if not has_electrode:
+		return
+	var half := sim.database.galvanic.half_cell(item.vessel)
+	if bool(half["ok"]):
+		var couple: Dictionary = half["couple"]
+		var metal := sim.database.get_chemical(str(couple["metal_chemical"]))
+		rows.append({"label": "Half-cell", "value": "%s electrode in %.3f mol/L of its ions: E = %+.3f V (Nernst, standard hydrogen electrode scale)" % [
+			metal.display_name if metal != null else str(couple["metal_chemical"]), float(half["concentration_mol_l"]), float(half["potential_v"])]})
+	else:
+		rows.append({"label": "Half-cell", "value": str(half["reason"])})
+
+
+static func _wired_text(sim: LabSimulation, item: LabObject) -> String:
+	if item.links.size() != 2:
+		return "Not connected"
+	var first := sim.state.get_object(str(item.links[0]))
+	var second := sim.state.get_object(str(item.links[1]))
+	if first == null or second == null:
+		return "Not connected"
+	return "%s and %s" % [_half_cell_name(sim, first), _half_cell_name(sim, second)]
+
+
+## "Zinc half-cell" when the beaker holds a recognisable electrode and solution, else the beaker's own name.
+static func _half_cell_name(sim: LabSimulation, vessel_object: LabObject) -> String:
+	var half := sim.database.galvanic.half_cell(vessel_object.vessel)
+	if bool(half["ok"]):
+		var metal := sim.database.get_chemical(str((half["couple"] as Dictionary)["metal_chemical"]))
+		return "%s half-cell" % (metal.display_name if metal != null else "metal")
+	return sim.object_label(vessel_object)
+
+
+## The voltmeter and load: open-circuit voltage, which electrode is which, and the current with the load on.
+static func _describe_meter(sim: LabSimulation, item: LabObject, equipment: EquipmentDefinition, data: Dictionary) -> void:
+	var rows: Array = data["rows"]
+	var status := sim.galvanic_status(item.id)
+	rows.append({"label": "Leads", "value": _wired_text(sim, item)})
+	var analysis: Dictionary = status["analysis"]
+	var actions: Array = data["actions"]
+	actions.append({"id": "connect", "label": "Connect leads" if item.links.is_empty() else "Move leads",
+		"hint": "Then click the first beaker and the second beaker. Each lead clips onto the metal electrode."})
+	if not item.links.is_empty():
+		actions.append({"id": "disconnect", "label": "Disconnect", "hint": "Take the leads off both beakers."})
+	if bool(status["connected"]) and analysis.has("cells") and not (analysis["cells"] as Array).is_empty():
+		var cells: Array = analysis["cells"]
+		var first_half: Dictionary = cells[0]
+		var second_half: Dictionary = cells[1]
+		if bool(first_half["ok"]) and bool(second_half["ok"]) and bool(status["complete"]):
+			var anode_index := int(analysis["anode"])
+			var cathode_index := int(analysis["cathode"])
+			rows.append({"label": "Voltage (EMF)", "value": "%.3f V" % float(analysis["e_cell_v"])})
+			rows.append({"label": "Anode (-): oxidation", "value": _electrode_text(sim, cells[anode_index])})
+			rows.append({"label": "Cathode (+): reduction", "value": _electrode_text(sim, cells[cathode_index])})
+			rows.append({"label": "Electrons flow", "value": "through the wire from the anode to the cathode"})
+		else:
+			rows.append({"label": "Voltage (EMF)", "value": "no reading until the circuit is complete"})
+	rows.append({"label": "Circuit", "value": "Complete: ions can move through the salt bridge" if bool(status["complete"]) else str(status["reason"])})
+	rows.append({"label": "Load", "value": ("Closed: %.0f ohm, %.1f mA" % [float(status["load_ohm"]), float(status["current_a"]) * 1000.0]) if item.power_on else "Open (no current)"})
+	actions.append({"id": "power", "label": "Open the load switch" if item.power_on else "Close the load switch",
+		"hint": "With the switch closed the cell drives a current of E / %.0f ohm; the anode metal dissolves and the cathode metal plates out." % float(status["load_ohm"])})
+	data["summary"] = "Measures the cell voltage. Needs two half-cells joined by a salt bridge; the voltage follows the Nernst equation, so it changes with concentration and temperature."
+
+
+static func _electrode_text(sim: LabSimulation, half: Dictionary) -> String:
+	var couple: Dictionary = half["couple"]
+	var metal := sim.database.get_chemical(str(couple["metal_chemical"]))
+	return "%s, E = %+.3f V (%.3f mol/L ions)" % [metal.display_name if metal != null else str(couple["metal_chemical"]), float(half["potential_v"]), float(half["concentration_mol_l"])]
 
 
 ## Plain-language classification of what the solids and melts in a vessel are: a physical mixture,

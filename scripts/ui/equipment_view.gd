@@ -32,6 +32,11 @@ const THERMOMETER_BULB_RADIUS := 8.0
 const THERMOMETER_STEM_HALF_WIDTH := 4.0
 const THERMOMETER_TICK_EVERY_C := 20.0
 const RIM_HEIGHT := 5.0
+const BRIDGE_ARCH_PX := 40.0
+const BRIDGE_GLASS_PX := 13.0
+const BRIDGE_FILL_PX := 8.0
+const LEAD_PX := 3.0
+const LINK_HIT_PX := 12.0
 const HEAT_START_C := 45.0
 const HEAT_FULL_C := 95.0
 const STEAM_START_C := 70.0
@@ -79,6 +84,8 @@ var drop_target_valid: bool = false
 var drag_tilt_target: float = 0.0
 ## Where the object stands (base point), set by the workspace.
 var anchor: Vector2 = Vector2.ZERO
+## Local end points of a wired salt bridge's legs or a meter's leads (empty when not connected). Set by the workspace.
+var link_tips: Array = []
 ## Temporary displacement and tilt used by pour animations.
 var visual_offset: Vector2 = Vector2.ZERO
 var visual_tilt: float = 0.0
@@ -148,6 +155,11 @@ func local_bounds() -> Rect2:
 	var bounds := Rect2(-width, -visual_height() - padding, width * 2.0, visual_height() + padding * 2.0)
 	if _equipment != null and _equipment.is_electrolysis_cell():
 		bounds = bounds.expand(Vector2(half_width() + ELECTROLYSIS_SUPPLY_REACH_PX, 0.0))   # the supply box beside the glass
+	if _equipment != null and _equipment.is_galvanic_link():
+		for tip_value in link_tips:
+			var tip: Vector2 = tip_value
+			bounds = bounds.expand(tip)
+			bounds = bounds.expand(Vector2(tip.x, tip.y - BRIDGE_ARCH_PX))
 	return bounds
 
 
@@ -167,7 +179,47 @@ func drag_rotation_offset() -> float:
 ## workspace origin, so this view's own transform maps laboratory pixels to local ones even
 ## while the whole workspace is scaled to fit the stage.
 func contains_point(point: Vector2) -> bool:
-	return local_bounds().has_point(get_transform().affine_inverse() * point)
+	var local := get_transform().affine_inverse() * point
+	if _equipment != null and _equipment.is_galvanic_link() and link_tips.size() == 2:
+		return _hits_link_shape(local)
+	return local_bounds().has_point(local)
+
+
+## A wired bridge or meter is picked where it is drawn (its tube, its leads, the meter body), not in the large
+## rectangle that encloses them, so it never hides the beakers or the other wired part behind that rectangle.
+func _hits_link_shape(local: Vector2) -> bool:
+	if _equipment.is_galvanic_meter() and Rect2(-half_width(), -visual_height(), half_width() * 2.0, visual_height()).grow(HIT_PADDING).has_point(local):
+		return true
+	for path_value in _link_paths():
+		var path: PackedVector2Array = path_value
+		for index in range(path.size() - 1):
+			var nearest := Geometry2D.get_closest_point_to_segment(local, path[index], path[index + 1])
+			if nearest.distance_to(local) <= LINK_HIT_PX:
+				return true
+	return false
+
+
+## The centre lines of the wired bridge tube (one polyline) or of the two meter leads (two), in local pixels.
+func _link_paths() -> Array:
+	var paths: Array = []
+	if link_tips.size() != 2:
+		return paths
+	if _equipment.is_salt_bridge():
+		var left: Vector2 = link_tips[0]
+		var right: Vector2 = link_tips[1]
+		var arch_y := minf(left.y, right.y) - BRIDGE_ARCH_PX
+		paths.append(PackedVector2Array([left, Vector2(left.x, arch_y), Vector2(right.x, arch_y), right]))
+		return paths
+	for index in range(2):
+		var tip: Vector2 = link_tips[index]
+		var start := Vector2(-28.0 if index == 0 else 28.0, -visual_height())
+		var control := Vector2(start.x + (tip.x - start.x) * 0.5, minf(start.y, tip.y) - 34.0)
+		var path := PackedVector2Array()
+		for step in range(11):
+			var t := float(step) / 10.0
+			path.append(start.lerp(control, t).lerp(control.lerp(tip, t), t))
+		paths.append(path)
+	return paths
 
 
 ## The lip the contents leave from when tilted, in local pixels.
@@ -339,6 +391,10 @@ func _draw() -> void:
 		"electrolysis_cell":
 			_draw_vessel_body(item.vessel)
 			_draw_electrolysis_parts(item)
+		"salt_bridge":
+			_draw_salt_bridge(item)
+		"galvanic_meter":
+			_draw_galvanic_meter()
 		_:
 			_draw_vessel_body(item.vessel)
 	_draw_hot_label(item)
@@ -1018,6 +1074,83 @@ func _draw_thermometer() -> void:
 		mark += THERMOMETER_TICK_EVERY_C
 	draw_string(ThemeDB.fallback_font, Vector2(-30.0, -height - 8.0), "%.1f °C" % _shown_reading_c,
 		HORIZONTAL_ALIGNMENT_CENTER, 60.0, FONT_SIZE_SMALL, LabColors.TEXT_PRIMARY)
+
+
+## Salt bridge: an inverted glass U-tube whose legs end in the two beakers. The electrolyte inside is drawn
+## when the tube holds any; unconnected it stands on the bench with its legs down.
+func _draw_salt_bridge(item: LabObject) -> void:
+	var left := Vector2(-half_width(), -6.0)
+	var right := Vector2(half_width(), -6.0)
+	if link_tips.size() == 2:
+		left = link_tips[0]
+		right = link_tips[1]
+	var arch_y := minf(left.y, right.y) - BRIDGE_ARCH_PX
+	if link_tips.size() != 2:
+		arch_y = -visual_height()
+	var path := PackedVector2Array([left, Vector2(left.x, arch_y), Vector2(right.x, arch_y), right])
+	var filled := item.vessel != null and item.vessel.liquid_volume_ml() > MIN_VISIBLE_ML
+	draw_polyline(path, Color(GLASS_TINT, 0.28), BRIDGE_GLASS_PX, true)
+	for corner in [path[1], path[2]]:
+		draw_circle(corner, BRIDGE_GLASS_PX * 0.5, Color(GLASS_TINT, 0.28))
+	if filled:
+		var liquid := Color(_shown_color.r, _shown_color.g, _shown_color.b, maxf(_shown_color.a, 0.55))
+		draw_polyline(path, liquid, BRIDGE_FILL_PX, true)
+		for corner in [path[1], path[2]]:
+			draw_circle(corner, BRIDGE_FILL_PX * 0.5, liquid)
+	draw_polyline(path, LabColors.GLASS_EDGE, 1.5, true)
+	draw_string(ThemeDB.fallback_font, Vector2(-40.0, arch_y - 8.0), "Salt bridge" if filled else "Salt bridge (empty)",
+		HORIZONTAL_ALIGNMENT_CENTER, 80.0, FONT_SIZE_SMALL, LabColors.TEXT_SECONDARY)
+
+
+## Voltmeter with a switchable load. The screen shows the cell voltage only while the circuit is complete.
+func _draw_galvanic_meter() -> void:
+	var status := _sim.galvanic_status(object_id)
+	var width := half_width()
+	var height := visual_height()
+	var body := Rect2(-width, -height, width * 2.0, height)
+	draw_style_box(_plate_style, body)
+	var screen := Rect2(-width + 10.0, -height + 10.0, width * 2.0 - 20.0, 36.0)
+	draw_rect(screen, Color("#10201A"))
+	var item := _sim.state.get_object(object_id)
+	var complete := bool(status["complete"])
+	var text := "-- V"
+	var colour := LabColors.TEXT_SECONDARY
+	if complete:
+		text = "%.3f V" % float((status["analysis"] as Dictionary)["e_cell_v"])
+		colour = Color("#7CE0A0")
+	draw_string(ThemeDB.fallback_font, screen.position + Vector2(0.0, 26.0), text, HORIZONTAL_ALIGNMENT_CENTER,
+		screen.size.x, 22, colour)
+	var current_text := "load open"
+	if item != null and item.power_on:
+		current_text = "%.1f mA" % (float(status["current_a"]) * 1000.0)
+	draw_string(ThemeDB.fallback_font, Vector2(-width, -height + 62.0), current_text, HORIZONTAL_ALIGNMENT_CENTER,
+		width * 2.0, FONT_SIZE_SMALL, LabColors.TEXT_PRIMARY)
+	if item != null and item.power_on:
+		draw_circle(Vector2(width - 14.0, -height + 56.0), 4.0, Color("#7CE0A0"))
+	if link_tips.size() != 2:
+		return
+	var cathode_index := int((status["analysis"] as Dictionary).get("cathode", -1)) if complete else -1
+	for index in range(2):
+		var tip: Vector2 = link_tips[index]
+		var start := Vector2(-28.0 if index == 0 else 28.0, -height)
+		var control := Vector2(start.x + (tip.x - start.x) * 0.5, minf(start.y, tip.y) - 34.0)
+		var lead_colour := Color("#7A8794")
+		var role := ""
+		if complete and index == cathode_index:
+			lead_colour = Color("#E8645A")
+			role = "cathode +"
+		elif complete:
+			lead_colour = Color("#2B2F36")
+			role = "anode -"
+		var points := PackedVector2Array()
+		for step in range(21):
+			var t := float(step) / 20.0
+			points.append(start.lerp(control, t).lerp(control.lerp(tip, t), t))
+		draw_polyline(points, lead_colour, LEAD_PX, true)
+		draw_circle(tip, 4.0, lead_colour)
+		if role != "":
+			draw_string(ThemeDB.fallback_font, tip + Vector2(-40.0, 20.0), role, HORIZONTAL_ALIGNMENT_CENTER, 80.0,
+				FONT_SIZE_SMALL, lead_colour.lightened(0.35))
 
 
 ## Bunsen burner: base, barrel, a tripod with gauze that carries a dish, and a flame while it is lit.

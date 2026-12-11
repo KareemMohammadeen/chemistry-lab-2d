@@ -22,6 +22,9 @@ var _drag_object_id: String = ""
 var _grab_offset: Vector2 = Vector2.ZERO
 ## While set, the next click on a vessel completes this action (currently only "pour").
 var _armed_action: StringName = &""
+## Galvanic wiring in progress: the bridge or meter being wired and the first beaker already chosen.
+var _connect_source_id: String = ""
+var _connect_first_id: String = ""
 ## "<object id>:<unit>" -> amount chosen in the inspector.
 var _amounts: Dictionary = {}
 
@@ -286,7 +289,9 @@ func _plan_drop(source_id: String, pointer: Vector2, base_point: Vector2) -> Dic
 		var support_context := _make_context(&"place", source_id, support_id, {"mode": PlaceCommand.MODE_SUPPORT}, pointer_data)
 		return {"command": PlaceCommand.new().with_context(support_context), "reason": "", "target": support_id, "kind": "place"}
 
-	var target_id := _workspace.object_id_at(pointer, source_id)
+	# A salt bridge or meter is wired with Connect, never tipped into a beaker it happens to be dropped over.
+	var dropped_equipment := _host.simulation.database.get_equipment(_host.simulation.state.get_object(source_id).equipment_id)
+	var target_id := "" if dropped_equipment.is_galvanic_link() else _workspace.object_id_at(pointer, source_id)
 	if target_id != "":
 		return _plan_drop_on_object(source_id, target_id, pointer_data)
 
@@ -429,6 +434,10 @@ func _on_action_requested(action_id: StringName, payload: Dictionary) -> void:
 			_run_simple(&"heat", HeatCommand.new(), payload)
 		&"power":
 			_run_simple(&"power", PowerCommand.new(), {"power": "toggle"})
+		&"connect":
+			_arm_connect()
+		&"disconnect":
+			_run_simple(&"connect", ConnectCommand.new(), {"vessel_ids": []})
 		&"vent_system":
 			_run_simple(&"vent_system", VentSystemCommand.new(), {})
 		&"run_demo":
@@ -456,9 +465,48 @@ func _arm_pour() -> void:
 
 func _cancel_armed_action() -> void:
 	_armed_action = &""
+	_connect_source_id = ""
+	_connect_first_id = ""
+
+
+func _arm_connect() -> void:
+	var item := _host.simulation.state.get_object(_selected_id) if _selected_id != "" else null
+	if item == null:
+		_say("Select the salt bridge or the meter first.", &"warning")
+		return
+	_armed_action = &"connect"
+	_connect_source_id = item.id
+	_connect_first_id = ""
+	_say("Click the first beaker. Press Esc to cancel.", &"info")
+
+
+## First click picks the first beaker, second click the second one; then the wiring is one undoable command.
+func _complete_connect(pointer: Vector2) -> void:
+	var sim := _host.simulation
+	var target_id := _workspace.object_id_at(pointer, _connect_source_id)
+	var target := sim.state.get_object(target_id) if target_id != "" else null
+	if target == null or target.vessel == null or target.id == _connect_source_id:
+		_say("Connecting cancelled: click a beaker.", &"warning")
+		_cancel_armed_action()
+		return
+	if _connect_first_id == "":
+		_connect_first_id = target_id
+		_say("Now click the second beaker.", &"info")
+		return
+	var command := ConnectCommand.new()
+	var source_id := _connect_source_id
+	var context := _make_context(&"connect", source_id, "", {"vessel_ids": [_connect_first_id, target_id]}, _pointer_data(pointer))
+	_cancel_armed_action()
+	var result := _host.submit(command.with_context(context))
+	_say(result.message, &"info" if result.is_success else &"warning")
+	if result.is_success:
+		_select(source_id)
 
 
 func _complete_armed_action(pointer: Vector2) -> void:
+	if _armed_action == &"connect":
+		_complete_connect(pointer)
+		return
 	var source_id := _selected_id
 	_armed_action = &""
 	var target_id := _workspace.object_id_at(pointer, source_id)
