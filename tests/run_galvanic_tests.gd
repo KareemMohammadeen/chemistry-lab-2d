@@ -20,7 +20,9 @@ func _ready() -> void:
 	_test_potentials()
 	_test_refusals()
 	_test_discharge_conservation()
+	_test_other_couples()
 	_test_limits()
+	_test_data_validation()
 	_test_mixed_salts()
 	_test_circuit_in_simulation()
 	print("%d check(s), %d failure(s)" % [_checks, _failures])
@@ -30,6 +32,7 @@ func _ready() -> void:
 func _beaker(liquids: Dictionary, solids: Dictionary = {}, dissolved: Dictionary = {}) -> VesselState:
 	var vessel := VesselState.new()
 	vessel.capacity_ml = 100.0
+	vessel.temperature_c = 25.0
 	for id in liquids.keys():
 		vessel.add_liquid(id, float(liquids[id]))
 	for id in solids.keys():
@@ -60,12 +63,8 @@ func _test_potentials() -> void:
 	# Nernst: ten times less zinc ions raises the cell voltage by (RT/2F) ln 10 = 0.02958 V at 25 C.
 	var dilute_zinc := _beaker({"zinc_sulfate_0_1m": 5.0, "water": 45.0}, {"zinc": 3.0})
 	var shifted := _g.analyse(dilute_zinc, cells[1], cells[2])
-	var expected := 1.1018 + 0.5 * 0.0257 * log(10.0) # Zn side drops by 0.0296 V, so E rises
-	dilute_zinc.temperature_c = 25.0
-	shifted = _g.analyse(dilute_zinc, cells[1], cells[2])
 	var rise := float(shifted["e_cell_v"]) - float(analysis["e_cell_v"])
 	_check(absf(rise - 8.314462618 * 298.15 / (2.0 * FARADAY) * log(10.0)) < 5.0e-4, "10x less Zn2+ raises E by RT/2F ln 10 (%.4f V)" % rise)
-	_check(expected > 0.0, "sanity")
 	# Silver is the stronger cathode: Cu | Ag cell, E0 = 0.7996 - 0.34 = 0.4596 V.
 	var silver := _beaker({"silver_nitrate_0_1m": 50.0}, {"silver": 2.0})
 	var cu_ag := _g.analyse(cells[1], silver, cells[2])
@@ -94,16 +93,27 @@ func _test_refusals() -> void:
 	var two_metals := _beaker({"zinc_sulfate_0_1m": 50.0}, {"zinc": 1.0, "copper": 1.0})
 	_check(not bool(_g.analyse(two_metals, cells[1], cells[2])["complete"]), "two metals in one beaker are refused")
 	var chloride_bridge := _beaker({"potassium_chloride_0_1m": 20.0})
-	var silver_anode_check := _g.analyse(_beaker({"silver_nitrate_0_1m": 50.0}, {"silver": 2.0}), _beaker({"copper_ii_sulfate_0_1m": 50.0}, {"copper": 2.0}), chloride_bridge)
-	_check(not bool(silver_anode_check["complete"]) or int(silver_anode_check["anode"]) != 0, "silver is never the anode here, so a chloride bridge is fine against copper")
-	var silver_vs_nothing := _g.analyse(_beaker({"silver_nitrate_0_1m": 50.0}, {"silver": 2.0}), _beaker({"silver_nitrate_0_1m": 5.0, "water": 45.0}, {"silver": 2.0}), chloride_bridge)
-	_check(not bool(silver_vs_nothing["complete"]) and silver_vs_nothing["reason"].contains("precipitate"), "a chloride bridge with a silver anode is refused: %s" % silver_vs_nothing["reason"])
+	var copper_zinc := _g.analyse(cells[0], cells[1], chloride_bridge)
+	_check(bool(copper_zinc["complete"]), "a chloride bridge is fine between zinc and copper: %s" % copper_zinc["reason"])
+	var silver_cell := _beaker({"silver_nitrate_0_1m": 50.0}, {"silver": 2.0})
+	var silver_cathode := _g.analyse(cells[1], silver_cell, chloride_bridge)
+	_check(not bool(silver_cathode["complete"]) and silver_cathode["reason"].contains("precipitate"), "a chloride bridge with a silver cathode is refused: %s" % silver_cathode["reason"])
+	var silver_anode := _g.analyse(silver_cell, _beaker({"silver_nitrate_0_1m": 5.0, "water": 45.0}, {"silver": 2.0}), chloride_bridge)
+	_check(not bool(silver_anode["complete"]) and silver_anode["reason"].contains("precipitate"), "a chloride bridge with a silver anode is refused: %s" % silver_anode["reason"])
+	var mixed := _beaker({"zinc_sulfate_0_1m": 50.0, "silver_nitrate_0_1m": 5.0}, {"zinc": 1.0})
+	var mixed_result := _g.analyse(mixed, cells[1], cells[2])
+	_check(not bool(mixed_result["complete"]) and mixed_result["reason"].contains("mixed"), "a zinc electrode in silver ions is refused: %s" % mixed_result["reason"])
+	var dry_bridge := _beaker({}, {}, {"potassium_nitrate": 1.0})
+	_check(not bool(_g.analyse(cells[0], cells[1], dry_bridge)["complete"]), "dissolved salt with no solvent in the bridge does not conduct")
+	var hot := _beaker({"zinc_sulfate_0_1m": 50.0}, {"zinc": 3.0})
+	hot.temperature_c = INF
+	_check(is_finite(float(_g.analyse(hot, cells[1], cells[2])["e_cell_v"])), "an impossible temperature cannot produce an infinite voltage")
 
 
 ## Total moles of every tracked species across the three vessels: metals (as atoms) and ions must be conserved.
 func _totals(vessels: Array) -> Dictionary:
 	var totals: Dictionary = {}
-	for species in ["zinc", "copper_ii", "potassium", "sulfate", "nitrate", "silver"]:
+	for species in ["zinc", "copper_ii", "iron_ii", "potassium", "sulfate", "nitrate", "silver"]:
 		var sum := 0.0
 		for vessel in vessels:
 			sum += _g.species_moles(vessel, species)
@@ -157,6 +167,46 @@ func _test_discharge_conservation() -> void:
 	_check(absf(cells[0].liquid_volume_ml() - 50.0) < 1.0e-6 and absf(cells[1].liquid_volume_ml() - 50.0) < 1.0e-6, "the half-cells keep their volume (solvent water is returned)")
 
 
+func _conserved(vessels: Array, before: Dictionary) -> bool:
+	var after := _totals(vessels)
+	for key in before.keys():
+		if str(key).begins_with("metal:"):
+			continue
+	for pair in [["zinc", "metal:zinc"], ["copper_ii", "metal:copper"], ["silver", "metal:silver"], ["iron_ii", "metal:iron"]]:
+		if absf((after[pair[0]] + after[pair[1]]) - (before[pair[0]] + before[pair[1]])) > 1.0e-12:
+			return false
+	for species in ["potassium", "sulfate", "nitrate"]:
+		if absf(after[species] - before[species]) > 1.0e-12:
+			return false
+	return true
+
+
+func _test_other_couples() -> void:
+	print("-- other couples")
+	for spec in [["iron", "iron_ii_sulfate_0_1m", "copper", "copper_ii_sulfate_0_1m", 0.787], ["copper", "copper_ii_nitrate_0_1m", "silver", "silver_nitrate_0_1m", 0.430]]:
+		var anode := _beaker({spec[1]: 50.0}, {spec[0]: 3.0})
+		var cathode := _beaker({spec[3]: 50.0}, {spec[2]: 3.0})
+		var bridge := _beaker({"potassium_nitrate_0_1m": 20.0})
+		var analysis := _g.analyse(anode, cathode, bridge)
+		_check(bool(analysis["complete"]) and int(analysis["anode"]) == 0, "%s | %s is complete with %s as the anode (%s)" % [spec[0], spec[2], spec[0], analysis["reason"]])
+		_check(absf(float(analysis["e_cell_v"]) - float(spec[4])) < 0.01, "%s | %s reads about %.3f V (%.4f)" % [spec[0], spec[2], float(spec[4]), float(analysis["e_cell_v"])])
+		var before := _totals([anode, cathode, bridge])
+		_g.discharge(anode, cathode, bridge, analysis, 0.2, 500.0)
+		_check(_conserved([anode, cathode, bridge], before), "%s | %s discharge conserves metals and ions" % [spec[0], spec[2]])
+	# A concentration cell runs down to zero volts as the two sides equalise.
+	var strong := _beaker({"zinc_sulfate_0_1m": 50.0}, {"zinc": 5.0})
+	var weak := _beaker({"zinc_sulfate_0_1m": 5.0, "water": 45.0}, {"zinc": 5.0})
+	var bridge := _beaker({"potassium_nitrate_0_1m": 80.0})   # a big bridge: a small one would run out of ions first
+	var start := float(_g.analyse(strong, weak, bridge)["e_cell_v"])
+	for _step in range(400):
+		var again := _g.analyse(strong, weak, bridge)
+		if not bool(again["complete"]):
+			break
+		_g.discharge(strong if int(again["anode"]) == 0 else weak, weak if int(again["anode"]) == 0 else strong, bridge, again, 0.05, 20.0)
+	var finish := float(_g.analyse(strong, weak, bridge)["e_cell_v"])
+	_check(start > 0.02 and finish < start * 0.2, "a concentration cell loses most of its voltage as it discharges (%.4f -> %.4f V)" % [start, finish])
+
+
 func _test_limits() -> void:
 	print("-- limits")
 	var zinc := _beaker({"zinc_sulfate_0_1m": 50.0}, {"zinc": 0.0001})
@@ -173,6 +223,24 @@ func _test_limits() -> void:
 	var outcome2 := _g.discharge(zinc2, copper2, thin_bridge, _g.analyse(zinc2, copper2, thin_bridge), 1.0, 10000.0)
 	_check(str(outcome2["limited_by"]) == "bridge electrolyte", "a nearly empty bridge limits the discharge (%s)" % outcome2["limited_by"])
 	_check(absf(float(outcome2["electrons_mol"]) - 0.5 / 1000.0 * 0.1) < 1.0e-12, "the bridge supplies exactly its own electrolyte (%s mol)" % str(outcome2["electrons_mol"]))
+
+
+func _test_data_validation() -> void:
+	print("-- data validation")
+	var good: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/electrochemistry/galvanic_couples.json"))
+	_check(GalvanicCell.new(_db, good).validate().is_empty(), "the shipped data validates")
+	var unbalanced: Dictionary = good.duplicate(true)
+	unbalanced["salts"][0]["anion_count"] = 3
+	_check(not GalvanicCell.new(_db, unbalanced).validate().is_empty(), "an electrically unbalanced salt is reported")
+	var wrong_charge: Dictionary = good.duplicate(true)
+	wrong_charge["couples"][0]["charge"] = 3
+	_check(not GalvanicCell.new(_db, wrong_charge).validate().is_empty(), "a charge that differs from the electron count is reported")
+	var unknown: Dictionary = good.duplicate(true)
+	unknown["couples"][0]["metal_chemical"] = "not_a_metal"
+	_check(not GalvanicCell.new(_db, unknown).validate().is_empty(), "an unknown metal is reported")
+	var no_key: Dictionary = good.duplicate(true)
+	(no_key["couples"][0] as Dictionary).erase("cation_species")
+	_check(not GalvanicCell.new(_db, no_key).validate().is_empty(), "a missing key is reported")
 
 
 func _test_mixed_salts() -> void:
@@ -247,16 +315,33 @@ func _test_circuit_in_simulation() -> void:
 	var lost_mol := (zinc_before - float(zinc_cell.vessel.solids["zinc"])) / _db.molar_mass_g_mol("zinc")
 	var expected_mol := 1.1018 / 10.0 * 10.0 / FARADAY / 2.0
 	_check(absf(lost_mol - expected_mol) / expected_mol < 0.01, "the zinc lost matches Faraday's law within 1%% (%s vs %s mol)" % [str(lost_mol), str(expected_mol)])
+	_check(not _submit(ConnectCommand.new(), &"connect", _spawn("salt_bridge", 200.0).id, "", {"vessel_ids": [copper_cell.id, zinc_cell.id]}).is_success, "a second bridge between the same two beakers is refused")
+	var second_meter := _spawn("galvanic_meter", 260.0)
+	_check(not _submit(ConnectCommand.new(), &"connect", second_meter.id, "", {"vessel_ids": [copper_cell.id, zinc_cell.id]}).is_success, "a second meter on the same two beakers is refused")
+	# Hand-edited wiring is dropped, never trusted: a loop of bridges, and a beaker that claims to be wired.
+	var loop_a := _spawn("salt_bridge", 0.0)
+	var loop_b := _spawn("salt_bridge", 50.0)
+	loop_a.links = [loop_b.id, copper_cell.id]
+	loop_b.links = [loop_a.id, zinc_cell.id]
+	zinc_cell.links = [copper_cell.id, loop_a.id]
+	sim.prune_links()
+	_check(loop_a.links.is_empty() and loop_b.links.is_empty() and zinc_cell.links.is_empty(), "wiring that loops, or sits on a beaker, is dropped")
+	var thermometer := _spawn("thermometer_general", 400.0)
+	var insert := _submit(PlaceCommand.new(), &"place", thermometer.id, bridge.id, {"mode": "insert"})
+	_check(not insert.is_success, "a thermometer cannot be put inside a salt bridge (%s)" % insert.message)
 	# Moving a wired beaker carries the bridge along; picking the bridge up takes it out of the circuit.
 	sim.move_object(copper_cell.id, Vector2(500.0, 0.0))
 	_check(absf(bridge.position.x - 300.0) < 1.0e-6 and bridge.links.size() == 2, "moving a beaker keeps the bridge connected and re-centres it")
-	# Undo and redo restore wiring, switch and contents together.
-	var linked_before := bridge.links.duplicate()
-	var undone := _host.undo()
-	_check(undone.is_success, "undo works with a circuit on the bench")
+	# Undo and redo restore wiring, the switch and the contents together.
+	var zinc_now := float(zinc_cell.vessel.solids["zinc"])
+	_check(_submit(PowerCommand.new(), &"power", meter.id, "", {"power": "off"}).is_success and not meter.power_on, "open the load switch (undoable)")
+	_check(_host.undo().is_success, "undo works with a circuit on the bench")
 	sim = _host.simulation
-	var bridge_after := sim.state.get_object(bridge.id)
-	_check(bridge_after != null and bridge_after.links.size() == 2 and linked_before.size() == 2, "undo keeps the wiring of the earlier state")
+	var meter_back := sim.state.get_object(meter.id)
+	var zinc_back := sim.state.get_object(zinc_cell.id)
+	_check(meter_back.power_on and meter_back.links.size() == 2, "undo restores the closed switch and the wiring")
+	_check(absf(float(zinc_back.vessel.solids["zinc"]) - zinc_now) < 1.0e-9, "undo restores the electrode as it was")
+	_check(sim.state.get_object(bridge.id).links.size() == 2, "undo keeps the bridge wired")
 	# Save and load round trip.
 	var path := "user://galvanic_roundtrip_test.json"
 	var saved := LabSessionStore.save_to_path(sim, _host.commands, path)

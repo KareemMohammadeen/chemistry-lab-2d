@@ -129,10 +129,16 @@ func prune_links() -> void:
 		var item: LabObject = state.objects[object_id]
 		if item.links.is_empty():
 			continue
-		var valid := item.links.size() == 2 and str(item.links[0]) != str(item.links[1])
+		var owner_equipment := database.get_equipment(item.equipment_id)
+		var valid := owner_equipment != null and owner_equipment.is_galvanic_link() \
+				and item.links.size() == 2 and str(item.links[0]) != str(item.links[1])
 		for linked_id in item.links:
 			var other := state.get_object(str(linked_id))
 			if other == null or other.vessel == null or other.id == item.id:
+				valid = false
+				continue
+			var other_equipment := database.get_equipment(other.equipment_id)
+			if other_equipment == null or not other_equipment.is_vessel() or other_equipment.is_galvanic_link():
 				valid = false
 		if not valid:
 			item.links.clear()
@@ -189,6 +195,7 @@ func galvanic_status(meter_id: String) -> Dictionary:
 
 func _step_galvanic(dt: float) -> void:
 	prune_links()
+	var driven: Dictionary = {}   # one circuit is discharged once per step, however many meters are wired to it
 	for object_id in state.objects.keys():
 		var meter: LabObject = state.objects[object_id]
 		if not meter.power_on or meter.links.size() != 2:
@@ -199,6 +206,11 @@ func _step_galvanic(dt: float) -> void:
 		var status := galvanic_status(meter.id)
 		if not bool(status["complete"]):
 			continue
+		var pair_ids := [str(status["first"]), str(status["second"])]
+		pair_ids.sort()
+		if driven.has(pair_ids[0] + "|" + pair_ids[1]):
+			continue
+		driven[pair_ids[0] + "|" + pair_ids[1]] = true
 		var analysis: Dictionary = status["analysis"]
 		var first := state.get_object(str(status["first"]))
 		var second := state.get_object(str(status["second"]))

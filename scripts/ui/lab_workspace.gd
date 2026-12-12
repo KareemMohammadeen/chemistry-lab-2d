@@ -199,7 +199,7 @@ func _anchor_for(sim: LabSimulation, item: LabObject) -> Vector2:
 		# A wired object stands midway between its two beakers, following them while one is dragged.
 		var first := sim.state.get_object(str(item.links[0]))
 		var second := sim.state.get_object(str(item.links[1]))
-		if first != null and second != null:
+		if first != null and second != null and first.links.is_empty() and second.links.is_empty():
 			var first_anchor := _anchor_for(sim, first)
 			var second_anchor := _anchor_for(sim, second)
 			return Vector2((first_anchor.x + second_anchor.x) * 0.5, maxf(first_anchor.y, second_anchor.y))
@@ -272,6 +272,16 @@ func object_id_at(point: Vector2, exclude_id: String = "") -> String:
 	if hits.is_empty():
 		return ""
 	hits.sort_custom(_is_drawn_above)
+	# A wired bridge or meter passes in front of the beakers it joins; a point on a beaker still belongs to the
+	# beaker, so the legs never steal its clicks or drops.
+	var plain: Array = []
+	for candidate in hits:
+		var hit_item := state.get_object((candidate as EquipmentView).object_id)
+		var hit_equipment := _host.simulation.database.get_equipment(hit_item.equipment_id) if hit_item != null else null
+		if hit_equipment == null or not hit_equipment.is_galvanic_link():
+			plain.append(candidate)
+	if not plain.is_empty() and plain.size() < hits.size():
+		hits = plain
 	if exclude_id != "":
 		for candidate in hits:
 			var item := _host.simulation.state.get_object((candidate as EquipmentView).object_id)

@@ -162,7 +162,7 @@ static func _describe_vessel(sim: LabSimulation, item: LabObject, equipment: Equ
 			actions.append({"id": "disconnect", "label": "Disconnect", "hint": "Lift the legs out of both beakers."})
 	if vessel.is_closed_system:
 		actions.append({"id": "vent_system", "label": "Return to open system", "hint": "Clear the retained virtual-gas ledger and return the model to ambient pressure."})
-	if db.reactions.has("magnesium_combustion_virtual_demo"):
+	if db.reactions.has("magnesium_combustion_virtual_demo") and not equipment.is_galvanic_link():
 		actions.append({"id": "run_demo", "label": "Show magnesium model", "hint": "Play the qualitative, observation-only white-light and white-product demonstration."})
 
 	if equipment.supports("pour"):

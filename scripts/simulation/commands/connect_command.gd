@@ -33,6 +33,13 @@ func validate(sim: LabSimulation) -> InteractionResult:
 			return InteractionResult.failure("Connect to a beaker or flask that holds a half-cell, not to a %s." % sim.object_label(vessel_object))
 		if vessel_object.inserted_in != "":
 			return InteractionResult.failure("That item is inside another vessel.")
+	for other_id in sim.state.objects.keys():
+		var other: LabObject = sim.state.objects[other_id]
+		if other.id == item.id or other.links.size() != 2 or other.equipment_id != item.equipment_id:
+			continue
+		if (str(other.links[0]) == str(ids[0]) and str(other.links[1]) == str(ids[1])) \
+				or (str(other.links[0]) == str(ids[1]) and str(other.links[1]) == str(ids[0])):
+			return InteractionResult.failure("These two beakers already have a %s." % sim.object_label(other).to_lower())
 	return InteractionResult.success()
 
 

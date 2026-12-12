@@ -212,6 +212,9 @@ func _print_pointer_diagnostic() -> void:
 
 
 func _select(object_id: String) -> void:
+	# Wiring belongs to the part it was armed for: selecting anything else abandons it.
+	if _armed_action == &"connect" and object_id != _connect_source_id:
+		_cancel_armed_action()
 	if object_id == _selected_id:
 		return
 	_selected_id = object_id
@@ -264,7 +267,9 @@ func _update_drop_preview(pointer: Vector2, base_point: Vector2) -> void:
 		_workspace.set_drop_preview("", false)
 		return
 	var target_id := _workspace.support_target_at(_drag_object_id, base_point)
-	if target_id == "":
+	var dragged := _host.simulation.state.get_object(_drag_object_id)
+	var dragged_equipment := _host.simulation.database.get_equipment(dragged.equipment_id) if dragged != null else null
+	if target_id == "" and not (dragged_equipment != null and dragged_equipment.is_galvanic_link()):
 		target_id = _workspace.object_id_at(pointer, _drag_object_id)
 	var plan: Dictionary = _plan_drop(_drag_object_id, pointer, base_point)
 	var valid := false

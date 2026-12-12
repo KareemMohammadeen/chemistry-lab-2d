@@ -93,6 +93,9 @@ func _validate_insert(sim: LabSimulation, item: LabObject, equipment: EquipmentD
 		return InteractionResult.failure("The %s cannot be put inside a vessel." % equipment.display_name)
 	if vessel_object.id == item.id:
 		return InteractionResult.failure("An object cannot be put inside itself.")
+	var vessel_equipment := sim.database.get_equipment(vessel_object.equipment_id)
+	if vessel_equipment != null and vessel_equipment.is_galvanic_link():
+		return InteractionResult.failure("Nothing can be put inside a salt bridge.")
 	return InteractionResult.success()
 
 

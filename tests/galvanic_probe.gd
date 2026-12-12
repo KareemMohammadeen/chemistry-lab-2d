@@ -115,6 +115,9 @@ func _run() -> void:
 	var arch_local := Vector2((tip_a.x + tip_b.x) * 0.5, minf(tip_a.y, tip_b.y) - 40.0)
 	var picked := workspace.object_id_at(bridge_view.get_transform() * arch_local)
 	_check(picked == bridge.id, "the drawn salt bridge arch picks the bridge (picked %s)" % picked)
+	var zinc_view := workspace.get("_views")[zinc_cell.id] as EquipmentView
+	var on_leg := workspace.object_id_at(zinc_view.get_transform() * Vector2(14.0, -60.0))
+	_check(on_leg == zinc_cell.id, "a point on the bridge leg inside the beaker still picks the beaker (picked %s)" % on_leg)
 	controller.call("_select", meter.id)
 	controller.call("_on_action_requested", &"power", {})
 	await _frames(4)

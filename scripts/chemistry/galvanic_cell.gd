@@ -19,6 +19,8 @@ const WATER_ID := "water"
 var _db: ContentDatabase
 var _couples: Dictionary = {}              # couple id -> entry
 var _couple_by_metal: Dictionary = {}      # metal chemical id -> couple id
+var _couples_by_cation: Dictionary = {}   # cation species -> couple entry
+var _spectator_charge: Dictionary = {}
 var _salts: Array = []
 var _salt_by_pair: Dictionary = {}         # "cation|anion" -> salt entry
 var _spectators: Array = []
@@ -36,12 +38,14 @@ func _init(database: ContentDatabase, data: Dictionary) -> void:
 		var entry: Dictionary = entry_value
 		_couples[str(entry.get("id", ""))] = entry
 		_couple_by_metal[str(entry.get("metal_chemical", ""))] = str(entry.get("id", ""))
+		_couples_by_cation[str(entry.get("cation_species", ""))] = entry
 	for salt_value in data.get("salts", []):
 		var salt: Dictionary = salt_value
 		_salts.append(salt)
 		_salt_by_pair["%s|%s" % [salt.get("cation_species", ""), salt.get("anion_species", "")]] = salt
 	for spectator in data.get("spectator_cations", []):
 		_spectators.append(str((spectator as Dictionary).get("species", "")))
+		_spectator_charge[str((spectator as Dictionary).get("species", ""))] = int((spectator as Dictionary).get("charge", 0))
 	var pairs: Dictionary = data.get("insoluble_pairs", {})
 	_insoluble = pairs.get("pairs", [])
 
@@ -51,6 +55,11 @@ func validate() -> PackedStringArray:
 	var problems := PackedStringArray()
 	for couple_id in _couples.keys():
 		var couple: Dictionary = _couples[couple_id]
+		for key in ["metal_chemical", "cation_species", "charge", "electrons"]:
+			if not couple.has(key):
+				problems.append("Galvanic couple '%s' lacks '%s'." % [couple_id, key])
+		if int(couple.get("charge", 0)) != int(couple.get("electrons", -1)):
+			problems.append("Galvanic couple '%s': charge and electrons differ (the model assumes M -> M^z+ + z e-)." % couple_id)
 		if _db.get_chemical(str(couple.get("metal_chemical", ""))) == null:
 			problems.append("Galvanic couple '%s' uses unknown metal '%s'." % [couple_id, couple.get("metal_chemical", "")])
 		if float(couple.get("electrons", 0)) <= 0.0:
@@ -66,6 +75,17 @@ func validate() -> PackedStringArray:
 			problems.append("Galvanic salt '%s' names unknown solution '%s'." % [solid_id, solution_id])
 		if int(salt.get("cation_count", 0)) <= 0 or int(salt.get("anion_count", 0)) <= 0 or int(salt.get("anion_charge", 0)) <= 0:
 			problems.append("Galvanic salt '%s' needs positive ion counts." % solid_id)
+			continue
+		var cation_species := str(salt.get("cation_species", ""))
+		var cation_charge := 0
+		if _couples_by_cation.has(cation_species):
+			cation_charge = int((_couples_by_cation[cation_species] as Dictionary).get("charge", 0))
+		elif _spectators.has(cation_species):
+			cation_charge = int(_spectator_charge.get(cation_species, 0))
+		if cation_charge <= 0:
+			problems.append("Galvanic salt '%s' has a cation '%s' that is neither a couple nor a spectator." % [solid_id, cation_species])
+		elif cation_charge * int(salt["cation_count"]) != int(salt["anion_charge"]) * int(salt["anion_count"]):
+			problems.append("Galvanic salt '%s' is not electrically neutral." % solid_id)
 	return problems
 
 
@@ -138,7 +158,7 @@ func half_cell(vessel: VesselState) -> Dictionary:
 		return result
 	var with_metal: Array = []
 	for metal_id in vessel.solids.keys():
-		if _couple_by_metal.has(str(metal_id)) and float(vessel.solids[metal_id]) > EPSILON:
+		if _couple_by_metal.has(str(metal_id)) and float(vessel.solids[metal_id]) > VesselState.EPSILON:
 			with_metal.append(_couples[_couple_by_metal[str(metal_id)]])
 	if with_metal.is_empty():
 		result["reason"] = "No metal electrode with a known standard potential is in this beaker."
@@ -160,6 +180,11 @@ func half_cell(vessel: VesselState) -> Dictionary:
 	if ions <= EPSILON:
 		result["reason"] = "The %s electrode needs a solution of its own ions (for example a %s salt)." % [metal_name, metal_name.to_lower()]
 		return result
+	for entry_value in salt_inventory(vessel, ""):
+		var other_species := str(((entry_value as Dictionary)["salt"] as Dictionary)["cation_species"])
+		if other_species != species and _couples_by_cation.has(other_species):
+			result["reason"] = "The %s electrode also sits in %s ions, so its potential would be a mixed one. Use one metal and its own ions in each beaker." % [metal_name, other_species.replace("_", " ")]
+			return result
 	var concentration := ions / volume_l
 	result["concentration_mol_l"] = concentration
 	result["potential_v"] = electrode_potential_v(couple, concentration, vessel.temperature_c)
@@ -172,7 +197,7 @@ func electrode_potential_v(couple: Dictionary, concentration_mol_l: float, tempe
 	var standard := DataValue.number(couple, "standard_potential_v", NAN)
 	var electrons := float(couple["electrons"])
 	var faraday := _db.constant("faraday_c_per_mol", 96485.33212)
-	var temperature_k := maxf(temperature_c + 273.15, 1.0)
+	var temperature_k := clampf(temperature_c if is_finite(temperature_c) else 25.0, -50.0, 150.0) + 273.15   # liquid-water range, with margin
 	return standard + _gas_constant * temperature_k / (electrons * faraday) * log(maxf(concentration_mol_l, 1.0e-12))
 
 
@@ -185,7 +210,7 @@ func _metal_name(couple: Dictionary) -> String:
 
 ## The bridge's electrolyte: the spectator-cation salt with the most moles, or {}.
 func bridge_electrolyte(bridge: VesselState) -> Dictionary:
-	if bridge == null:
+	if bridge == null or AcidBase.aqueous_volume_ml(bridge, _db) <= 0.0:
 		return {}
 	var best: Dictionary = {}
 	var best_mol := 0.0
@@ -255,6 +280,8 @@ func _refuse_unsupported(anode_cell: Dictionary, cathode_cell: Dictionary, anode
 	if not _salt_by_pair.has("%s|%s" % [anode_species, bridge_anion]):
 		return "The data has no salt of %s with %s, so the anode's products cannot be tracked." % [anode_species.replace("_", " "), bridge_anion]
 	var cathode_species := str((cathode_cell["couple"] as Dictionary)["cation_species"])
+	if _is_insoluble(cathode_species, bridge_anion):
+		return "The bridge's %s ions would precipitate with the %s ions in the cathode beaker (a real bridge dips into both beakers), which this model does not simulate. Use potassium nitrate." % [bridge_anion, cathode_species.replace("_", " ")]
 	for entry_value in salt_inventory(cathode_vessel, cathode_species):
 		var entry: Dictionary = entry_value
 		var anion := str((entry["salt"] as Dictionary)["anion_species"])
