@@ -132,14 +132,14 @@ samples and remembered amounts follow the state. Manual:
 
 
 ## 2g. Observable effects
-`godot --headless --path . res://tests/run_observable_tests.tscn` (97 checks): coverage of gas/precipitate/heat declarations for every enabled reaction, validator rejection cases, gas notes, effect lifetime and save exclusion, heat sign vs enthalpy. `tests/gameplay_probe.gd` adds a fizzing-beaker scenario (screenshots 50_fizz_*).
+`godot --headless --path . res://tests/run_observable_tests.tscn` (1,471 checks): coverage of gas/precipitate/heat declarations for every enabled reaction, validator rejection cases, gas notes, effect lifetime and save exclusion, heat sign vs enthalpy. `tests/gameplay_probe.gd` adds a fizzing-beaker scenario (screenshots 50_fizz_*).
 
 
 ## 2h. Generated reactions
-`godot --headless --path . res://tests/run_generated_reaction_tests.tscn` (31): load time, classic experiments end to end, no-reaction notes, Library shelves, step cost. `python3 tests/validate_project.py` now also atom-balances every generated reaction, checks chemical references and rejects no-reaction claims that contradict a reaction. Regenerate with `python3 tools/generate_reactions.py` and commit the output.
+`godot --headless --path . res://tests/run_generated_reaction_tests.tscn` (82): load time, classic experiments end to end, no-reaction notes, Library shelves, step cost. `python3 tests/validate_project.py` now also atom-balances every generated reaction, checks chemical references and rejects no-reaction claims that contradict a reaction. Regenerate with `python3 tools/generate_reactions.py` and commit the output.
 
 ## 2i. Titration, electrolysis and solvent conservation
-- `res://tests/run_titration_tests.tscn` (31): indicator data and colours by pH, burette data, a full 0.1 M NaOH-into-HCl titration (end-point just past 25 mL, volume and pH against hand calculation).
+- `res://tests/run_titration_tests.tscn` (38): indicator data and colours by pH, burette data, a full 0.1 M NaOH-into-HCl titration (end-point just past 25 mL, volume and pH against hand calculation).
 - `res://tests/run_galvanic_tests.tscn` (107): standard and Nernst voltages, anode/cathode choice, refusals, conservation of every metal and ion, Faraday's law in the full simulation, wiring through undo and save/load, data validation. `tests/galvanic_probe.tscn` (needs a display) wires a cell with real clicks and takes screenshots.
-- `res://tests/run_electrolysis_tests.tscn` (33): Faraday's-law amounts for H₂/O₂ and Cu, 2 : 1 ratios, stops when copper ions run out, no reaction without current/electrolyte, power command, save/load of the switch.
+- `res://tests/run_electrolysis_tests.tscn` (34): Faraday's-law amounts for H₂/O₂ and Cu, 2 : 1 ratios, stops when copper ions run out, no reaction without current/electrolyte, power command, save/load of the switch.
 - `gameplay_probe` also drops the new equipment and powers a cell (screenshot `61_electrolysis_titration`).

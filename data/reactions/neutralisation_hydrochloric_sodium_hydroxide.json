@@ -7,7 +7,7 @@
   "equation": "HCl(aq) + NaOH(aq) → NaCl(aq) + H2O(l)",
   "enthalpy_kj_per_mol": {
     "value": -57.0,
-    "status": "reference",
+    "status": "placeholder",
     "unit": "kJ/mol",
     "condition": "25 °C",
     "source": "Educational classroom approximation used for the simulation"

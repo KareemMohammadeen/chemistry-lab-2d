@@ -116,6 +116,15 @@ func execute_electrolysis(vessel: VesselState, current_a: float, dt: float, extr
 			_apply_observable(reaction, vessel, result, true)
 			events.append_array(result.observations)
 			return events
+		if result.status == ReactionResult.Status.INVALID:
+			# e.g. a sealed cell reaching its pressure limit: say so once instead of going silently dead.
+			var key := "electrolysis_stalled:%s" % reaction_id
+			if not vessel.fired_observations.has(key):
+				vessel.fired_observations[key] = true
+				events.append({"key": key, "kind": "electrolysis_stalled",
+					"text": "The electrolysis has stopped: the products cannot be kept safely in this vessel.",
+					"explanation": "A sealed vessel can only hold gas up to a pressure limit. Open the vessel to let the gas escape, then switch the cell on again."})
+			return events
 	return events
 
 
