@@ -16,9 +16,9 @@
   "color_status": "display",
   "density_g_ml": {
     "value": 2.2,
-    "status": "unverified_reference",
+    "status": "reference",
     "unit": "g/mL",
-    "source": "commonly quoted textbook value; check a primary source before citing"
+    "source": "https://en.wikipedia.org/wiki/Sodium_bicarbonate (infobox, fetched 2026-12-13); secondary source; solubility 96 g/L at 20 °C; decomposes to sodium carbonate from about 50 °C"
   },
   "label_lines": [
     "Sodium bicarbonate",
@@ -40,8 +40,8 @@
   },
   "solubility_in_water": {
     "unit": "g/100 mL",
-    "status": "unverified_reference",
-    "source": "commonly quoted textbook value; check a primary source before citing",
+    "status": "reference",
+    "source": "https://en.wikipedia.org/wiki/Sodium_bicarbonate (infobox, fetched 2026-12-13); secondary source; solubility 96 g/L at 20 °C; decomposes to sodium carbonate from about 50 °C",
     "curve": [
       [
         20,

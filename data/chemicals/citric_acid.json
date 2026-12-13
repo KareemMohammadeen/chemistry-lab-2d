@@ -15,16 +15,16 @@
   ],
   "color_status": "display",
   "density_g_ml": {
-    "value": 1.66,
-    "status": "unverified_reference",
+    "value": 1.665,
+    "status": "reference",
     "unit": "g/mL",
-    "source": "commonly quoted textbook value; check a primary source before citing"
+    "source": "https://en.wikipedia.org/wiki/Citric_acid (infobox, fetched 2026-12-13); secondary source; anhydrous; Wikipedia gives 59.2% w/w at 20 °C, i.e. 145.1 g per 100 g water (the earlier 59 value was the mass percentage, not g/100 mL)"
   },
   "melting_point_c": {
-    "value": 153,
-    "status": "unverified_reference",
+    "value": 156,
+    "status": "reference",
     "unit": "°C",
-    "source": "commonly quoted textbook value; check a primary source before citing"
+    "source": "https://en.wikipedia.org/wiki/Citric_acid (infobox, fetched 2026-12-13); secondary source; anhydrous; Wikipedia gives 59.2% w/w at 20 °C, i.e. 145.1 g per 100 g water (the earlier 59 value was the mass percentage, not g/100 mL)"
   },
   "label_lines": [
     "Citric acid",
@@ -46,12 +46,12 @@
   },
   "solubility_in_water": {
     "unit": "g/100 mL",
-    "status": "unverified_reference",
-    "source": "commonly quoted textbook value; check a primary source before citing",
+    "status": "reference",
+    "source": "https://en.wikipedia.org/wiki/Citric_acid (infobox, fetched 2026-12-13); secondary source; anhydrous; Wikipedia gives 59.2% w/w at 20 °C, i.e. 145.1 g per 100 g water (the earlier 59 value was the mass percentage, not g/100 mL)",
     "curve": [
       [
         20,
-        59
+        145.1
       ]
     ]
   },

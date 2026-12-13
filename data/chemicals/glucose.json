@@ -16,28 +16,24 @@
   "color_status": "display",
   "density_g_ml": {
     "value": 1.54,
-    "status": "unverified_reference",
+    "status": "reference",
     "unit": "g/mL",
-    "source": "commonly quoted textbook value; check a primary source before citing"
+    "source": "https://en.wikipedia.org/wiki/Glucose (infobox, fetched 2026-12-13); secondary source; alpha-D-glucose mp 146 °C (beta 150 °C); solubility 909 g/L at 25 °C. SOURCE CONFLICT: the earlier 20 °C and 40 °C points (47 and 74) were unsourced and lower; other references (CRC) were not accessed, so the temperature dependence is not modelled"
   },
   "melting_point_c": {
     "value": 146,
-    "status": "unverified_reference",
+    "status": "reference",
     "unit": "°C",
-    "source": "commonly quoted textbook value; check a primary source before citing"
+    "source": "https://en.wikipedia.org/wiki/Glucose (infobox, fetched 2026-12-13); secondary source; alpha-D-glucose mp 146 °C (beta 150 °C); solubility 909 g/L at 25 °C. SOURCE CONFLICT: the earlier 20 °C and 40 °C points (47 and 74) were unsourced and lower; other references (CRC) were not accessed, so the temperature dependence is not modelled"
   },
   "solubility_in_water": {
     "unit": "g/100 mL",
-    "status": "unverified_reference",
-    "source": "commonly quoted textbook value; check a primary source before citing",
+    "status": "reference",
+    "source": "https://en.wikipedia.org/wiki/Glucose (infobox, fetched 2026-12-13); secondary source; alpha-D-glucose mp 146 °C (beta 150 °C); solubility 909 g/L at 25 °C. SOURCE CONFLICT: the earlier 20 °C and 40 °C points (47 and 74) were unsourced and lower; other references (CRC) were not accessed, so the temperature dependence is not modelled",
     "curve": [
       [
-        20,
-        47
-      ],
-      [
-        40,
-        74
+        25,
+        90.9
       ]
     ]
   },

@@ -15,25 +15,25 @@
   ],
   "color_status": "display",
   "density_g_ml": {
-    "value": 1.98,
-    "status": "unverified_reference",
+    "value": 1.984,
+    "status": "reference",
     "unit": "g/mL",
-    "source": "commonly quoted textbook value; check a primary source before citing"
+    "source": "https://en.wikipedia.org/wiki/Potassium_chloride (infobox, fetched 2026-12-13); secondary source"
   },
   "melting_point_c": {
     "value": 770,
-    "status": "unverified_reference",
+    "status": "reference",
     "unit": "°C",
-    "source": "commonly quoted textbook value; check a primary source before citing"
+    "source": "https://en.wikipedia.org/wiki/Potassium_chloride (infobox, fetched 2026-12-13); secondary source"
   },
   "solubility_in_water": {
     "unit": "g/100 mL",
-    "status": "unverified_reference",
-    "source": "commonly quoted textbook value; check a primary source before citing",
+    "status": "reference",
+    "source": "https://en.wikipedia.org/wiki/Potassium_chloride (infobox, fetched 2026-12-13); secondary source",
     "curve": [
       [
         20,
-        34
+        33.97
       ]
     ]
   },
