@@ -10,10 +10,11 @@
   },
   "equilibrium": {},
   "enthalpy_kj_per_mol": {
-    "value": 0.0,
-    "status": "unknown",
+    "value": -224.0,
+    "status": "derived",
     "unit": "kJ/mol",
-    "source": "No sourced value; 0 means 'not modelled'"
+    "condition": "25 °C (assumed, see source)",
+    "source": "OpenStax Chemistry 2e, Appendix G, standard enthalpies of formation (https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/Appendix_G%3A_Standard_Thermodynamic_Properties_for_Selected_Substances; second copy https://ic.arc.losrios.edu/~paynem/textbook_os_2e/chemistry_2e_app_g.pdf, both fetched 2026-12-13; the table states no temperature, taken as 25 C): Hess's law: Cl2 + 2 I-(aq) -> 2 Cl-(aq) + I2(s): 2(-167.2) - 2(-55.19) = -224.0 kJ per mol Cl2. Approximation: the table has no Cl2(aq), Br2(aq) or I2(aq), so the halogens are taken as Cl2(g), Br2(l) and I2(s); heats of dissolution of the halogens (a few tens of kJ/mol at most) are not included, and the product halogen is held dissolved in the model."
   },
   "conditions": [],
   "type": "single_displacement",
@@ -22,7 +23,8 @@
   "equation": "Cl₂(aq) + 2 KI(aq) → 2 KCl(aq) + I₂(aq)",
   "observations": {
     "summary": "The solution changes colour as the free halogen forms.",
-    "completed": "The more reactive halogen has displaced the less reactive one."
+    "completed": "The more reactive halogen has displaced the less reactive one.",
+    "heat": "The mixture warms slightly because the displacement releases heat."
   },
   "explanation": "Chlorine is more reactive than iodine, so it displaces iodine from potassium iodide. The less reactive halide ends up as the free halogen, which gives the colour.",
   "reactants": [
@@ -61,7 +63,9 @@
       "explanation": "Free iodine is coloured in solution."
     },
     "sources": [
-      "https://edu.rsc.org/download?ac=512084 (RSC halogen displacement worksheet, fetched 2026-12-06)"
-    ]
+      "https://edu.rsc.org/download?ac=512084 (RSC halogen displacement worksheet, fetched 2026-12-06)",
+      "OpenStax Chemistry 2e Appendix G, enthalpies of formation, https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/Appendix_G%3A_Standard_Thermodynamic_Properties_for_Selected_Substances (fetched 2026-12-13)"
+    ],
+    "heat": "exothermic"
   }
 }
