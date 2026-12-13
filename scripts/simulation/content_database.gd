@@ -366,8 +366,8 @@ func _validate_reaction_metadata(reaction: ReactionDefinition) -> void:
 			elif not chemical_id.is_empty() and str(participant_group["name"]) == "products":
 				# The executor refuses (silently) a product whose chemical state does not fit its phase
 				# (reactants are exempt: a molten metal is a liquid-phase reactant with a solid chemical):
-				# a dissolved solute is held by mass, so its chemical must be a "solid" (D-035).
-				var expected_state: String = {"gas": "gas", "liquid": "liquid", "solid": "solid", "dissolved": "solid"}.get(str(participant.get("phase", "")), "")
+				# a dissolved solute is held by mass and may be any pure state (D-035).
+				var expected_state: String = {"gas": "gas", "liquid": "liquid", "solid": "solid"}.get(str(participant.get("phase", "")), "")
 				var actual_state: String = get_chemical(chemical_id).state
 				if not expected_state.is_empty() and actual_state != expected_state:
 					errors.append("Reaction '%s' uses '%s' as %s, but that chemical's state is '%s' (expected '%s')." % [reaction.id, chemical_id, str(participant.get("phase", "")), actual_state, expected_state])

@@ -152,6 +152,7 @@ func _test_gas_smoke() -> void:
 
 
 func _test_halogen_displacement() -> void:
+	_check(_db.get_chemical("bromine").state == "liquid" and absf(_db.get_chemical("bromine").boiling_point_c - 58.8) < 1e-6, "bromine is a liquid with boiling point 58.8 C, and still works as a dissolved product")
 	print("-- halogen displacement: more reactive halogen displaces the less reactive one")
 	var sim := LabSimulation.new(_db)
 	# [halogen water, halide solution, free halogen made, mmol of the limiting reagent]

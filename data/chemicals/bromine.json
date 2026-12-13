@@ -5,7 +5,7 @@
   "short_name": "Bromine",
   "formula": "Br2",
   "formula_display": "Br₂",
-  "state": "solid",
+  "state": "liquid",
   "category": "halogen",
   "color": [
     0.98,
@@ -15,10 +15,11 @@
   ],
   "color_status": "display",
   "density_g_ml": {
-    "value": 3.1,
-    "status": "unverified_reference",
+    "value": 3.1028,
     "unit": "g/mL",
-    "source": "Standard reference value (recalled, not re-fetched); only used for a dissolved product"
+    "status": "reference",
+    "condition": "room temperature (the source does not give a temperature)",
+    "source": "Royal Society of Chemistry periodic table https://periodic-table.rsc.org/element/35/Bromine (3.1028 g/cm3); IPCS ICSC 0107 https://www.inchem.org/documents/icsc/icsc/eics0107.htm gives relative density 3.1 (fetched 2026-12-13)"
   },
   "label_lines": [
     "Bromine",
@@ -31,7 +32,7 @@
     "source": "General laboratory safety guidance written for this project; check the supplier's safety data sheet before real use."
   },
   "display": {
-    "summary": "Free bromine as a dissolved product (orange). Its state is 'solid' only because the engine's ledger holds every dissolved solute by mass; pure bromine is a liquid."
+    "summary": "Bromine, a dense red-brown liquid at room temperature. In this simulator it appears as the orange product of halogen displacement, dissolved in the solution; it is not offered as a bench reagent because it is toxic and corrosive."
   },
   "simulation": {
     "enabled": true,
@@ -50,5 +51,19 @@
     0.12,
     0.7
   ],
-  "color_full_at_g_per_100ml": 0.3
+  "color_full_at_g_per_100ml": 0.3,
+  "melting_point_c": {
+    "value": -7.2,
+    "unit": "°C",
+    "status": "reference",
+    "condition": "1 atm",
+    "source": "RSC periodic table https://periodic-table.rsc.org/element/35/Bromine; ICSC 0107 https://www.inchem.org/documents/icsc/icsc/eics0107.htm (fetched 2026-12-13)"
+  },
+  "boiling_point_c": {
+    "value": 58.8,
+    "unit": "°C",
+    "status": "reference",
+    "condition": "1 atm",
+    "source": "RSC periodic table https://periodic-table.rsc.org/element/35/Bromine; ICSC 0107 https://www.inchem.org/documents/icsc/icsc/eics0107.htm (fetched 2026-12-13)"
+  }
 }

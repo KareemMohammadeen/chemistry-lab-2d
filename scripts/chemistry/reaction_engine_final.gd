@@ -1050,8 +1050,7 @@ func _generic_products_fit(vessel: VesselState, reaction: ReactionDefinition, ex
 				if chemical.state != "solid":
 					return false
 			"dissolved":
-				if chemical.state != "solid":
-					return false
+				pass   # a solute is held by mass whatever its pure state (a solid salt, liquid bromine, a gas): D-035
 			_:
 				return false
 	var net_liquid_ml := 0.0
