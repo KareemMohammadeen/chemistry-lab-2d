@@ -15,10 +15,11 @@
   ],
   "color_status": "display",
   "density_g_ml": {
-    "value": 4.93,
-    "status": "unverified_reference",
+    "value": 4.944,
+    "status": "reference",
     "unit": "g/mL",
-    "source": "Standard reference value (recalled, not re-fetched); only used for a dissolved product"
+    "source": "https://en.wikipedia.org/wiki/Iodine (infobox, fetched 2026-12-13); secondary source",
+    "condition": "solid I2 at 20 °C"
   },
   "label_lines": [
     "Iodine",

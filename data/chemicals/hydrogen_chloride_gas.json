@@ -21,16 +21,16 @@
     "source": "Ideal-gas estimate at 0 °C and 1 atm: 36.46 g/mol / 22.414 L/mol"
   },
   "melting_point_c": {
-    "value": -114.2,
-    "status": "unverified_reference",
+    "value": -114.22,
+    "status": "reference",
     "unit": "°C",
-    "source": "Standard reference value (CRC-type tables); not re-fetched this session, verify before citing"
+    "source": "https://en.wikipedia.org/wiki/Hydrogen_chloride (infobox, fetched 2026-12-13); secondary source"
   },
   "boiling_point_c": {
     "value": -85.05,
-    "status": "unverified_reference",
+    "status": "reference",
     "unit": "°C",
-    "source": "Standard reference value (CRC-type tables); not re-fetched this session, verify before citing"
+    "source": "https://en.wikipedia.org/wiki/Hydrogen_chloride (infobox, fetched 2026-12-13); secondary source"
   },
   "label_lines": [
     "HCl gas",
