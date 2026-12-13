@@ -29,7 +29,7 @@
   },
   "placement": {
     "surface": true,
-    "support": false,
+    "support": true,
     "insert_into_vessel": false
   },
   "interaction_points": {

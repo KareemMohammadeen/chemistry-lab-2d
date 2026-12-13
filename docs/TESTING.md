@@ -140,6 +140,7 @@ samples and remembered amounts follow the state. Manual:
 
 ## 2i. Titration, electrolysis and solvent conservation
 - `res://tests/run_titration_tests.tscn` (38): indicator data and colours by pH, burette data, a full 0.1 M NaOH-into-HCl titration (end-point just past 25 mL, volume and pH against hand calculation).
+- `res://tests/run_handling_tests.tscn` (22): burette stand support rules (a burette only on the stand, never on a plate or burner), the hot-vessel-needs-tongs rule, save/load of stand and tongs. `tests/handling_probe.tscn` (needs a display) clamps a burette over a flask and screenshots it.
 - `res://tests/run_galvanic_tests.tscn` (107): standard and Nernst voltages, anode/cathode choice, refusals, conservation of every metal and ion, Faraday's law in the full simulation, wiring through undo and save/load, data validation. `tests/galvanic_probe.tscn` (needs a display) wires a cell with real clicks and takes screenshots.
 - `res://tests/run_electrolysis_tests.tscn` (34): Faraday's-law amounts for H₂/O₂ and Cu, 2 : 1 ratios, stops when copper ions run out, no reaction without current/electrolyte, power command, save/load of the switch.
 - `gameplay_probe` also drops the new equipment and powers a cell (screenshot `61_electrolysis_titration`).

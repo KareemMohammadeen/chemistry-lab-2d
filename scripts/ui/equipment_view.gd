@@ -43,6 +43,8 @@ const STEAM_START_C := 70.0
 const STEAM_WISP_COUNT := 4
 const CONVECTION_PARTICLES := 10
 const SPECKLE_COUNT := 12
+## Horizontal offset of a burette stand's rod from its centre (the burette hangs at the centre).
+const STAND_ROD_X := 70.0
 const ELLIPSE_STEPS := 28
 ## A small amount of liquid or solid is drawn at least this tall (fraction of the vessel) so 20 g of
 ## molten metal does not shrink to one pixel. Display only: graduations and amounts come from VesselState.
@@ -182,7 +184,20 @@ func contains_point(point: Vector2) -> bool:
 	var local := get_transform().affine_inverse() * point
 	if _equipment != null and _equipment.is_galvanic_link() and link_tips.size() == 2:
 		return _hits_link_shape(local)
+	if _equipment != null and _equipment.style() == "burette_stand":
+		return _stand_rects().any(func(rect: Rect2) -> bool: return rect.grow(HIT_PADDING * 0.5).has_point(local))
 	return local_bounds().has_point(local)
+
+
+## The solid parts of a burette stand (base, rod, clamp arm). The empty air around the rod is not part of it, so it
+## never covers the flask standing under the burette.
+func _stand_rects() -> Array:
+	var clamp_y := float(_equipment.support.get("top_offset_y", -190.0)) - 130.0
+	return [
+		Rect2(-half_width(), -12.0, half_width() * 2.0, 12.0),
+		Rect2(-STAND_ROD_X - 5.0, -visual_height(), 10.0, visual_height()),
+		Rect2(-STAND_ROD_X, clamp_y - 5.0, STAND_ROD_X - 8.0, 10.0),
+	]
 
 
 ## A wired bridge or meter is picked where it is drawn (its tube, its leads, the meter body), not in the large
@@ -391,6 +406,10 @@ func _draw() -> void:
 		"electrolysis_cell":
 			_draw_vessel_body(item.vessel)
 			_draw_electrolysis_parts(item)
+		"burette_stand":
+			_draw_burette_stand()
+		"tongs":
+			_draw_tongs()
 		"salt_bridge":
 			_draw_salt_bridge(item)
 		"galvanic_meter":
@@ -1151,6 +1170,33 @@ func _draw_galvanic_meter() -> void:
 		if role != "":
 			draw_string(ThemeDB.fallback_font, tip + Vector2(-40.0, 20.0), role, HORIZONTAL_ALIGNMENT_CENTER, 80.0,
 				FONT_SIZE_SMALL, lead_colour.lightened(0.35))
+
+
+## Burette stand: a heavy base, an upright rod and a clamp arm that holds the burette (which stands on the support point).
+func _draw_burette_stand() -> void:
+	var metal := LabColors.METAL
+	var rects := _stand_rects()
+	draw_style_box(_plate_style, rects[0])
+	draw_rect(rects[1], metal.darkened(0.1))
+	draw_rect(Rect2(-STAND_ROD_X - 5.0, -visual_height(), 3.0, visual_height()), Color(1.0, 1.0, 1.0, 0.12))
+	draw_rect(rects[2], metal.lightened(0.1))
+	var clamp_y := float(_equipment.support.get("top_offset_y", -190.0)) - 130.0
+	draw_rect(Rect2(-14.0, clamp_y - 9.0, 28.0, 18.0), metal.darkened(0.25))
+	draw_rect(Rect2(-STAND_ROD_X - 9.0, clamp_y - 8.0, 18.0, 16.0), metal.darkened(0.35))
+
+
+## Tongs: two arms that cross at a pivot, with a pair of jaws at the bottom.
+func _draw_tongs() -> void:
+	var metal := LabColors.METAL.lightened(0.15)
+	var pivot := Vector2(0.0, -48.0)
+	var height := visual_height()
+	draw_line(pivot, Vector2(-18.0, -height), metal, 4.0, true)
+	draw_line(pivot, Vector2(18.0, -height), metal, 4.0, true)
+	draw_line(pivot, Vector2(-14.0, -4.0), metal, 4.0, true)
+	draw_line(pivot, Vector2(14.0, -4.0), metal, 4.0, true)
+	draw_line(Vector2(-14.0, -4.0), Vector2(-6.0, 0.0), metal, 4.0, true)
+	draw_line(Vector2(14.0, -4.0), Vector2(6.0, 0.0), metal, 4.0, true)
+	draw_circle(pivot, 4.5, LabColors.METAL.darkened(0.3))
 
 
 ## Bunsen burner: base, barrel, a tripod with gauze that carries a dish, and a flame while it is lit.

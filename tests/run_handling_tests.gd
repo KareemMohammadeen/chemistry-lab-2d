@@ -1,0 +1,94 @@
+extends Node
+## Headless tests for the burette stand and the tongs (hot-vessel handling rule).
+## Run: godot --headless --path . res://tests/run_handling_tests.tscn
+
+var _db: ContentDatabase
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _ready() -> void:
+	_db = ContentDatabase.new()
+	_db.load_all()
+	_check(_db.errors.is_empty(), "content loads without errors: %s" % str(_db.errors))
+	_test_stand_support_rules()
+	_test_burette_stands_on_stand_only()
+	_test_hot_vessel_needs_tongs()
+	_test_save_round_trip()
+	print("%d check(s), %d failure(s)" % [_checks, _failures])
+	get_tree().quit(1 if _failures > 0 else 0)
+
+
+func _test_stand_support_rules() -> void:
+	print("-- the stand carries only a burette; plates never take one")
+	var stand := _db.get_equipment("burette_stand")
+	var burette := _db.get_equipment("burette_50ml")
+	_check(stand != null and stand.library_spawnable and not stand.movable, "the stand is a fixed appliance that can be added from the Library")
+	_check(stand.can_support(burette), "a burette may be clamped in the stand")
+	_check(not stand.can_support(_db.get_equipment("beaker_250ml")), "a beaker may not be clamped in the stand")
+	_check(not _db.get_equipment("hot_plate_basic").can_support(burette), "a burette does not stand on a hot plate")
+	_check(not _db.get_equipment("cold_plate_basic").can_support(burette), "a burette does not stand on a cold plate")
+	_check(not _db.get_equipment("bunsen_burner").can_support(burette), "a burette does not stand on a burner")
+	_check(_db.get_equipment("hot_plate_basic").can_support(_db.get_equipment("beaker_250ml")), "a beaker still fits on a hot plate")
+	var tongs := _db.get_equipment("tongs")
+	_check(tongs != null and tongs.enables_hot_handling() and tongs.movable, "tongs are movable and enable hot handling")
+	_check(not _db.get_equipment("beaker_250ml").enables_hot_handling(), "a beaker does not enable hot handling")
+
+
+func _test_burette_stands_on_stand_only() -> void:
+	print("-- placing a burette on the stand")
+	var sim := LabSimulation.new(_db)
+	var stand := sim.spawn_object("burette_stand", Vector2(0.0, 0.0))
+	var burette := sim.spawn_object("burette_50ml", Vector2(300.0, 0.0), {"liquids": {"water": 50.0}})
+	var place := PlaceCommand.new().with_context(InteractionContext.create(&"place", burette.id, stand.id, {"device": "test"}, {"mode": PlaceCommand.MODE_SUPPORT}, 0.0))
+	var result := place.validate(sim)
+	_check(result.is_success, "a burette can be put on the stand: %s" % result.message)
+	_check(place.execute(sim).is_success, "the placement runs")
+	_check(burette.supported_by == stand.id, "the burette is carried by the stand")
+	_check(is_equal_approx(burette.position.y, stand.position.y - 190.0), "its tip sits at the stand's support height")
+	var beaker := sim.spawn_object("beaker_250ml", Vector2(300.0, 0.0))
+	var bad := PlaceCommand.new().with_context(InteractionContext.create(&"place", beaker.id, stand.id, {"device": "test"}, {"mode": PlaceCommand.MODE_SUPPORT}, 0.0))
+	_check(not bad.validate(sim).is_success, "a beaker is refused by the stand")
+
+
+func _test_hot_vessel_needs_tongs() -> void:
+	print("-- a hot vessel can be picked up only with tongs on the bench")
+	var sim := LabSimulation.new(_db)
+	var beaker := sim.spawn_object("beaker_250ml", Vector2(0.0, 0.0), {"liquids": {"water": 100.0}})
+	var threshold := _db.constant("temperature_hot_label_c", 60.0)
+	beaker.vessel.temperature_c = threshold - 1.0
+	_check(_pick(sim, beaker).is_success, "a warm beaker below the HOT threshold is picked up by hand")
+	beaker.vessel.temperature_c = threshold
+	var refused := _pick(sim, beaker)
+	_check(not refused.is_success and refused.message.contains("tongs"), "a beaker at the threshold is refused and the reason names tongs: %s" % refused.message)
+	var empty := sim.spawn_object("beaker_100ml", Vector2(200.0, 0.0))
+	empty.vessel.temperature_c = 200.0
+	_check(_pick(sim, empty).is_success, "an empty vessel has no hot contents, so it is not refused")
+	var tongs_object := sim.spawn_object("tongs", Vector2(400.0, 0.0))
+	_check(_pick(sim, beaker).is_success, "with tongs on the bench the hot beaker can be moved")
+	_check(_pick(sim, tongs_object).is_success, "the tongs themselves can be picked up")
+
+
+func _test_save_round_trip() -> void:
+	print("-- stand and tongs survive save and load")
+	var sim := LabSimulation.new(_db)
+	var stand := sim.spawn_object("burette_stand", Vector2(0.0, 0.0))
+	var burette := sim.spawn_object("burette_50ml", Vector2(0.0, -190.0))
+	burette.supported_by = stand.id
+	sim.spawn_object("tongs", Vector2(300.0, 0.0))
+	var snapshot: Dictionary = sim.capture_snapshot()
+	var restored := LabSimulation.new(_db)
+	restored.restore_snapshot(snapshot)
+	_check(restored.state.objects.size() == 3, "all three objects come back")
+	_check(restored.state.get_object(burette.id).supported_by == stand.id, "the burette is still on the stand")
+
+
+func _pick(sim: LabSimulation, item: LabObject) -> InteractionResult:
+	return PickUpCommand.new().with_context(InteractionContext.create(&"pick_up", item.id, "", {"device": "test"}, {}, 0.0)).validate(sim)
+
+
+func _check(condition: bool, message: String) -> void:
+	_checks += 1
+	if not condition:
+		_failures += 1
+		print("FAIL: ", message)

@@ -29,6 +29,8 @@ var heater: Dictionary = {}
 var electrolysis: Dictionary = {}
 ## Set for galvanic-cell parts: role ("bridge" or "meter") and, for a meter, load_resistance_ohm.
 var galvanic: Dictionary = {}
+## Set for tongs: enables_hot_handling.
+var handling: Dictionary = {}
 ## Set for thermometers: min_c, max_c, insert_offset.
 var thermometer: Dictionary = {}
 ## Named points in local pixels (origin at the bottom centre): base, opening, pour_lip, support_top.
@@ -60,6 +62,7 @@ static func from_dictionary(data: Dictionary) -> EquipmentDefinition:
 	equipment.heater = data.get("heater", {})
 	equipment.electrolysis = data.get("electrolysis", {})
 	equipment.galvanic = data.get("galvanic", {})
+	equipment.handling = data.get("handling", {})
 	equipment.thermometer = data.get("thermometer", {})
 	equipment.interaction_points = data.get("interaction_points", {})
 	equipment.visual = data.get("visual", {})
@@ -105,10 +108,17 @@ func can_support(other: EquipmentDefinition) -> bool:
 	var categories: Array = support.get("accepts_categories", [])
 	if not categories.has(other.category):
 		return false
+	if (support.get("excludes_equipment", []) as Array).has(other.id):
+		return false
 	if support.has("accepts_equipment"):
 		var ids: Array = support["accepts_equipment"]
 		return ids.has(other.id)
 	return true
+
+
+## True for tongs: while one is on the bench, hot vessels may be picked up (data "handling" block).
+func enables_hot_handling() -> bool:
+	return bool(handling.get("enables_hot_handling", false))
 
 
 func is_heater() -> bool:
