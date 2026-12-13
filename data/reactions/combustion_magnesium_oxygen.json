@@ -43,7 +43,7 @@
       "min": 650.0
     }
   ],
-  "enthalpy_note": "Per mole of reaction as written: 2 x ΔfH°(MgO) = 2 x (−601.6 kJ/mol). ΔfH°(MgO,s) = −601.6 ± 0.3 kJ/mol from https://en.wikipedia.org/wiki/Magnesium_oxide infobox (fetched 2026-12-01); the infobox does not name its primary source, so status is reference, not verified.",
+  "enthalpy_note": "2 Mg + O2 -> 2 MgO: 2 x dHf(MgO) -601.6 kJ/mol (Wikipedia Magnesium oxide infobox, recorded in the curriculum sources) = -1203.2 kJ per mole of reaction as written.",
   "kinetics": {
     "time_constant_s": 0.05,
     "note": "placeholder: a ribbon burns within about a second once lit. The model keeps one temperature for the whole vessel, so the burn must finish before the shared temperature reaches magnesium's boiling point (1091 degC), otherwise magnesium vapour (not tracked in open vessels) would be lost."

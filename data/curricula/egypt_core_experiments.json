@@ -107,11 +107,11 @@
       ],
       "materials": [
         "ammonia",
-        "hydrochloric_acid",
+        "hydrogen_chloride_gas",
         "ammonium_chloride"
       ],
-      "engine_support": "planned_phase2",
-      "notes": "Needs concentrated HCl and ammonia as gas-phase vapours and an aerosol-forming product (NH4Cl smoke). Not representable by the current ledger."
+      "engine_support": "partial",
+      "notes": "NH3(g) + HCl(g) -> NH4Cl(s) runs as a virtual gas-phase synthesis with a white-smoke observation (enthalpy -176.2 kJ/mol derived from OpenStax Appendix G). Not modelled: the concentrated solutions' vapours above open bottles and the drifting aerosol; the gases are added directly to a vessel."
     },
     {
       "id": "prep1_limestone_vs_sandstone",
@@ -194,7 +194,7 @@
         "copper_ii_sulfate_0_1m"
       ],
       "engine_support": "partial",
-      "notes": "Electrolysis of water (in dilute H2SO4, NaOH or Na2SO4) and of copper sulfate solution with graphite electrodes, with gas and copper amounts from Faraday's law at a constant 0.5 A. Not modelled: electrode potentials, galvanic cells, concentrated brine (chlor-alkali), copper electrodes/refining, electroplating of objects, voltage-dependent current."
+      "notes": "Electrolysis of water (in dilute H2SO4, NaOH or Na2SO4) and of copper sulfate solution with graphite electrodes, with gas and copper amounts from Faraday's law at a constant 0.5 A. Galvanic (Daniell-type) cells are modelled with a salt bridge and voltmeter/load for Zn, Cu, Ag and Fe couples (Nernst potential, Faraday discharge). Not modelled: concentrated brine (chlor-alkali), copper electrodes/refining, electroplating of objects, voltage-dependent current, corrosion."
     },
     {
       "id": "sec3_water_of_crystallisation",

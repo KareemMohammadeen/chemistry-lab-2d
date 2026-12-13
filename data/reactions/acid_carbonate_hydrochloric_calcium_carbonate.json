@@ -63,5 +63,6 @@
       "https://pubchem.ncbi.nlm.nih.gov/compound/Carbon-dioxide (colour/odour; not re-fetched this session)",
       "enthalpy kept at −13 kJ/mol: OpenStax (−1220.0) and LibreTexts (−1207.6) disagree on CaCO₃, giving −2 to −15 kJ; see docs/DECISIONS.md D-029"
     ]
-  }
+  },
+  "enthalpy_note": "SOURCE CONFLICT, value uncertain. Hess for CaCO3 + 2H+ -> Ca2+ + CO2 + H2O with Ca2+(aq) -542.96, CO2 -393.51 (OpenStax Appendix G, fetched 2026-12-13) and H2O(l) -285.83 gives -15.3 kJ if dHf(CaCO3) is -1207 (Wikipedia) but -2.3 kJ if it is OpenStax's -1220.0. The stored -13 is within the first range and is kept until a primary value (NIST or CRC) is found; treat it as approximate."
 }

@@ -64,5 +64,6 @@
       "https://pubchem.ncbi.nlm.nih.gov/compound/Carbon-dioxide (colour/odour; not re-fetched this session)",
       "pale blue flame: general GCSE/IGCSE chemistry knowledge (RSC search result https://edu.rsc.org/download?ac=14937 not read in full)"
     ]
-  }
+  },
+  "enthalpy_note": "Hess check: 2 x CO2(g) -393.51 + 3 x H2O(l) -285.83 - C2H5OH(l) -277.6 (OpenStax Appendix G, https://openstax.org/books/chemistry-2e/pages/g-standard-thermodynamic-properties-for-selected-substances, fetched 2026-12-13) = -1366.9 kJ per mole of ethanol; the stored -1367 agrees. H2O(l) is the value already used elsewhere in this project; products taken as liquid water."
 }
