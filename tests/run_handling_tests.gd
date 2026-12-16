@@ -16,6 +16,7 @@ func _ready() -> void:
 	_test_hot_vessel_needs_tongs()
 	_test_save_round_trip()
 	_test_held_and_loader_rules()
+	_test_review_followups()
 	print("%d check(s), %d failure(s)" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -101,6 +102,31 @@ func _test_held_and_loader_rules() -> void:
 	bad["objects"][second.id]["supported_by"] = plate.id
 	var message := LabSessionStore._validate_snapshot(bad, _db)
 	_check(message.contains("cannot carry"), "a saved burette on a hot plate is refused (%s)" % message)
+
+
+func _test_review_followups() -> void:
+	print("-- follow-ups from the pull request review")
+	# 1. the power switch only claims a current for a liquid the engine can electrolyse
+	var sim := LabSimulation.new(_db)
+	var cell := sim.spawn_object("electrolysis_cell", Vector2(0.0, 0.0), {"liquids": {"water": 80.0}})
+	var power := PowerCommand.new().with_context(InteractionContext.create(&"power", cell.id, "", {"device": "test"}, {"power": "on"}, 0.0))
+	var water_result := power.execute(sim)
+	_check(water_result.is_success and not water_result.message.contains("Current flows"), "pure water is not claimed to carry a current: %s" % water_result.message)
+	var cell2 := sim.spawn_object("electrolysis_cell", Vector2(300.0, 0.0), {"liquids": {"sulfuric_acid_0_1m": 80.0}})
+	var power2 := PowerCommand.new().with_context(InteractionContext.create(&"power", cell2.id, "", {"device": "test"}, {"power": "on"}, 0.0))
+	_check(power2.execute(sim).message.contains("Current flows"), "dilute sulfuric acid does carry a current")
+	# 2. the capacity check counts the solvent water a consumed solution returns
+	var tight := LabSimulation.new(_db)
+	var beaker := tight.spawn_object("beaker_100ml", Vector2(0.0, 0.0), {"liquids": {"hydrochloric_acid_0_1m": 50.0, "sodium_hydroxide_0_1m": 50.0}})
+	for _i in range(40):
+		tight.step(0.1)
+	_check(beaker.vessel.liquid_volume_ml() <= beaker.vessel.capacity_ml + 0.01, "a full beaker never ends more than 0.01 mL over capacity (%.4f of %.1f mL)" % [beaker.vessel.liquid_volume_ml(), beaker.vessel.capacity_ml])
+	var restored := LabSimulation.new(_db)
+	var message := LabSessionStore._validate_snapshot(tight.capture_snapshot(), _db)
+	_check(message == "", "the resulting session still validates on load (%s)" % message)
+	# 3. a plain-text formula finds a reagent whose display formula uses subscripts
+	_check(LibraryPanel._ascii_formula("CuSO₄(aq)") == "CuSO4(aq)", "subscript digits are normalised for search")
+	_check(LibraryPanel._ascii_formula("Fe³⁺").contains("Fe3"), "superscript digits are normalised for search")
 
 
 func _pick(sim: LabSimulation, item: LabObject) -> InteractionResult:

@@ -179,13 +179,23 @@ func _build() -> void:
 	subtitle_label.text = "%d classroom reagents (+%d more by search)  •  %d instruments  •  118 read-only elements\n%s — %s\n%s" % [reagent_count, database.extended_library_reagents().size(), equipment_count, profile_label, subject_label, mapping_note]
 
 
+## "CuSO₄(aq)" -> "CuSO4(aq)": subscript and superscript digits become plain digits so a typed formula matches.
+static func _ascii_formula(formula: String) -> String:
+	var plain := formula
+	var subscripts := "₀₁₂₃₄₅₆₇₈₉"
+	var superscripts := "⁰¹²³⁴⁵⁶⁷⁸⁹"
+	for i in range(10):
+		plain = plain.replace(subscripts[i], str(i)).replace(superscripts[i], str(i))
+	return plain.replace("⁺", "+").replace("⁻", "-")
+
+
 ## Every classroom instrument is always offered. The grade profile only changes the curriculum text:
 ## filtering the instruments by grade used to hide the hot plate (and now the cooling plate) entirely.
 func _build_search_results(database: ContentDatabase) -> void:
 	var matches: Array = []
 	for chemical in database.library_reagents() + database.extended_library_reagents():
 		var reagent := chemical as ChemicalDefinition
-		var haystack := "%s %s %s" % [reagent.display_name, reagent.formula_display, reagent.id.replace("_", " ")]
+		var haystack := "%s %s %s %s" % [reagent.display_name, reagent.formula_display, _ascii_formula(reagent.formula_display), reagent.id.replace("_", " ")]
 		if haystack.to_lower().contains(_search_text):
 			matches.append(reagent)
 	matches.sort_custom(func(a: ChemicalDefinition, b: ChemicalDefinition) -> bool: return a.display_name < b.display_name)

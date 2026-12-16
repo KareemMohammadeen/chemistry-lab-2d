@@ -34,11 +34,12 @@ func execute(sim: LabSimulation) -> InteractionResult:
 		return _execute_load(sim, item, equipment)
 	if item.power_on:
 		description = "Switched the %s on" % equipment.display_name
-		var electrolyte_present := item.vessel != null and item.vessel.has_liquid()
-		if electrolyte_present:
+		if item.vessel == null or not item.vessel.has_liquid():
+			note = "The cell is on, but there is no liquid between the electrodes, so no current can flow."
+		elif sim.engine.can_electrolyse(item.vessel):
 			note = "Current flows at %.1f V. Watch the electrodes." % float(equipment.electrolysis.get("voltage_v", 0.0))
 		else:
-			note = "The cell is on, but there is no liquid between the electrodes, so no current can flow."
+			note = "The cell is on, but this liquid is not a modelled electrolyte, so nothing happens. Try a salt or acid solution."
 	else:
 		description = "Switched the %s off" % equipment.display_name
 		note = "The cell is off."

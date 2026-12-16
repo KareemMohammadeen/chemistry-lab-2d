@@ -83,3 +83,5 @@ Three independent reviewers (code and architecture, scientific data, UI and inpu
 - Calcium carbonate "melting point" 825 °C is an aragonite figure; the compound decomposes near 840 °C.
 - Ammonia neutralisation enthalpies remain `unknown` (stored 0 means not modelled).
 - Not verified by any reviewer: touch pinch starting on an object, large fixed objects blocking pan, a flask dropped beside the stand with the pointer over a stand part.
+
+**Follow-ups from the automated pull-request review (fixed, each with a test in `tests/run_handling_tests.gd`):** the electrolysis power message no longer claims a current for a liquid the engine cannot electrolyse (`ReactionEngineFinal.can_electrolyse`); the generic-reaction capacity check now counts the solvent water a consumed solution returns (a full beaker of 0.1 M HCl + NaOH used to end 0.07 mL over capacity and produced a session that failed to load); Library search matches plain-text formulas such as `CuSO4` against subscripted display formulas.

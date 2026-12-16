@@ -102,12 +102,7 @@ func execute_electrolysis(vessel: VesselState, current_a: float, dt: float, extr
 		var reaction := _db.reactions.get(reaction_id) as ReactionDefinition
 		if reaction == null or reaction.electrons_transferred <= 0.0:
 			continue
-		var gate := ReactionResult.new()
-		if not _conditions_allow_reaction(reaction, vessel, gate):
-			continue
-		if not reaction.reactants.is_empty() and not _all_reactants_present(reaction_id, vessel):
-			continue
-		if reaction.reactants.is_empty() and reaction.conditions.is_empty():
+		if not _electrolysis_gate_open(reaction_id, reaction, vessel):
 			continue
 		var wanted := current_a * dt / (reaction.electrons_transferred * faraday)
 		var result := _execute_generic_reaction(reaction, vessel, extra_heat_capacity_j_per_k, 0.0, wanted)
@@ -126,6 +121,26 @@ func execute_electrolysis(vessel: VesselState, current_a: float, dt: float, extr
 					"explanation": "A sealed vessel can only hold gas up to a pressure limit. Open the vessel to let the gas escape, then switch the cell on again."})
 			return events
 	return events
+
+
+## True when an enabled electrolysis reaction would run in this vessel: its electrolyte condition holds and its
+## reactants are present. Used by the power switch so the message never claims a current the engine will not drive.
+func can_electrolyse(vessel: VesselState) -> bool:
+	if _db == null or vessel == null:
+		return false
+	for reaction_id in _db.reaction_registry.get_enabled_reaction_ids_by_type("electrolysis"):
+		var reaction := _db.reactions.get(reaction_id) as ReactionDefinition
+		if reaction != null and reaction.electrons_transferred > 0.0 and _electrolysis_gate_open(reaction_id, reaction, vessel):
+			return true
+	return false
+
+
+func _electrolysis_gate_open(reaction_id: String, reaction: ReactionDefinition, vessel: VesselState) -> bool:
+	if not _conditions_allow_reaction(reaction, vessel, ReactionResult.new()):
+		return false
+	if not reaction.reactants.is_empty() and not _all_reactants_present(reaction_id, vessel):
+		return false
+	return not (reaction.reactants.is_empty() and reaction.conditions.is_empty())
 
 
 ## Removes `moles` of solvent water from the vessel's solutions (and plain water), pro rata to their volume.
@@ -1062,6 +1077,10 @@ func _generic_products_fit(vessel: VesselState, reaction: ReactionDefinition, ex
 		var reactant: Dictionary = participant_value
 		if str(reactant.get("phase", "")) == "liquid":
 			net_liquid_ml -= _ledger_amount(reactant, extent)
+	# A consumed solution gives its solvent water back to the vessel (see the executor), so count it here too.
+	var solvent_back_ml := _solution_solvent_ml(reaction.reactants, extent) - _solution_solvent_ml(reaction.products, extent)
+	if solvent_back_ml > VesselState.EPSILON:
+		net_liquid_ml += solvent_back_ml
 	if vessel.liquid_volume_ml() + net_liquid_ml > vessel.capacity_ml + VesselState.EPSILON:
 		return false
 	if total_gas > 0.0 and vessel.free_volume_ml() <= VesselState.EPSILON:
