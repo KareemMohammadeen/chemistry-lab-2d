@@ -318,6 +318,14 @@ static func _state_text(sim: LabSimulation, item: LabObject, equipment: Equipmen
 		return "Not in a vessel"
 	var vessel := item.vessel
 	if vessel == null:
+		if equipment.id == "burette_stand":
+			var clamped := ""
+			for other in sim.state.objects.values():
+				if (other as LabObject).supported_by == item.id:
+					clamped = sim.object_label(other)
+			return "Holding the %s" % clamped if clamped != "" else "Empty: drop a burette on it, and stand a flask underneath"
+		if equipment.enables_hot_handling():
+			return "On the bench: hot vessels (60 °C and above) can be moved"
 		return equipment.default_state
 	var parts := PackedStringArray()
 	if vessel.is_empty():

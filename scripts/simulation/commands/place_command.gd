@@ -80,7 +80,7 @@ func _validate_support(sim: LabSimulation, item: LabObject, equipment: Equipment
 		return InteractionResult.failure("The %s cannot stand on the %s." % [equipment.display_name, support_equipment.display_name])
 	for other_id in sim.state.objects.keys():
 		var other: LabObject = sim.state.objects[other_id]
-		if other.supported_by == support_object.id and other.id != item.id:
+		if other.supported_by == support_object.id and other.id != item.id and other.id != sim.held_object_id:
 			return InteractionResult.failure("The %s already has something on it." % support_equipment.display_name)
 	return InteractionResult.success()
 

@@ -7,9 +7,19 @@
   "formula_display": "NH4Cl",
   "state": "solid",
   "category": "salt",
-  "color": [0.97, 0.97, 0.98, 1.0],
+  "color": [
+    0.97,
+    0.97,
+    0.98,
+    1.0
+  ],
   "color_status": "display",
-  "solution_color": [0.82, 0.9, 1.0, 0.25],
+  "solution_color": [
+    0.82,
+    0.9,
+    1.0,
+    0.25
+  ],
   "color_full_at_g_per_100ml": 1,
   "density_g_ml": {
     "value": 1.527,
@@ -26,9 +36,20 @@
   "solubility_in_water": {
     "unit": "g/100 mL",
     "status": "reference",
-    "source": "Educational classroom reference value used for the simulation",
+    "source": "https://www.sciencemadness.org/smwiki/index.php/Ammonium_chloride (29.4 at 0 C, 38.3 at 25 C, 74.08 at 100 C); the earlier single value 29.7 at 20 C matched the 0 C figure and was replaced; secondary source",
     "curve": [
-      [20, 29.7]
+      [
+        0,
+        29.4
+      ],
+      [
+        25,
+        38.3
+      ],
+      [
+        100,
+        74.08
+      ]
     ]
   },
   "label_lines": [

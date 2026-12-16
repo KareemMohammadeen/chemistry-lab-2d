@@ -265,6 +265,15 @@ static func _validate_snapshot(snapshot: Dictionary, database: ContentDatabase) 
 	for object_key in objects.keys():
 		if _has_relation_cycle(objects, str(object_key)):
 			return "A saved object is part of a circular support or insertion chain."
+	for object_key in objects.keys():
+		var carried: Dictionary = objects[object_key]
+		var carrier_id := str(carried.get("supported_by", ""))
+		if carrier_id == "":
+			continue
+		var carrier_equipment := database.get_equipment(str((objects[carrier_id] as Dictionary).get("equipment_id", "")))
+		var carried_equipment := database.get_equipment(str(carried.get("equipment_id", "")))
+		if carrier_equipment != null and carried_equipment != null and not carrier_equipment.can_support(carried_equipment):
+			return "A saved object stands on equipment that cannot carry it."
 	return ""
 
 

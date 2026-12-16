@@ -212,8 +212,8 @@ func _print_pointer_diagnostic() -> void:
 
 
 func _select(object_id: String) -> void:
-	# Wiring belongs to the part it was armed for: selecting anything else abandons it.
-	if _armed_action == &"connect" and object_id != _connect_source_id:
+	# An armed Pour or Connect belongs to the object it was armed for: selecting anything else abandons it.
+	if _armed_action != &"" and object_id != _connect_source_id:
 		_cancel_armed_action()
 	if object_id == _selected_id:
 		return
@@ -465,6 +465,7 @@ func _arm_pour() -> void:
 		_say("Select a vessel first.", &"warning")
 		return
 	_armed_action = &"pour"
+	_connect_source_id = _selected_id
 	_say("Click the vessel you want to pour into. Press Esc to cancel.", &"info")
 
 

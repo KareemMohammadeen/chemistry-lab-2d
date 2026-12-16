@@ -34,12 +34,12 @@
   },
   "solubility_in_water": {
     "unit": "g/100 mL",
-    "status": "unverified_reference",
-    "source": "commonly quoted textbook value; check a primary source before citing",
+    "status": "reference",
+    "source": "Same compound as sucrose; the value follows data/chemicals/sucrose.json (https://en.wikipedia.org/wiki/Sucrose, 2.01 g/mL at 20 C, secondary source)",
     "curve": [
       [
         20,
-        204
+        201
       ]
     ]
   },

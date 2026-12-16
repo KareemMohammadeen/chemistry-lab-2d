@@ -450,6 +450,16 @@ func _add_equipment_card(equipment: EquipmentDefinition) -> void:
 			icon_kind = LibraryIcon.Kind.THERMOMETER
 		"hot_plate":
 			icon_kind = LibraryIcon.Kind.HOT_PLATE
+		"burette_stand":
+			icon_kind = LibraryIcon.Kind.STAND
+		"tongs":
+			icon_kind = LibraryIcon.Kind.TONGS
+		"galvanic_meter":
+			icon_kind = LibraryIcon.Kind.METER
+		"salt_bridge":
+			icon_kind = LibraryIcon.Kind.BRIDGE
+		"burner":
+			icon_kind = LibraryIcon.Kind.BURNER
 	var subtitle := equipment.material.capitalize()
 	if equipment.capacity_ml > 0.0:
 		subtitle = "%s  •  %s" % [UnitFormat.volume_ml(equipment.capacity_ml), equipment.material.capitalize()]

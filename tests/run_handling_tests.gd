@@ -15,6 +15,7 @@ func _ready() -> void:
 	_test_burette_stands_on_stand_only()
 	_test_hot_vessel_needs_tongs()
 	_test_save_round_trip()
+	_test_held_and_loader_rules()
 	print("%d check(s), %d failure(s)" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -81,6 +82,25 @@ func _test_save_round_trip() -> void:
 	restored.restore_snapshot(snapshot)
 	_check(restored.state.objects.size() == 3, "all three objects come back")
 	_check(restored.state.get_object(burette.id).supported_by == stand.id, "the burette is still on the stand")
+
+
+func _test_held_and_loader_rules() -> void:
+	print("-- a lifted burette frees the stand; a bad saved support is refused")
+	var sim := LabSimulation.new(_db)
+	var stand := sim.spawn_object("burette_stand", Vector2(0.0, 0.0))
+	var first := sim.spawn_object("burette_50ml", Vector2(0.0, -190.0))
+	first.supported_by = stand.id
+	var second := sim.spawn_object("burette_50ml", Vector2(300.0, 0.0))
+	var place := PlaceCommand.new().with_context(InteractionContext.create(&"place", second.id, stand.id, {"device": "test"}, {"mode": PlaceCommand.MODE_SUPPORT}, 0.0))
+	_check(not place.validate(sim).is_success, "a second burette is refused while the first is clamped")
+	sim.held_object_id = first.id
+	_check(place.validate(sim).is_success, "while the first burette is lifted in the air the stand is free")
+	sim.held_object_id = ""
+	var plate := sim.spawn_object("hot_plate_basic", Vector2(600.0, 0.0))
+	var bad: Dictionary = sim.capture_snapshot()
+	bad["objects"][second.id]["supported_by"] = plate.id
+	var message := LabSessionStore._validate_snapshot(bad, _db)
+	_check(message.contains("cannot carry"), "a saved burette on a hot plate is refused (%s)" % message)
 
 
 func _pick(sim: LabSimulation, item: LabObject) -> InteractionResult:

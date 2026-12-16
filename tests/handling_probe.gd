@@ -95,3 +95,13 @@ func _run() -> void:
 	_check(workspace.object_id_at(stand_view.get_global_transform_with_canvas() * Vector2(0.0, -60.0)) != stand.id, "the empty air between rod and flask does not belong to the stand")
 	await _frames(10)
 	await _shot("handling_1_stand")
+	# The Library cards for the equipment added this session need real icons.
+	var library := iface.library
+	await _frames(2)
+	for node in library.find_children("*", "ScrollContainer", true, false):
+		var holder := node as ScrollContainer
+		for card in library.get("_cards"):
+			if str(card.get("key")) == "burette_stand":
+				holder.ensure_control_visible(card)
+	await _frames(6)
+	await _shot("handling_2_library_equipment")

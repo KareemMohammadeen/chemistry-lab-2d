@@ -61,3 +61,25 @@ simulation 1695/0, observable 1471/0, generated 82/0, galvanic 107/0, titration 
 
 ## Needs manual testing
 Real mouse and touch drag from the Library (including search and the new burette/cell cards), different window sizes, undo/redo and save/load mid-electrolysis and mid-titration, the look of bubbles/plating/indicator colours at real speeds, performance on a phone, and a teacher's read-through of the wording.
+
+## Second final review (2026-12-14 to 2026-12-16)
+
+Three independent reviewers (code and architecture, scientific data, UI and input) worked from the repository with no conclusions supplied. The UI reviewer read the code only and did not run the project.
+
+**Fixed after the review (each re-run headless, all suites green):**
+- Sodium acetate solubility curve was wrong (170 to 500 g/100 mL; sourced 119 to 162.9). Ammonium chloride solubility used the 0 °C figure for 20 °C; replaced with the sourced 0, 25 and 100 °C points. Sugar and sucrose now agree.
+- An armed Pour survived a change of selection and poured from the wrong object; any armed action is now cancelled when the selection changes.
+- A lifted burette (or flask) still blocked its stand or plate; held objects no longer occupy a support.
+- Saved sessions with an object on equipment that cannot carry it (a burette on a hot plate) are refused on load.
+- Inspector text for the stand and tongs; Library icons for the stand, tongs, meter, salt bridge and burner (screenshot checked).
+
+**Known and accepted (documented, not fixed):**
+- Tongs rule applies to picking a vessel up, not to Pour; any tongs on the bench enable it (D-037).
+- Dragging a wired bridge or meter unwires it (undo restores); no notice is shown and the drawing stays at the beakers until the drop.
+- Active-effect animations keep playing while the clock is paused.
+- `galvanic_status` and the reaction presence key are recomputed more than once per step; not profiled, no measured problem.
+- About 30 pre-existing unused helper functions and constants (listed by the reviewer) were not removed in this branch.
+- Eight curated enthalpies are bare numbers with a Hess or source note rather than a structured status; the CaCO3 + HCl value (-13) has a recorded source conflict.
+- Calcium carbonate "melting point" 825 °C is an aragonite figure; the compound decomposes near 840 °C.
+- Ammonia neutralisation enthalpies remain `unknown` (stored 0 means not modelled).
+- Not verified by any reviewer: touch pinch starting on an object, large fixed objects blocking pan, a flask dropped beside the stand with the pointer over a stand part.
