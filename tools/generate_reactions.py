@@ -65,7 +65,10 @@ def is_soluble(c_id, a_id):
     if a_id in ("chloride", "bromide", "iodide"): return c_id not in ("silver", "lead_ii")
     if a_id == "sulfate": return c_id not in ("calcium", "barium", "lead_ii", "silver")
     if a_id == "hydroxide": return c_id == "barium"
+    if a_id in ("sulfite", "sulfide"): return c["group"] in ("alkali", "ammonium")
     return False
+WEAK_OR_BASIC = ("carbonate", "hydroxide", "phosphate", "chromate", "sulfite", "sulfide")   # salts of weak acids: acid exchange is not modelled here
+SRC_SX = T["sources"]["sulfide_and_sulfite_tests"]
 def stable(c_id, a_id):
     if (c_id, a_id) in UNMOD: return False
     return True
@@ -295,7 +298,7 @@ for p1, p2 in itertools.combinations(sorted(SOLUBLE), 2):
     rtype = "gas_evolution" if gas else "precipitation"
     emit(rid, rtype, f"{SALTS[p1]['name']} with {SALTS[p2]['name'].lower()}", LEVEL, equation, reactants, products, conds, 1.5 if not gas else 20.0,
          observable, observations, "The ions swap partners; the product that is insoluble (or a gas) leaves the solution, the rest stay dissolved as spectator ions." ,
-         counts_as="precipitation_by_solubility_rules" if not gas else "ammonium_hydroxide_gas", sources=[SRC_SOL, SRC_T])
+         counts_as="precipitation_by_solubility_rules" if not gas else "ammonium_hydroxide_gas", sources=[SRC_SOL, SRC_T] + ([SRC_SX] if prec and prec[0][1] in ("sulfide", "sulfite") else []))
     meta_pairs += 1
 
 # ---- 2. acids (HCl, HNO3, H2SO4 reuse existing hand-written 0.1 M solutions; acetic is weak)
@@ -358,7 +361,7 @@ METAL_OF = {"magnesium": "magnesium", "aluminium": "aluminium", "zinc": "zinc", 
 DEPOSIT = {"copper_ii": ("reddish-brown", "copper metal"), "silver": ("grey, feathery crystals", "silver metal"), "lead_ii": ("grey-black, shiny crystals", "lead metal"), "iron_ii": ("grey", "iron metal")}
 for (c, a), sol_id in sorted(reagent_solutions.items()):
     if c not in RANK: continue
-    if a in ("hydroxide", "carbonate", "phosphate", "chromate"): continue   # these solutions come from group 1: skip (cation not displaceable anyway)
+    if a in WEAK_OR_BASIC: continue   # these solutions come from group 1: skip (cation not displaceable anyway)
     for mc in METAL_OF:
         if mc == c: continue
         if (mc, a) not in SALTS or not is_soluble(mc, a): continue
@@ -404,7 +407,7 @@ for m in ("copper", "silver"):   # group 1 / 2 cations are never displaced by th
 # acids with salt solutions that give a precipitate (acid as an "H+ salt") + no-reaction with other soluble salts
 def acid_salt_exchange(acid_id, an, c, a, sol_id):
     """acid HX + salt MY -> MX + HY : returns precipitate/gas classification or None."""
-    if a in ("carbonate", "hydroxide", "phosphate", "chromate"): return "other"
+    if a in WEAK_OR_BASIC: return "other"
     if (c, an) not in SALTS: return "unmodelled"
     # HY must be a strong acid or the exchange is only weak-acid formation (unmodelled here)
     if a == "acetate": return "other"
