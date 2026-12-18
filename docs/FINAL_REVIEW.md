@@ -85,3 +85,10 @@ Three independent reviewers (code and architecture, scientific data, UI and inpu
 - Not verified by any reviewer: touch pinch starting on an object, large fixed objects blocking pan, a flask dropped beside the stand with the pointer over a stand part.
 
 **Follow-ups from the automated pull-request review (fixed, each with a test in `tests/run_handling_tests.gd`):** the electrolysis power message no longer claims a current for a liquid the engine cannot electrolyse (`ReactionEngineFinal.can_electrolyse`); the generic-reaction capacity check now counts the solvent water a consumed solution returns (a full beaker of 0.1 M HCl + NaOH used to end 0.07 mL over capacity and produced a session that failed to load); Library search matches plain-text formulas such as `CuSO4` against subscripted display formulas.
+
+## Gap-filling pass (2026-12-18)
+**Verified by running:** input_probe 0 failures (all scenarios above); ui_probe 0 failures at 12 sizes including 844x390, 540x960 and 390x844 (clamped to the 960 px window minimum); gameplay, galvanic and handling probes 0 failures; perf_probe numbers in TESTING.md.
+**Probe artefacts, not app bugs (found while debugging):** a bridge that "stayed unwired after undo" was a stale object reference in the probe (undo rebuilds objects); a flask "that would not drag" was an injected event position scaled by the window stretch landing on the Inspector panel.
+**Fixed:** a drop with the pointer over an appliance that cannot take the object now places it on the bench (`_is_passive_appliance`).
+**Not verifiable here:** physical mouse/touchscreen, a real phone (frame rate, touch-target size, portrait layout; the layout is the desktop three-column design scaled by the stretch, so phones will show a small stage), official textbook alignment (PDFs not supplied; mapping stays pending).
+

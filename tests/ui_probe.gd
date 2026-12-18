@@ -4,7 +4,7 @@ extends Node
 ## It boots scenes/main.tscn, resizes the window to common desktop sizes, checks the top bar fits,
 ## drops beakers on the stage, sends clicks that must be ignored, and writes screenshots.
 
-const SIZES: Array[Vector2i] = [Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1366, 768),
+const SIZES: Array[Vector2i] = [Vector2i(844, 390), Vector2i(540, 960), Vector2i(390, 844), Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1366, 768),
 		Vector2i(1600, 900), Vector2i(1920, 1080), Vector2i(2560, 1440)]
 
 var _out_dir := "/tmp/probe"

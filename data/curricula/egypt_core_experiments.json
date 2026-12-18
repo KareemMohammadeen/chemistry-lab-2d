@@ -144,7 +144,7 @@
         "sulfuric_acid"
       ],
       "engine_support": "partial",
-      "notes": "Carbonate + dilute HCl (CO2), chloride/bromide/iodide + silver nitrate and sulfate + barium chloride precipitates are modelled. Concentrated H2SO4 group tests (e.g. brown ring, sulfite, nitrate) are not."
+      "notes": "Carbonate + dilute HCl (CO2), chloride/bromide/iodide + silver nitrate and sulfate + barium chloride precipitates are modelled. Sulfide and sulfite salts of Pb, Cu, Fe(II), Ag, Zn, Mg and Ca precipitate from their soluble salts (generated, sourced bundle). The gas tests (H2S and SO2 smell/colour tests with dilute acid), the concentrated H2SO4 group tests and the brown-ring nitrate test are NOT modelled."
     },
     {
       "id": "sec3_basic_radicals",
@@ -157,7 +157,7 @@
         "copper_sulfate_pentahydrate"
       ],
       "engine_support": "partial",
-      "notes": "Cation tests with NaOH (white/coloured hydroxide precipitates; Al and Zn hydroxides redissolving in excess NaOH are modelled (pH ≥ 12 gate); Cu2+ with ammonia solution (precipitate, then dark blue complex) is modelled; Pb(OH)2 precipitation and redissolving in excess NaOH are modelled; ammonia tests of other cations are NOT modelled) and carbonate/halide-type precipitation run from the generated, sourced reaction bundle. Group-by-group analysis scheme is not modelled."
+      "notes": "Cation tests with NaOH (white/coloured hydroxide precipitates; Al and Zn hydroxides redissolving in excess NaOH are modelled (pH ≥ 12 gate); Cu2+ with ammonia solution (precipitate, then dark blue complex) is modelled; Pb(OH)2 precipitation and redissolving in excess NaOH are modelled; ammonia tests of other cations are NOT modelled) and carbonate/halide-type precipitation run from the generated, sourced reaction bundle. Sulfide precipitation of the heavy-metal cations (black CuS, PbS, Ag2S, FeS; white ZnS) is modelled as a plain precipitation: the acidity-dependent group-II/group-IV separation is not. Group-by-group analysis scheme is not modelled."
     },
     {
       "id": "sec3_titration",

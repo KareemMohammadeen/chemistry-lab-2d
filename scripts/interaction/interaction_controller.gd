@@ -297,12 +297,25 @@ func _plan_drop(source_id: String, pointer: Vector2, base_point: Vector2) -> Dic
 	# A salt bridge or meter is wired with Connect, never tipped into a beaker it happens to be dropped over.
 	var dropped_equipment := _host.simulation.database.get_equipment(_host.simulation.state.get_object(source_id).equipment_id)
 	var target_id := "" if dropped_equipment.is_galvanic_link() else _workspace.object_id_at(pointer, source_id)
+	if target_id != "" and _is_passive_appliance(target_id):
+		# An appliance that cannot take the dropped object (a burette stand's rod, a plate that does not
+		# carry it) is not a pour target: the object is put down on the bench next to it instead of
+		# snapping back with a refusal.
+		target_id = ""
 	if target_id != "":
 		return _plan_drop_on_object(source_id, target_id, pointer_data)
 
 	var surface_context := _make_context(&"place", source_id, "",
 		{"mode": PlaceCommand.MODE_SURFACE, "position": base_point}, pointer_data)
 	return {"command": PlaceCommand.new().with_context(surface_context), "reason": "", "target": "", "kind": "place"}
+
+
+func _is_passive_appliance(object_id: String) -> bool:
+	var item := _host.simulation.state.get_object(object_id)
+	if item == null:
+		return false
+	var equipment := _host.simulation.database.get_equipment(item.equipment_id)
+	return equipment != null and not equipment.is_vessel() and equipment.category == "appliance"
 
 
 func _plan_drop_on_object(source_id: String, target_id: String, pointer_data: Dictionary) -> Dictionary:
