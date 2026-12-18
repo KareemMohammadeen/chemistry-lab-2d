@@ -271,6 +271,10 @@ func _update_drop_preview(pointer: Vector2, base_point: Vector2) -> void:
 	var dragged_equipment := _host.simulation.database.get_equipment(dragged.equipment_id) if dragged != null else null
 	if target_id == "" and not (dragged_equipment != null and dragged_equipment.is_galvanic_link()):
 		target_id = _workspace.object_id_at(pointer, _drag_object_id)
+		# Same decision as _plan_drop: an appliance that cannot take the object is not a target, so the
+		# preview must not light it up while the drop goes to the bench.
+		if target_id != "" and _is_passive_appliance(target_id):
+			target_id = ""
 	var plan: Dictionary = _plan_drop(_drag_object_id, pointer, base_point)
 	var valid := false
 	var command: LabCommand = plan.get("command") as LabCommand

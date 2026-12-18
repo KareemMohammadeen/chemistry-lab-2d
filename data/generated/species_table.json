@@ -328,7 +328,7 @@
   }
  ],
  "unmodelled_pairs": {
-  "note": "Cation/anion combinations that are unstable, redox-active or hydrolyse; no compound or reaction is generated and no 'no reaction' claim is made. Barium sulfite is left unmodelled because no solubility value was found in a fetched source.",
+  "note": "Cation/anion combinations that are unstable, redox-active or hydrolyse; no compound or reaction is generated and no 'no reaction' claim is made. Barium sulfite is left unmodelled because no solubility value was found in a fetched source. Magnesium sulfite is left unmodelled because its solubility (0.52 g/100 mL, about 0.05 mol/L) equals the ion concentration of two mixed 0.1 mol/L solutions, so whether a precipitate forms depends on volumes and hydrate.",
   "pairs": [
    [
     "silver",
@@ -460,6 +460,10 @@
    ],
    [
     "barium",
+    "sulfite"
+   ],
+   [
+    "magnesium",
     "sulfite"
    ]
   ]

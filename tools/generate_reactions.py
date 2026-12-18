@@ -65,6 +65,7 @@ def is_soluble(c_id, a_id):
     if a_id in ("chloride", "bromide", "iodide"): return c_id not in ("silver", "lead_ii")
     if a_id == "sulfate": return c_id not in ("calcium", "barium", "lead_ii", "silver")
     if a_id == "hydroxide": return c_id == "barium"
+    # Only meaningful for pairs that pass stable(): Ca, Mg, Ba, Al and Fe(III) sulfides/sulfites are in UNMOD.
     if a_id in ("sulfite", "sulfide"): return c["group"] in ("alkali", "ammonium")
     return False
 WEAK_OR_BASIC = ("carbonate", "hydroxide", "phosphate", "chromate", "sulfite", "sulfide")   # salts of weak acids: acid exchange is not modelled here
@@ -281,7 +282,7 @@ for p1, p2 in itertools.combinations(sorted(SOLUBLE), 2):
             e = PCOL.get((pc, pa)); colour, hexc, form = (e[2], e[3], e[4]) if e else ("white", "#F4F4EC", "fine")
         nm = chemicals.get(pid, existing_chem_data.get(pid, {})).get("name", pid)
         observable["precipitate"] = {"chemical_id": pid, "colour": colour, "kind": "precipitate", "form": form,
-            "explanation": f"{nm} is insoluble in water (solubility rules), so its ions join into a solid when the solutions are mixed."}
+            "explanation": (f"{nm} is only sparingly soluble in water (about 0.3 g per 100 mL or less), so its ions join into a solid when the solutions are mixed." if pa == "sulfite" else f"{nm} is insoluble in water (solubility rules), so its ions join into a solid when the solutions are mixed.")}
         observations = {"summary": f"A {colour} precipitate forms as the solutions are mixed.", "completed": f"A {colour} solid ({nm.lower()}) has settled out of the mixture.", "precipitate": f"{nm} has formed."}
     if gas:
         observable["gas"] = {"chemical_id": "ammonia", "name": "Ammonia", "formula": "NH₃", "colour": "colourless", "odour": "sharp, pungent", "rate": "slow",
