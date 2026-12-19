@@ -602,7 +602,7 @@ RX_NOTE = "Balanced by an atom-conservation solver; E°cell and K from the OpenS
 def rx_emit(rid, name, eq, reactants, products, obs, observations, explanation, tau, sources, lk, e):
     obs = dict(obs)
     emit(rid, "redox", name, LEVEL, eq, reactants, products, [], tau, obs, observations,
-         explanation + f" Standard cell potential E°cell = {e:+.3f} V (log10 K = {lk:.1f} at 25 °C), so the reaction goes essentially to completion.", None, RX_NOTE, "redox_solution", [SRC_RX] + sources)
+         explanation + f" Standard cell potential E°cell = {e:+.3f} V (log10 K = {lk:.1f} at 25 °C), so the equilibrium lies far to the products (standard conditions; not a rate).", None, RX_NOTE, "redox_solution", [SRC_RX] + sources)
 
 IRON_OXID = {"chloride": "iron_iii_chloride_0_1m", "bromide": "iron_iii_bromide_0_1m", "nitrate": "iron_iii_nitrate_0_1m", "sulfate": "iron_iii_sulfate_0_1m"}
 # 1) iron(III) salt + iodide salt -> iron(II) salt + salt of the iodide's cation + iodine

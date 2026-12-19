@@ -9,7 +9,8 @@
    "source": "RT ln10 / F with R = 8.314462618 J/(mol K), F = 96485.33212 C/mol, T = 298.15 K (CODATA 2018)"
   }
  },
- "gate_log10_k": 4.0,
+ "_note_conditions": "Potentials are standard (1 mol/L H+, unit activities, 25 C). The acidified reactions use 0.1 mol/L H2SO4 (about pH 1), which lowers E(MnO4-/Mn2+) by roughly 0.1 V and E(Cr2O7 2-/Cr3+) by roughly 0.14 V; they still pass the gate by a wide margin. I2 here is the solid couple (0.5355 V); the I2(aq) couple is higher (about 0.62 V, not stored: unverified here), which would lower log10 K for Fe3+/I- to about 5. Fe3+ + I- is a reversible equilibrium, so it is described as favourable, not complete. Iodine is modelled as dissolved for display; real mixtures at this scale give dark I2 solid or I3- with excess iodide.",
+    "gate_log10_k": 4.0,
  "half_reactions": [
   {
    "id": "fe3_fe2",
@@ -25,7 +26,7 @@
   },
   {
    "id": "i2_i",
-   "oxidised": "I2(aq)",
+   "oxidised": "I2(s)",
    "reduced": "I-",
    "electrons": 2,
    "standard_potential_v": {
