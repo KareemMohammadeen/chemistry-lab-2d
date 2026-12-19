@@ -41,8 +41,8 @@ func _test_boiling_executor() -> void:
 	_check(result.observations.size() > 0, "boiling executor returns observations")
 	_check(result.effects.size() > 0, "boiling executor returns visual effects")
 	_check(is_equal_approx(vessel.temperature_c, 100.0), "boiling clamps the vessel at the water boiling point")
-	_check(_contains_observation(result.observations, "boiling"), "boiling observation is recorded by the executor")
-	_check(_contains_effect(result.effects, "boiling_bubbles"), "boiling exposes bubble feedback")
+	_check(_contains_observation(result.observations, "boiling:boil_water"), "boiling observation is recorded by the executor")
+	_check(_contains_effect(result.effects, "vapour_stream"), "boiling exposes vapour-stream feedback")
 
 
 func _test_dissolution_executor() -> void:
@@ -62,7 +62,7 @@ func _test_dissolution_executor() -> void:
 	_check(float(beaker.vessel.dissolved.get("sodium_chloride", 0.0)) > 0.0, "salt moves into the dissolved ledger")
 	_check(float(beaker.vessel.solids.get("sodium_chloride", 0.0)) < 5.0, "solid salt is consumed by the executor")
 	_check(result.produced.has("dissolved"), "dissolution result reports produced dissolved material")
-	_check(result.consumed.has("solids"), "dissolution result reports consumed solid material")
+	_check(result.consumed.has("solid"), "dissolution result reports consumed solid material")
 	_check(before_snapshot != sim.capture_snapshot(), "the executor mutates the simulation snapshot")
 
 
@@ -82,7 +82,7 @@ func _test_neutralisation_executor() -> void:
 	_check(result.effects.size() > 0, "neutralisation executor returns visual effects")
 	_check(result.temperature_delta_c >= 0.0, "neutralisation reports a non-negative temperature change")
 	_check(flask.vessel.temperature_c >= before_temperature, "neutralisation warms the vessel or keeps it stable")
-	_check(result.consumed.has("acid_mol") and result.consumed.has("base_mol"), "neutralisation reports the consumed acid and base")
+	_check(result.consumed.has("liquid") and result.consumed["liquid"].has("hydrochloric_acid_0_1m") and result.consumed["liquid"].has("sodium_hydroxide_0_1m"), "neutralisation reports the consumed acid and base")
 	_check(result.produced.has("liquid") and result.produced.has("dissolved"), "neutralisation reports the produced water and salt")
 	var has_heat_wave := false
 	for effect in result.effects:
@@ -124,6 +124,7 @@ func _test_gas_evolution_executor() -> void:
 	var vessel := VesselState.new()
 	vessel.capacity_ml = 250.0
 	vessel.add_solid("zinc", 2.0)
+	vessel.seal_system()  # stoppered: evolved gas stays in (an open vessel lets it escape)
 	vessel.add_liquid("hydrochloric_acid_0_1m", 50.0)
 	var result: ReactionResult = sim.engine.execute_registered_reaction("gas_evolution_zinc_hydrochloric_acid", vessel)
 	_check(result.status == ReactionResult.Status.EXECUTED, "gas evolution returns EXECUTED")
@@ -137,6 +138,7 @@ func _test_single_displacement_executor() -> void:
 	var vessel := VesselState.new()
 	vessel.capacity_ml = 250.0
 	vessel.add_solid("magnesium", 2.0)
+	vessel.seal_system()  # stoppered: evolved gas stays in (an open vessel lets it escape)
 	vessel.add_liquid("hydrochloric_acid_0_1m", 50.0)
 	var result: ReactionResult = sim.engine.execute_registered_reaction("single_displacement_magnesium_hydrochloric_acid", vessel)
 	_check(result.status == ReactionResult.Status.EXECUTED, "single displacement returns EXECUTED")
@@ -177,6 +179,7 @@ func _test_generic_executor() -> void:
 	var vessel := VesselState.new()
 	vessel.capacity_ml = 250.0
 	vessel.add_liquid("hydrochloric_acid_0_1m", 50.0)
+	vessel.seal_system()  # stoppered: evolved gas stays in (an open vessel lets it escape)
 	vessel.add_solid("sodium_bicarbonate", 2.0)
 	var result: ReactionResult = sim.engine.execute_registered_reaction("acid_carbonate_hydrochloric_sodium_bicarbonate", vessel)
 	_check(result.status == ReactionResult.Status.EXECUTED, "acid-carbonate reaction returns EXECUTED")
@@ -193,7 +196,7 @@ func _test_step_dispatch() -> void:
 	vessel.capacity_ml = 250.0
 	vessel.temperature_c = 105.0
 	vessel.add_liquid("water", 100.0)
-	var results: Array[ReactionResult] = sim.engine.execute_step_reactions(vessel)
+	var results: Array = sim.engine.execute_step_reactions(vessel)
 	_check(results.size() >= 1, "step dispatch returns at least one result")
 	_check(_contains_result(results, "boil_water"), "step dispatch includes boiling")
 	var boiling := _find_result(results, "boil_water")

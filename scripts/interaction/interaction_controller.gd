@@ -22,6 +22,9 @@ var _drag_object_id: String = ""
 var _grab_offset: Vector2 = Vector2.ZERO
 ## While set, the next click on a vessel completes this action (currently only "pour").
 var _armed_action: StringName = &""
+## Galvanic wiring in progress: the bridge or meter being wired and the first beaker already chosen.
+var _connect_source_id: String = ""
+var _connect_first_id: String = ""
 ## "<object id>:<unit>" -> amount chosen in the inspector.
 var _amounts: Dictionary = {}
 
@@ -209,6 +212,9 @@ func _print_pointer_diagnostic() -> void:
 
 
 func _select(object_id: String) -> void:
+	# An armed Pour or Connect belongs to the object it was armed for: selecting anything else abandons it.
+	if _armed_action != &"" and object_id != _connect_source_id:
+		_cancel_armed_action()
 	if object_id == _selected_id:
 		return
 	_selected_id = object_id
@@ -261,8 +267,14 @@ func _update_drop_preview(pointer: Vector2, base_point: Vector2) -> void:
 		_workspace.set_drop_preview("", false)
 		return
 	var target_id := _workspace.support_target_at(_drag_object_id, base_point)
-	if target_id == "":
+	var dragged := _host.simulation.state.get_object(_drag_object_id)
+	var dragged_equipment := _host.simulation.database.get_equipment(dragged.equipment_id) if dragged != null else null
+	if target_id == "" and not (dragged_equipment != null and dragged_equipment.is_galvanic_link()):
 		target_id = _workspace.object_id_at(pointer, _drag_object_id)
+		# Same decision as _plan_drop: an appliance that cannot take the object is not a target, so the
+		# preview must not light it up while the drop goes to the bench.
+		if target_id != "" and _is_passive_appliance(target_id):
+			target_id = ""
 	var plan: Dictionary = _plan_drop(_drag_object_id, pointer, base_point)
 	var valid := false
 	var command: LabCommand = plan.get("command") as LabCommand
@@ -286,13 +298,28 @@ func _plan_drop(source_id: String, pointer: Vector2, base_point: Vector2) -> Dic
 		var support_context := _make_context(&"place", source_id, support_id, {"mode": PlaceCommand.MODE_SUPPORT}, pointer_data)
 		return {"command": PlaceCommand.new().with_context(support_context), "reason": "", "target": support_id, "kind": "place"}
 
-	var target_id := _workspace.object_id_at(pointer, source_id)
+	# A salt bridge or meter is wired with Connect, never tipped into a beaker it happens to be dropped over.
+	var dropped_equipment := _host.simulation.database.get_equipment(_host.simulation.state.get_object(source_id).equipment_id)
+	var target_id := "" if dropped_equipment.is_galvanic_link() else _workspace.object_id_at(pointer, source_id)
+	if target_id != "" and _is_passive_appliance(target_id):
+		# An appliance that cannot take the dropped object (a burette stand's rod, a plate that does not
+		# carry it) is not a pour target: the object is put down on the bench next to it instead of
+		# snapping back with a refusal.
+		target_id = ""
 	if target_id != "":
 		return _plan_drop_on_object(source_id, target_id, pointer_data)
 
 	var surface_context := _make_context(&"place", source_id, "",
 		{"mode": PlaceCommand.MODE_SURFACE, "position": base_point}, pointer_data)
 	return {"command": PlaceCommand.new().with_context(surface_context), "reason": "", "target": "", "kind": "place"}
+
+
+func _is_passive_appliance(object_id: String) -> bool:
+	var item := _host.simulation.state.get_object(object_id)
+	if item == null:
+		return false
+	var equipment := _host.simulation.database.get_equipment(item.equipment_id)
+	return equipment != null and not equipment.is_vessel() and equipment.category == "appliance"
 
 
 func _plan_drop_on_object(source_id: String, target_id: String, pointer_data: Dictionary) -> Dictionary:
@@ -427,6 +454,12 @@ func _on_action_requested(action_id: StringName, payload: Dictionary) -> void:
 			_run_simple(&"heat", HeatCommand.new(), {"power": "toggle"})
 		&"set_heater":
 			_run_simple(&"heat", HeatCommand.new(), payload)
+		&"power":
+			_run_simple(&"power", PowerCommand.new(), {"power": "toggle"})
+		&"connect":
+			_arm_connect()
+		&"disconnect":
+			_run_simple(&"connect", ConnectCommand.new(), {"vessel_ids": []})
 		&"vent_system":
 			_run_simple(&"vent_system", VentSystemCommand.new(), {})
 		&"run_demo":
@@ -449,14 +482,54 @@ func _arm_pour() -> void:
 		_say("Select a vessel first.", &"warning")
 		return
 	_armed_action = &"pour"
+	_connect_source_id = _selected_id
 	_say("Click the vessel you want to pour into. Press Esc to cancel.", &"info")
 
 
 func _cancel_armed_action() -> void:
 	_armed_action = &""
+	_connect_source_id = ""
+	_connect_first_id = ""
+
+
+func _arm_connect() -> void:
+	var item := _host.simulation.state.get_object(_selected_id) if _selected_id != "" else null
+	if item == null:
+		_say("Select the salt bridge or the meter first.", &"warning")
+		return
+	_armed_action = &"connect"
+	_connect_source_id = item.id
+	_connect_first_id = ""
+	_say("Click the first beaker. Press Esc to cancel.", &"info")
+
+
+## First click picks the first beaker, second click the second one; then the wiring is one undoable command.
+func _complete_connect(pointer: Vector2) -> void:
+	var sim := _host.simulation
+	var target_id := _workspace.object_id_at(pointer, _connect_source_id)
+	var target := sim.state.get_object(target_id) if target_id != "" else null
+	if target == null or target.vessel == null or target.id == _connect_source_id:
+		_say("Connecting cancelled: click a beaker.", &"warning")
+		_cancel_armed_action()
+		return
+	if _connect_first_id == "":
+		_connect_first_id = target_id
+		_say("Now click the second beaker.", &"info")
+		return
+	var command := ConnectCommand.new()
+	var source_id := _connect_source_id
+	var context := _make_context(&"connect", source_id, "", {"vessel_ids": [_connect_first_id, target_id]}, _pointer_data(pointer))
+	_cancel_armed_action()
+	var result := _host.submit(command.with_context(context))
+	_say(result.message, &"info" if result.is_success else &"warning")
+	if result.is_success:
+		_select(source_id)
 
 
 func _complete_armed_action(pointer: Vector2) -> void:
+	if _armed_action == &"connect":
+		_complete_connect(pointer)
+		return
 	var source_id := _selected_id
 	_armed_action = &""
 	var target_id := _workspace.object_id_at(pointer, source_id)

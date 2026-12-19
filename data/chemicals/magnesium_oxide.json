@@ -15,10 +15,10 @@
   ],
   "color_status": "display",
   "density_g_ml": {
-    "value": 3.58,
-    "status": "unverified_reference",
+    "value": 3.6,
+    "status": "reference",
     "unit": "g/mL",
-    "condition": "reference only; not used for the illustrative demo"
+    "source": "https://en.wikipedia.org/wiki/Magnesium_oxide (infobox, fetched 2026-12-13); secondary source"
   },
   "label_lines": [
     "Magnesium oxide",
@@ -43,5 +43,11 @@
     "status": "reference",
     "unit": "g/mol",
     "source": "Sum of IUPAC standard atomic weights for the formula"
+  },
+  "melting_point_c": {
+    "value": 2852,
+    "status": "reference",
+    "unit": "°C",
+    "source": "https://en.wikipedia.org/wiki/Magnesium_oxide (infobox, fetched 2026-12-13); secondary source"
   }
 }

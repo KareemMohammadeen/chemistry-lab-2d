@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "tier": "stoichiometric_with_timescale",
+  "level": "secondary",
+  "time_constant_s": 0.5,
+  "kinetics": {
+    "time_constant_s": 0.5,
+    "rate_multiplier": 1.0,
+    "status": "placeholder: teaching-pace timescale"
+  },
+  "equilibrium": {},
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "No sourced value; 0 means 'not modelled'"
+  },
+  "conditions": [],
+  "type": "double_displacement",
+  "id": "complex_copper_sulfate_ammonia_precipitate",
+  "name": "Copper(II) sulfate with a little ammonia solution",
+  "equation": "CuSO₄(aq) + 2 NH₃(aq) + 2 H₂O → Cu(OH)₂(s) + (NH₄)₂SO₄(aq)",
+  "observations": {
+    "summary": "A pale blue precipitate forms.",
+    "completed": "Pale blue copper(II) hydroxide has formed."
+  },
+  "explanation": "Ammonia is a weak base: it takes hydrogen ions from water, and the hydroxide ions this releases precipitate copper(II) as pale blue copper(II) hydroxide. The two water molecules in the equation are not tracked by the model (about 0.07 mL for 2 mmol).",
+  "reactants": [
+    {
+      "chemical_id": "copper_ii_sulfate_0_1m",
+      "coefficient": 1,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    },
+    {
+      "chemical_id": "ammonia_solution",
+      "coefficient": 2,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "copper_ii_hydroxide",
+      "coefficient": 1,
+      "phase": "solid"
+    },
+    {
+      "chemical_id": "ammonium_sulfate",
+      "coefficient": 1,
+      "phase": "dissolved"
+    }
+  ],
+  "observable": {
+    "precipitate": {
+      "chemical_id": "copper_ii_hydroxide",
+      "colour": "pale blue",
+      "kind": "precipitate",
+      "form": "pale blue solid",
+      "explanation": "Insoluble copper(II) hydroxide."
+    },
+    "sources": [
+      "https://edu.rsc.org/experiments/an-equilibrium-using-copperii-and-ammonia/1711.article (RSC; pale blue Cu(OH)2 precipitate, dark blue solution in excess ammonia; stored copy)"
+    ]
+  }
+}

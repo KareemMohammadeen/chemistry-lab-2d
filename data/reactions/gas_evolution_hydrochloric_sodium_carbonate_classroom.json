@@ -5,7 +5,13 @@
   "name": "Gas evolution from hydrochloric acid and sodium carbonate",
   "tier": "stoichiometric_with_timescale",
   "equation": "2 HCl(aq) + Na2CO3(s) → 2 NaCl(aq) + H2O(l) + CO2(g)",
-  "enthalpy_kj_per_mol": 0.0,
+  "enthalpy_kj_per_mol": {
+    "value": -28.8,
+    "status": "reference",
+    "unit": "kJ/mol",
+    "condition": "25 °C, per mole of reaction as written",
+    "source": "Hess: 2×ΔfH°(Na⁺,aq) −240.1 + CO₂ −393.51 + H₂O −285.83 − Na₂CO₃(s) −1130.7 (LibreTexts T1 and OpenStax, fetched 2026-12-02)."
+  },
   "observations": {
     "summary": "Fizzing begins as carbon dioxide gas is released.",
     "completed": "Carbon dioxide is being released from the mixture.",
@@ -19,14 +25,14 @@
       "chemical_id": "hydrochloric_acid_0_1m",
       "coefficient": 2,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     },
     {
       "chemical_id": "sodium_carbonate",
       "coefficient": 1,
       "phase": "solid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "g"
     }
   ],
@@ -44,7 +50,8 @@
     {
       "chemical_id": "carbon_dioxide",
       "coefficient": 1,
-      "phase": "gas"
+      "phase": "gas",
+      "vents_when_open": true
     }
   ],
   "conditions": [],
@@ -52,5 +59,23 @@
     "time_constant_s": 4.0,
     "rate_multiplier": 1.0
   },
-  "equilibrium": {}
+  "equilibrium": {},
+  "observable": {
+    "gas": {
+      "chemical_id": "carbon_dioxide",
+      "name": "Carbon dioxide",
+      "formula": "CO₂",
+      "colour": "colourless",
+      "odour": "odourless",
+      "rate": "vigorous",
+      "test": "bubble the gas through limewater: it turns milky (cloudy white)"
+    },
+    "heat": "exothermic",
+    "sources": [
+      "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02): gas identification tests",
+      "https://pubchem.ncbi.nlm.nih.gov/compound/Carbon-dioxide (colour/odour; not re-fetched this session)",
+      "https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Thermodynamics_Tables/T1:_Standard_Thermodynamic_Quantities (fetched 2026-12-02)",
+      "https://openstax.org/books/chemistry-2e/pages/g-standard-thermodynamic-properties-for-selected-substances (fetched 2026-12-02)"
+    ]
+  }
 }

@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "id": "gas_combination_ammonia_hydrogen_chloride",
+  "type": "synthesis",
+  "name": "Ammonia gas meeting hydrogen chloride gas (white smoke)",
+  "tier": "stoichiometric_with_timescale",
+  "equation": "NH₃(g) + HCl(g) → NH₄Cl(s)",
+  "enthalpy_kj_per_mol": {
+    "value": -176.2,
+    "status": "derived",
+    "unit": "kJ/mol",
+    "condition": "25 °C (assumed, see source)",
+    "source": "OpenStax Chemistry 2e, Appendix G, standard enthalpies of formation (https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/Appendix_G%3A_Standard_Thermodynamic_Properties_for_Selected_Substances; second copy https://ic.arc.losrios.edu/~paynem/textbook_os_2e/chemistry_2e_app_g.pdf, both fetched 2026-12-13; the table states no temperature, taken as 25 C): Hess's law: NH4Cl(s) -314.43 - (NH3(g) -45.9 + HCl(g) -92.307) = -176.2 kJ per mol."
+  },
+  "observations": {
+    "summary": "Dense white smoke of ammonium chloride forms where the two gases meet.",
+    "completed": "A white solid, ammonium chloride, has formed.",
+    "heat": "The vessel warms as the two gases combine, because the reaction releases a lot of heat."
+  },
+  "explanation": "Ammonia (a base) and hydrogen chloride (an acid) are both gases. Where they meet they combine into tiny particles of solid ammonium chloride, seen as white smoke that settles as a white powder.",
+  "level": "middle_school",
+  "reactants": [
+    {
+      "chemical_id": "ammonia",
+      "coefficient": 1,
+      "phase": "gas",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mol"
+    },
+    {
+      "chemical_id": "hydrogen_chloride_gas",
+      "coefficient": 1,
+      "phase": "gas",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mol"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "ammonium_chloride",
+      "coefficient": 1,
+      "phase": "solid"
+    }
+  ],
+  "conditions": [],
+  "observable": {
+    "smoke": "Dense white smoke of ammonium chloride forms where the gases meet.",
+    "precipitate": {
+      "chemical_id": "ammonium_chloride",
+      "colour": "white",
+      "kind": "precipitate",
+      "form": "fine white powder settling out of the smoke",
+      "explanation": "Solid ammonium chloride formed directly from two gases."
+    },
+    "odour": {
+      "description": "sharp and pungent (ammonia / hydrochloric acid vapour)",
+      "hazard_note": "Vapours irritate the nose and lungs: never sniff; this is a demonstration with the vessel kept at arm's length."
+    },
+    "sources": [
+      "CU Boulder g420 ammonia/hydrogen chloride demonstration (fetched 2026-12-02): NH3 gas + HCl gas gives white NH4Cl smoke",
+      "OpenStax Chemistry 2e Appendix G, enthalpies of formation, https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/Appendix_G%3A_Standard_Thermodynamic_Properties_for_Selected_Substances (fetched 2026-12-13)"
+    ],
+    "heat": "exothermic"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "burette_stand",
+  "name": "Burette stand",
+  "category": "appliance",
+  "material": "metal rod and base with a clamp",
+  "capacity_ml": null,
+  "default_state": "static",
+  "movable": false,
+  "library_spawnable": true,
+  "interactions": [
+    "select"
+  ],
+  "default_pour_ml": 0.0,
+  "default_solid_g": 0.0,
+  "glass_mass_g": null,
+  "placement": {
+    "surface": true,
+    "support": false,
+    "insert_into_vessel": false
+  },
+  "interaction_points": {
+    "base": [
+      0,
+      0
+    ],
+    "support_top": [
+      0,
+      -190
+    ]
+  },
+  "support": {
+    "accepts_categories": [
+      "vessel"
+    ],
+    "accepts_equipment": [
+      "burette_50ml"
+    ],
+    "half_width": 40,
+    "top_offset_y": -190
+  },
+  "visual": {
+    "style": "burette_stand",
+    "height": 470,
+    "half_width": 100,
+    "profile": [],
+    "wall_px": 3.0,
+    "graduation_ml": 0.0,
+    "note": "Pixel sizes are drawing proportions, not measurements. The burette tip sits 190 px above the bench so a 174 px Erlenmeyer flask placed under it fits."
+  }
+}

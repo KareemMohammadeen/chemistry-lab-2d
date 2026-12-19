@@ -129,3 +129,24 @@ samples and remembered amounts follow the state. Manual:
 - [ ] Reset: the sample disappears and the Inspector shows no stale selection.
 - [ ] Select a spawned item, press Ctrl+Z: it disappears and nothing remains selected.
 - [ ] If a ghost still appears, put the cursor on the spot and press F9 (debug build); send the Output log lines starting `[pointer diagnostic]`.
+
+
+## 2g. Observable effects
+`godot --headless --path . res://tests/run_observable_tests.tscn` (1,471 checks): coverage of gas/precipitate/heat declarations for every enabled reaction, validator rejection cases, gas notes, effect lifetime and save exclusion, heat sign vs enthalpy. `tests/gameplay_probe.gd` adds a fizzing-beaker scenario (screenshots 50_fizz_*).
+
+
+## 2h. Generated reactions
+`godot --headless --path . res://tests/run_generated_reaction_tests.tscn` (91): load time, classic experiments end to end, no-reaction notes, Library shelves, step cost. `python3 tests/validate_project.py` now also atom-balances every generated reaction, checks chemical references and rejects no-reaction claims that contradict a reaction. Regenerate with `python3 tools/generate_reactions.py` and commit the output.
+
+## 2i. Titration, electrolysis and solvent conservation
+- `res://tests/run_titration_tests.tscn` (38): indicator data and colours by pH, burette data, a full 0.1 M NaOH-into-HCl titration (end-point just past 25 mL, volume and pH against hand calculation).
+- `res://tests/run_handling_tests.tscn` (31): burette stand support rules (a burette only on the stand, never on a plate or burner), the hot-vessel-needs-tongs rule, save/load of stand and tongs. `tests/handling_probe.tscn` (needs a display) clamps a burette over a flask and screenshots it.
+- `res://tests/run_galvanic_tests.tscn` (107): standard and Nernst voltages, anode/cathode choice, refusals, conservation of every metal and ion, Faraday's law in the full simulation, wiring through undo and save/load, data validation. `tests/galvanic_probe.tscn` (needs a display) wires a cell with real clicks and takes screenshots.
+- `res://tests/run_electrolysis_tests.tscn` (34): Faraday's-law amounts for H₂/O₂ and Cu, 2 : 1 ratios, stops when copper ions run out, no reaction without current/electrolyte, power command, save/load of the switch.
+- `gameplay_probe` also drops the new equipment and powers a cell (screenshot `61_electrolysis_titration`).
+
+## Real-input probe and performance (2026-12-18)
+- `tests/input_probe.tscn` (needs a display; run like `gameplay_probe`): injects real mouse buttons/motion/wheel and touch events with `Input.parse_input_event`, so the true input path (Control gui, `_unhandled_input`, the controller's polled pointer) is exercised. Events are scaled down by the window stretch before injection (the engine scales them up again) and the first finger also warps the pointer, because injected touch does not move the viewport pointer under xvfb. Covers drag/undo/redo, pinch on empty bench and on an object, one-finger drag, wheel zoom, middle-button pan, bridge and meter wiring and dragging with undo, save/load and undo during a running reaction, and a flask dragged to the stand. 0 failures; the flask/stand and preview checks fail if the fix is removed. This is still software-injected input: a physical mouse, a physical touchscreen and a phone are not covered.
+- `tests/perf_probe.tscn` (headless): prints ms per `LabSimulation.step` for 10/30/60/120 busy vessels (about 3/9/18/36 ms on the build server; linear). The clock caps steps per frame at 8, so high speed cannot freeze the app, but it can lower the frame rate with many reacting vessels.
+
+`python3 tests/check_redox_balance.py` independently atom-balances every generated redox reaction from the chemical formulas (not the generator's solver). `tests/demo_video.tscn` records a scripted walkthrough with `--write-movie` (see its header); it is a demo, not a test.

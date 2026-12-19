@@ -107,11 +107,11 @@
       ],
       "materials": [
         "ammonia",
-        "hydrochloric_acid",
+        "hydrogen_chloride_gas",
         "ammonium_chloride"
       ],
-      "engine_support": "planned_phase2",
-      "notes": "Needs concentrated HCl and ammonia as gas-phase vapours and an aerosol-forming product (NH4Cl smoke). Not representable by the current ledger."
+      "engine_support": "partial",
+      "notes": "NH3(g) + HCl(g) -> NH4Cl(s) runs as a virtual gas-phase synthesis with a white-smoke observation (enthalpy -176.2 kJ/mol derived from OpenStax Appendix G). Not modelled: the concentrated solutions' vapours above open bottles and the drifting aerosol; the gases are added directly to a vessel."
     },
     {
       "id": "prep1_limestone_vs_sandstone",
@@ -143,8 +143,8 @@
         "barium_chloride",
         "sulfuric_acid"
       ],
-      "engine_support": "planned_phase2",
-      "notes": "Needs anion test reagents and observations (gas, precipitate, colour)."
+      "engine_support": "partial",
+      "notes": "Carbonate + dilute HCl (CO2), chloride/bromide/iodide + silver nitrate and sulfate + barium chloride precipitates are modelled. Sulfide and sulfite salts of Pb, Cu, Fe(II), Ag, Zn, Mg and Ca precipitate from their soluble salts (generated, sourced bundle). The gas tests (H2S and SO2 smell/colour tests with dilute acid), the concentrated H2SO4 group tests and the brown-ring nitrate test are NOT modelled."
     },
     {
       "id": "sec3_basic_radicals",
@@ -156,8 +156,8 @@
       "materials": [
         "copper_sulfate_pentahydrate"
       ],
-      "engine_support": "planned_phase2",
-      "notes": "Needs group reagents (e.g. NaOH, NH3 solution) and precipitate colours from a sourced table."
+      "engine_support": "partial",
+      "notes": "Cation tests with NaOH (white/coloured hydroxide precipitates; Al and Zn hydroxides redissolving in excess NaOH are modelled (pH ≥ 12 gate); Cu2+ with ammonia solution (precipitate, then dark blue complex) is modelled; Pb(OH)2 precipitation and redissolving in excess NaOH are modelled; ammonia tests of other cations are NOT modelled) and carbonate/halide-type precipitation run from the generated, sourced reaction bundle. Sulfide precipitation of the heavy-metal cations (black CuS, PbS, Ag2S, FeS; white ZnS) is modelled as a plain precipitation: the acidity-dependent group-II/group-IV separation is not. Group-by-group analysis scheme is not modelled."
     },
     {
       "id": "sec3_titration",
@@ -168,13 +168,16 @@
         "nagwa_volumetric"
       ],
       "materials": [
-        "sulfuric_acid",
-        "sodium_hydroxide",
-        "phenolphthalein",
-        "sodium_carbonate"
+        "burette_50ml",
+        "erlenmeyer_flask_250ml",
+        "hydrochloric_acid_0_1m",
+        "sodium_hydroxide_0_1m",
+        "phenolphthalein_indicator",
+        "methyl_orange_indicator",
+        "bromothymol_blue_indicator"
       ],
-      "engine_support": "planned_needs_equipment",
-      "notes": "Needs a burette, indicators and a pH-aware endpoint. Neutralisation maths exists."
+      "engine_support": "implemented",
+      "notes": "Run with HCl and NaOH (0.1 mol/L) from a 50 mL burette into a flask holding an indicator; the indicator colour follows the computed pH and the log announces the end-point. The curriculum sources name H2SO4/KOH and a Na2CO3 standard; those are not modelled yet. There is no burette stand, no titre-volume readout beyond the graduations, and indicator intensity is a display choice. Verify against the official book."
     },
     {
       "id": "sec3_electrochemistry",
@@ -183,9 +186,15 @@
       "source_ids": [
         "sahl_sec3_chemistry"
       ],
-      "materials": [],
-      "engine_support": "planned_needs_equipment",
-      "notes": "Needs electrodes, a power source and electrode potentials; no electrical model exists yet."
+      "materials": [
+        "electrolysis_cell",
+        "sulfuric_acid_0_1m",
+        "sodium_hydroxide_0_1m",
+        "sodium_sulfate_0_1m",
+        "copper_ii_sulfate_0_1m"
+      ],
+      "engine_support": "partial",
+      "notes": "Electrolysis of water (in dilute H2SO4, NaOH or Na2SO4) and of copper sulfate solution with graphite electrodes, with gas and copper amounts from Faraday's law at a constant 0.5 A. Galvanic (Daniell-type) cells are modelled with a salt bridge and voltmeter/load for Zn, Cu, Ag and Fe couples (Nernst potential, Faraday discharge). Not modelled: concentrated brine (chlor-alkali), copper electrodes/refining, electroplating of objects, voltage-dependent current, corrosion."
     },
     {
       "id": "sec3_water_of_crystallisation",

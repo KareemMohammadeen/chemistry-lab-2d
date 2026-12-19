@@ -23,7 +23,7 @@
   "solubility_in_water": {
     "unit": "g/100 mL",
     "status": "reference",
-    "source": "Educational classroom reference value used for the simulation",
+    "source": "https://www.wikiwand.com/en/Sodium_acetate (anhydrous: 119 at 0 C, 123.3 at 20 C, 137.2 at 60 C, 162.9 at 100 C), found by the independent audit 2026-12-15; the earlier values (170 at 20 C up to 500 at 100 C) were wrong and were removed",
     "curve": [
       [
         0,
@@ -31,23 +31,15 @@
       ],
       [
         20,
-        170.0
-      ],
-      [
-        40,
-        258.0
+        123.3
       ],
       [
         60,
-        338.0
-      ],
-      [
-        80,
-        410.0
+        137.2
       ],
       [
         100,
-        500.0
+        162.9
       ]
     ]
   },

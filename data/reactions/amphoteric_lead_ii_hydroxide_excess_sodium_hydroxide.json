@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "tier": "stoichiometric_with_timescale",
+  "level": "secondary",
+  "time_constant_s": 6.0,
+  "kinetics": {
+    "time_constant_s": 6.0,
+    "rate_multiplier": 1.0,
+    "status": "placeholder: teaching-pace timescale; the pH 12 gate is a teaching approximation of 'excess hydroxide'"
+  },
+  "equilibrium": {},
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "No sourced value; 0 means 'not modelled'"
+  },
+  "conditions": [
+    {
+      "type": "ph",
+      "min": 12.0
+    }
+  ],
+  "type": "double_displacement",
+  "id": "amphoteric_lead_ii_hydroxide_excess_sodium_hydroxide",
+  "name": "Lead(II) hydroxide dissolving in excess sodium hydroxide",
+  "equation": "Pb(OH)₂(s) + 2 NaOH(aq) → Na₂[Pb(OH)₄](aq)",
+  "observations": {
+    "summary": "The white precipitate dissolves, leaving a colourless solution.",
+    "completed": "The precipitate has dissolved in the excess alkali."
+  },
+  "explanation": "Lead(II) hydroxide is amphoteric: with a lot of hydroxide it forms the soluble tetrahydroxoplumbate(II) ion, so the white precipitate redissolves to a colourless solution. (Calcium and magnesium hydroxides do not dissolve.)",
+  "reactants": [
+    {
+      "chemical_id": "lead_ii_hydroxide",
+      "coefficient": 1,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    },
+    {
+      "chemical_id": "sodium_hydroxide_0_1m",
+      "coefficient": 2,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "sodium_tetrahydroxoplumbate",
+      "coefficient": 1,
+      "phase": "dissolved"
+    }
+  ],
+  "observable": {
+    "colour_change": {
+      "from_name": "cloudy white",
+      "to_name": "clear and colourless",
+      "to_colour": "#EEF4F8",
+      "explanation": "The solid dissolves."
+    },
+    "sources": [
+      "https://chemguide.co.uk/inorganic/group4/lead.html (fetched 2026-12-09): a white precipitate of lead(II) hydroxide redissolves in excess sodium hydroxide to give a colourless solution",
+      "https://chem.libretexts.org (Characteristic Reactions of Lead Ions, fetched 2026-12-09): Pb(OH)2(s) + 2 OH-(aq) <=> [Pb(OH)4]2-(aq)"
+    ]
+  }
+}

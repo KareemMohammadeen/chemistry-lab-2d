@@ -8,11 +8,16 @@ const CHEMICALS_DIR := "res://data/chemicals"
 const GENERATED_CHEMICAL_SERIES_PATH := "res://data/generated/chemical_series_1000.json"
 const REACTIONS_DIR := "res://data/reactions"
 const NO_REACTION_PATH := "res://data/no_reaction/no_reaction_pairs.json"
+## Output of tools/generate_reactions.py (rule-based, sourced; see docs/REACTION_COVERAGE.md).
+const GENERATED_CHEMICALS_PATH := "res://data/generated/generated_chemicals.json"
+const GENERATED_REACTIONS_PATH := "res://data/generated/generated_reactions.json"
+const GENERATED_NO_REACTION_PATH := "res://data/generated/generated_no_reaction.json"
 const REACTION_REGISTRY_PATH := "res://data/reaction_registry_v3.json"
 const EQUIPMENT_DIR := "res://data/equipment"
 const ELEMENTS_PATH := "res://data/elements/elements.json"
 const COMPOUNDS_DIR := "res://data/compounds"
 const CONSTANTS_PATH := "res://data/simulation/simulation_constants.json"
+const GALVANIC_PATH := "res://data/electrochemistry/galvanic_couples.json"
 const LAYOUT_PATH := "res://data/lab/layout.json"
 const BINARY_SYSTEMS_PATH := "res://data/materials/binary_systems.json"
 
@@ -20,6 +25,16 @@ var chemicals: Dictionary = {}
 var reactions: Dictionary = {}
 ## Curated "these two do not react" statements (data/no_reaction): [{id, participants, text, explanation, ...}].
 var no_reaction_pairs: Array = []
+## Reaction ids that came from the generated bundle (registered automatically, enabled by type).
+var generated_reaction_ids: Array[String] = []
+## Bumped every time the reaction or no-reaction data is (re)built; engine caches compare it.
+var content_revision: int = 0
+## chemical_id -> reaction ids that list it as a reactant (or solute); lets the engine skip reactions
+## whose substances are not in a vessel. Reactions without a reactant list are in `unindexed_reaction_ids`.
+var reactant_index: Dictionary = {}
+var unindexed_reaction_ids: Array[String] = []
+## chemical_id -> indexes into no_reaction_pairs that mention it.
+var no_reaction_index: Dictionary = {}
 var reaction_registry: ReactionRegistryV3
 var equipment: Dictionary = {}
 var constants: Dictionary = {}
@@ -29,6 +44,8 @@ var elements_by_number: Dictionary = {}
 var element_catalog: Dictionary = {}
 var compounds: Dictionary = {}
 var layout: LabLayout = null
+## Galvanic cell physics (standard potentials, salts); built from GALVANIC_PATH.
+var galvanic: GalvanicCell = null
 ## ThermalProfile by family root id (one entry per substance family, not per phase id).
 var thermal_families: Dictionary = {}
 ## BinaryMeltSystem list from data/materials/binary_systems.json.
@@ -58,6 +75,7 @@ func load_all() -> void:
 	for path in JsonDataLoader.list_json_files(CHEMICALS_DIR):
 		var chemical := ChemicalDefinition.from_dictionary(JsonDataLoader.load_dictionary(path))
 		_register(chemicals, chemical, path)
+	_load_generated_chemicals()
 	_load_generated_chemical_series()
 	for path in JsonDataLoader.list_json_files(EQUIPMENT_DIR):
 		var item := EquipmentDefinition.from_dictionary(JsonDataLoader.load_dictionary(path))
@@ -69,10 +87,13 @@ func load_all() -> void:
 			continue
 		var reaction := ReactionDefinition.from_dictionary(JsonDataLoader.load_dictionary(path))
 		_register(reactions, reaction, path)
+	_load_generated_reactions()
+	_build_reaction_indexes()
 	_load_no_reaction_pairs()
 	_load_reference_data()
 	_resolve_thermal_profiles()
 	_load_binary_systems()
+	_load_galvanic()
 	for reaction_id in reactions.keys():
 		var reaction: ReactionDefinition = reactions[reaction_id]
 		if reaction.type == "dissolution":
@@ -82,8 +103,9 @@ func load_all() -> void:
 		_validate_reaction_metadata(reaction)
 
 	reaction_registry = ReactionRegistryV3.new()
-	var registry_errors: PackedStringArray = reaction_registry.load_from_dictionary(
-		JsonDataLoader.load_dictionary(REACTION_REGISTRY_PATH), reactions)
+	var registry_data := JsonDataLoader.load_dictionary(REACTION_REGISTRY_PATH)
+	_add_generated_registry_entries(registry_data)
+	var registry_errors: PackedStringArray = reaction_registry.load_from_dictionary(registry_data, reactions)
 	for registry_error in registry_errors:
 		errors.append("Reaction Registry: %s" % registry_error)
 
@@ -118,43 +140,130 @@ static func onset_temperature_c(reaction: ReactionDefinition) -> float:
 ## chemical, or that contradict an enabled reaction (a pair is a contradiction when every reactant of a
 ## reaction is among its participants).
 func _load_no_reaction_pairs() -> void:
-	var data := JsonDataLoader.load_dictionary(NO_REACTION_PATH)
+	content_revision += 1
+	no_reaction_pairs.clear()
+	no_reaction_index.clear()
 	var seen := {}
-	for entry_value in data.get("entries", []):
-		if typeof(entry_value) != TYPE_DICTIONARY:
-			errors.append("No-reaction entry is not an object.")
-			continue
-		var entry: Dictionary = entry_value
-		var entry_id := str(entry.get("id", ""))
-		var participants: Array = entry.get("participants", [])
-		if entry_id.is_empty() or seen.has(entry_id) or participants.size() < 2 \
-				or str(entry.get("text", "")).is_empty() or str(entry.get("source", "")).is_empty():
-			errors.append("No-reaction entry '%s' is incomplete or duplicated (needs id, 2+ participants, text, source)." % entry_id)
-			continue
-		seen[entry_id] = true
-		var valid := true
-		for participant in participants:
-			if not chemicals.has(str(participant)):
-				errors.append("No-reaction entry '%s' refers to unknown chemical '%s'." % [entry_id, str(participant)])
-				valid = false
-		if not valid:
-			continue
-		for reaction_id in reactions.keys():
-			var reaction: ReactionDefinition = reactions[reaction_id]
-			if reaction.reactants.is_empty():
+	for path in [NO_REACTION_PATH, GENERATED_NO_REACTION_PATH]:
+		var data := JsonDataLoader.load_dictionary(path)
+		for entry_value in data.get("entries", []):
+			if typeof(entry_value) != TYPE_DICTIONARY:
+				errors.append("No-reaction entry is not an object.")
 				continue
-			var covered := true
-			for reactant_value in reaction.reactants:
-				var reactant_id := str((reactant_value as Dictionary).get("chemical_id", ""))
-				if reactant_id.is_empty() or not participants.has(reactant_id):
-					covered = false
+			var entry: Dictionary = entry_value
+			var entry_id := str(entry.get("id", ""))
+			var participants: Array = entry.get("participants", [])
+			if entry_id.is_empty() or seen.has(entry_id) or participants.size() < 2 \
+					or str(entry.get("text", "")).is_empty() or str(entry.get("source", "")).is_empty():
+				errors.append("No-reaction entry '%s' is incomplete or duplicated (needs id, 2+ participants, text, source)." % entry_id)
+				continue
+			seen[entry_id] = true
+			var valid := true
+			for participant in participants:
+				if not chemicals.has(str(participant)):
+					errors.append("No-reaction entry '%s' refers to unknown chemical '%s'." % [entry_id, str(participant)])
+					valid = false
+			if not valid:
+				continue
+			# A claim of "no reaction" must never cover all reactants of a reaction. Only reactions that
+			# mention one of the participants can, so look those up through the index.
+			var contradiction := ""
+			var checked := {}
+			for participant in participants:
+				for reaction_id in reactant_index.get(str(participant), []):
+					if checked.has(reaction_id):
+						continue
+					checked[reaction_id] = true
+					var reaction: ReactionDefinition = reactions[reaction_id]
+					# Electrolysis needs a powered cell, so mixing alone never triggers it.
+					var covered := not reaction.reactants.is_empty() and reaction.type != "electrolysis"
+					for reactant_value in reaction.reactants:
+						var reactant_id := str((reactant_value as Dictionary).get("chemical_id", ""))
+						if reactant_id.is_empty() or not participants.has(reactant_id):
+							covered = false
+							break
+					if covered:
+						contradiction = reaction_id
+						break
+				if contradiction != "":
 					break
-			if covered:
-				errors.append("No-reaction entry '%s' contradicts reaction '%s'." % [entry_id, reaction.id])
-				valid = false
-				break
-		if valid:
+			if contradiction != "":
+				errors.append("No-reaction entry '%s' contradicts reaction '%s'." % [entry_id, contradiction])
+				continue
 			no_reaction_pairs.append(entry)
+			for participant in participants:
+				var list: Array = no_reaction_index.get(str(participant), [])
+				list.append(no_reaction_pairs.size() - 1)
+				no_reaction_index[str(participant)] = list
+
+
+## Generated materials (solutions, products, metals, oxides) the rule-based reactions need. They load before
+## the hand-written solution series so the correct 0.1 mol/L definitions (with a concentration) win.
+func _load_generated_chemicals() -> void:
+	var data := JsonDataLoader.load_dictionary(GENERATED_CHEMICALS_PATH)
+	for entry in data.get("chemicals", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var chemical := ChemicalDefinition.from_dictionary(entry)
+		_register(chemicals, chemical, GENERATED_CHEMICALS_PATH)
+
+
+func _load_generated_reactions() -> void:
+	generated_reaction_ids.clear()
+	var data := JsonDataLoader.load_dictionary(GENERATED_REACTIONS_PATH)
+	for entry in data.get("reactions", []):
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var reaction := ReactionDefinition.from_dictionary(entry)
+		if reaction == null:
+			errors.append("Could not load a generated reaction.")
+			continue
+		var before := reactions.size()
+		_register(reactions, reaction, GENERATED_REACTIONS_PATH)
+		if reactions.size() > before:
+			generated_reaction_ids.append(reaction.id)
+
+
+## Generated reactions are registered automatically with the handler for their type.
+func _add_generated_registry_entries(registry_data: Dictionary) -> void:
+	var handler_for_type := {}
+	var handlers: Dictionary = registry_data.get("handlers", {})
+	for handler_id in handlers.keys():
+		var handler: Dictionary = handlers[handler_id]
+		if bool(handler.get("enabled", false)):
+			handler_for_type[str(handler.get("reaction_type", ""))] = str(handler_id)
+	var entries: Array = registry_data.get("reactions", [])
+	for reaction_id in generated_reaction_ids:
+		var reaction: ReactionDefinition = reactions[reaction_id]
+		if not handler_for_type.has(reaction.type):
+			errors.append("Generated reaction '%s' has type '%s' with no enabled handler." % [reaction_id, reaction.type])
+			continue
+		entries.append({"id": reaction_id, "handler_id": handler_for_type[reaction.type], "enabled": true,
+			"safety_scope": "virtual_only_classroom_model", "generated": true})
+	registry_data["reactions"] = entries
+
+
+func _build_reaction_indexes() -> void:
+	content_revision += 1
+	reactant_index.clear()
+	unindexed_reaction_ids.clear()
+	for reaction_id in reactions.keys():
+		var reaction: ReactionDefinition = reactions[reaction_id]
+		var keys: Array[String] = []
+		for reactant_value in reaction.reactants:
+			if typeof(reactant_value) == TYPE_DICTIONARY:
+				var chemical_id := str((reactant_value as Dictionary).get("chemical_id", ""))
+				if not chemical_id.is_empty() and not keys.has(chemical_id):
+					keys.append(chemical_id)
+		if keys.is_empty() and not reaction.solute.is_empty():
+			keys.append(reaction.solute)
+		if keys.is_empty():
+			unindexed_reaction_ids.append(str(reaction_id))
+			continue
+		for chemical_id in keys:
+			var list: Array = reactant_index.get(chemical_id, [])
+			list.append(str(reaction_id))
+			reactant_index[chemical_id] = list
 
 
 ## Expands a generated bulk JSON series into actual playable chemical definitions.
@@ -254,10 +363,67 @@ func _validate_reaction_metadata(reaction: ReactionDefinition) -> void:
 				errors.append("Reaction '%s' participant must name a chemical or reference element." % reaction.id)
 			if not chemical_id.is_empty() and get_chemical(chemical_id) == null:
 				errors.append("Reaction '%s' refers to unknown chemical '%s'." % [reaction.id, chemical_id])
+			elif not chemical_id.is_empty() and str(participant_group["name"]) == "products":
+				# The executor refuses (silently) a product whose chemical state does not fit its phase
+				# (reactants are exempt: a molten metal is a liquid-phase reactant with a solid chemical):
+				# a dissolved solute is held by mass and may be any pure state (D-035).
+				var expected_state: String = {"gas": "gas", "liquid": "liquid", "solid": "solid"}.get(str(participant.get("phase", "")), "")
+				var actual_state: String = get_chemical(chemical_id).state
+				if not expected_state.is_empty() and actual_state != expected_state:
+					errors.append("Reaction '%s' uses '%s' as %s, but that chemical's state is '%s' (expected '%s')." % [reaction.id, chemical_id, str(participant.get("phase", "")), actual_state, expected_state])
 			if not element_symbol.is_empty() and get_element(element_symbol) == null:
 				errors.append("Reaction '%s' refers to unknown reference element '%s'." % [reaction.id, element_symbol])
+	_validate_observable(reaction)
 	if reaction.type == "visual_demo" and (not reaction.virtual_only or reaction.safety_status != "virtual_observation_only"):
 		errors.append("Visual demo '%s' must be marked virtual-only and observation-only." % reaction.id)
+
+
+## Observable block rules (docs/OBSERVABLE_EFFECTS.md): known keys only, sources required, the gas and
+## precipitate must be real products, and the heat claim must agree with the sign of the enthalpy.
+## Missing observables for reactions that need them are reported by tests/run_observable_tests.gd.
+func _validate_observable(reaction: ReactionDefinition) -> void:
+	var obs := reaction.observable
+	if obs.is_empty():
+		return
+	const KNOWN := ["gas", "precipitate", "colour_change", "heat", "light", "flame", "smoke", "odour", "sources"]
+	for key in obs.keys():
+		if not KNOWN.has(str(key)):
+			errors.append("Reaction '%s' observable has unknown key '%s'." % [reaction.id, key])
+	var sources: Variant = obs.get("sources", [])
+	if typeof(sources) != TYPE_ARRAY or (sources as Array).is_empty():
+		errors.append("Reaction '%s' observable needs a non-empty 'sources' list." % reaction.id)
+	var product_ids: Array = []
+	for participant in reaction.products:
+		if typeof(participant) == TYPE_DICTIONARY:
+			product_ids.append(str((participant as Dictionary).get("chemical_id", "")))
+	for aspect in ["gas", "precipitate"]:
+		if not obs.has(aspect):
+			continue
+		var block: Variant = obs[aspect]
+		if typeof(block) != TYPE_DICTIONARY:
+			errors.append("Reaction '%s' observable.%s must be an object." % [reaction.id, aspect])
+			continue
+		var chemical_id := str((block as Dictionary).get("chemical_id", ""))
+		if chemical_id.is_empty() or not product_ids.has(chemical_id):
+			errors.append("Reaction '%s' observable.%s chemical '%s' is not one of its products." % [reaction.id, aspect, chemical_id])
+		for field in (["name", "formula", "colour", "odour"] if aspect == "gas" else ["colour", "kind"]):
+			if str((block as Dictionary).get(field, "")).is_empty():
+				errors.append("Reaction '%s' observable.%s needs '%s'." % [reaction.id, aspect, field])
+	if obs.has("colour_change"):
+		var change: Variant = obs["colour_change"]
+		if typeof(change) != TYPE_DICTIONARY or not (change as Dictionary).has("from_name") or not (change as Dictionary).has("to_name") \
+				or not (change as Dictionary).has("to_colour"):
+			errors.append("Reaction '%s' observable.colour_change needs from_name, to_name and to_colour." % reaction.id)
+	if obs.has("odour") and (typeof(obs["odour"]) != TYPE_DICTIONARY or str((obs["odour"] as Dictionary).get("description", "")).is_empty()):
+		errors.append("Reaction '%s' observable.odour needs a description." % reaction.id)
+	var heat := str(obs.get("heat", ""))
+	if not heat.is_empty():
+		if not ["exothermic", "endothermic"].has(heat):
+			errors.append("Reaction '%s' observable.heat must be exothermic or endothermic." % reaction.id)
+		elif heat == "exothermic" and reaction.enthalpy_kj_per_mol > 0.0:
+			errors.append("Reaction '%s' claims exothermic but enthalpy is %+.1f kJ/mol." % [reaction.id, reaction.enthalpy_kj_per_mol])
+		elif heat == "endothermic" and reaction.enthalpy_kj_per_mol < 0.0:
+			errors.append("Reaction '%s' claims endothermic but enthalpy is %+.1f kJ/mol." % [reaction.id, reaction.enthalpy_kj_per_mol])
 
 
 func _load_reference_data() -> void:
@@ -298,6 +464,12 @@ func _resolve_thermal_profiles() -> void:
 		var chemical: ChemicalDefinition = chemicals[chemical_id]
 		if not chemical.thermal_family_id.is_empty() and not thermal_families.has(chemical.thermal_family_id):
 			errors.append("Chemical '%s' declares thermal family '%s', which has no thermal profile." % [chemical.id, chemical.thermal_family_id])
+
+
+func _load_galvanic() -> void:
+	galvanic = GalvanicCell.new(self, JsonDataLoader.load_dictionary(GALVANIC_PATH))
+	for problem in galvanic.validate():
+		errors.append(problem)
 
 
 func _load_binary_systems() -> void:
@@ -367,10 +539,19 @@ func get_chemical(chemical_id: String) -> ChemicalDefinition:
 
 ## Ids of the substances the Library offers, in a stable order (category, then name).
 func library_reagents() -> Array:
+	return _reagents_in_tier("core")
+
+
+## Reagents that are usable but not listed by default (the rule-generated solutions): found by search.
+func extended_library_reagents() -> Array:
+	return _reagents_in_tier("extended")
+
+
+func _reagents_in_tier(tier: String) -> Array:
 	var result: Array = []
 	for chemical_id in chemicals.keys():
 		var chemical := chemicals[chemical_id] as ChemicalDefinition
-		if chemical != null and chemical.is_library_reagent():
+		if chemical != null and chemical.is_library_reagent() and chemical.library_tier == tier:
 			result.append(chemical)
 	result.sort_custom(func(a: ChemicalDefinition, b: ChemicalDefinition) -> bool:
 		if a.category != b.category:

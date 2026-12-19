@@ -24,14 +24,14 @@
       "chemical_id": "water",
       "coefficient": 1,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     },
     {
       "chemical_id": "sodium_chloride",
       "coefficient": 1,
       "phase": "solid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "g"
     }
   ],
@@ -42,5 +42,12 @@
       "phase": "dissolved"
     }
   ],
-  "conditions": []
+  "conditions": [],
+  "enthalpy_kj_per_mol": {
+    "value": 3.9,
+    "status": "reference",
+    "unit": "kJ/mol",
+    "condition": "25 °C, per mole of reaction as written",
+    "source": "Hess: Na⁺ −240.1 + Cl⁻ −167.2 − NaCl(s) −411.2 = +3.9 kJ/mol (LibreTexts T1, fetched 2026-12-02). Slightly endothermic: almost no temperature change."
+  }
 }

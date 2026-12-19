@@ -3,7 +3,7 @@ extends Control
 ## The small picture on a Library card: a reagent bottle filled with the substance's colour, or
 ## a silhouette of a piece of equipment drawn from its vessel profile. Display only.
 
-enum Kind { REAGENT_LIQUID, REAGENT_SOLID, REAGENT_GAS, VESSEL, DROPPER, THERMOMETER, HOT_PLATE }
+enum Kind { REAGENT_LIQUID, REAGENT_SOLID, REAGENT_GAS, VESSEL, DROPPER, THERMOMETER, HOT_PLATE, STAND, TONGS, METER, BRIDGE, BURNER }
 
 const ICON_SIZE := Vector2(52.0, 60.0)
 const MARGIN_PX := 4.0
@@ -54,6 +54,16 @@ func _draw() -> void:
 			_draw_thermometer()
 		Kind.HOT_PLATE:
 			_draw_hot_plate()
+		Kind.STAND:
+			_draw_stand()
+		Kind.TONGS:
+			_draw_tongs()
+		Kind.METER:
+			_draw_meter()
+		Kind.BRIDGE:
+			_draw_bridge()
+		Kind.BURNER:
+			_draw_burner()
 
 
 func _draw_reagent() -> void:
@@ -163,6 +173,48 @@ func _draw_hot_plate() -> void:
 	draw_rect(Rect2(slab.position.x + 4.0, slab.position.y - 5.0, slab.size.x - 8.0, 5.0), LabColors.HEAT.darkened(0.2))
 	draw_circle(Vector2(slab.position.x + 12.0, slab.get_center().y), 4.5, LabColors.TEXT_ON_DARK)
 	draw_circle(Vector2(slab.end.x - 12.0, slab.get_center().y), 3.0, LabColors.ACCENT)
+
+
+func _draw_stand() -> void:
+	var base := Rect2(MARGIN_PX, size.y - 12.0, size.x - MARGIN_PX * 2.0, 6.0)
+	draw_style_box(LabTheme.box(LabColors.METAL, LabColors.METAL.lightened(0.3), 1, 2), base)
+	draw_rect(Rect2(MARGIN_PX + 6.0, 5.0, 4.0, size.y - 16.0), LabColors.METAL.lightened(0.15))
+	draw_rect(Rect2(MARGIN_PX + 6.0, 18.0, size.x * 0.5, 4.0), LabColors.METAL)
+	draw_rect(Rect2(size.x * 0.5 + 2.0, 8.0, 6.0, 34.0), Color(LabColors.GLASS_FILL, 0.45))
+
+
+func _draw_tongs() -> void:
+	var metal := LabColors.METAL.lightened(0.2)
+	var pivot := Vector2(size.x * 0.5, size.y * 0.62)
+	draw_line(pivot, Vector2(size.x * 0.5 - 10.0, 6.0), metal, 3.0, true)
+	draw_line(pivot, Vector2(size.x * 0.5 + 10.0, 6.0), metal, 3.0, true)
+	draw_line(pivot, Vector2(size.x * 0.5 - 8.0, size.y - 6.0), metal, 3.0, true)
+	draw_line(pivot, Vector2(size.x * 0.5 + 8.0, size.y - 6.0), metal, 3.0, true)
+	draw_circle(pivot, 3.0, LabColors.METAL.darkened(0.3))
+
+
+func _draw_meter() -> void:
+	var box := Rect2(MARGIN_PX + 2.0, 14.0, size.x - MARGIN_PX * 2.0 - 4.0, 34.0)
+	draw_style_box(LabTheme.box(Color("#1E2A32"), LabColors.METAL.lightened(0.3), 1, 4), box)
+	draw_arc(Vector2(box.get_center().x, box.end.y - 6.0), 12.0, PI * 1.15, PI * 1.85, 12, LabColors.TEXT_ON_DARK, 1.5, true)
+	draw_line(Vector2(box.get_center().x, box.end.y - 6.0), Vector2(box.get_center().x + 6.0, box.position.y + 10.0), LabColors.ACCENT, 1.5, true)
+	draw_circle(Vector2(box.position.x + 6.0, box.end.y + 5.0), 2.5, Color("#C0392B"))
+	draw_circle(Vector2(box.end.x - 6.0, box.end.y + 5.0), 2.5, LabColors.TEXT_ON_DARK)
+
+
+func _draw_bridge() -> void:
+	var glass := Color(LabColors.GLASS_FILL, 0.55)
+	var left := MARGIN_PX + 8.0
+	var right := size.x - MARGIN_PX - 8.0
+	draw_polyline(PackedVector2Array([Vector2(left, size.y - 8.0), Vector2(left, 18.0), Vector2(right, 18.0), Vector2(right, size.y - 8.0)]), glass, 7.0, true)
+	draw_polyline(PackedVector2Array([Vector2(left, size.y - 8.0), Vector2(left, 18.0), Vector2(right, 18.0), Vector2(right, size.y - 8.0)]), Color("#E8DCC0"), 3.0, true)
+
+
+func _draw_burner() -> void:
+	var cx := size.x * 0.5
+	draw_style_box(LabTheme.box(LabColors.METAL, LabColors.METAL.lightened(0.3), 1, 3), Rect2(cx - 14.0, size.y - 12.0, 28.0, 7.0))
+	draw_rect(Rect2(cx - 3.0, 18.0, 6.0, size.y - 30.0), LabColors.METAL.lightened(0.1))
+	draw_colored_polygon(PackedVector2Array([Vector2(cx, 4.0), Vector2(cx + 5.0, 16.0), Vector2(cx - 5.0, 16.0)]), LabColors.HEAT)
 
 
 func _draw_gas_cylinder() -> void:

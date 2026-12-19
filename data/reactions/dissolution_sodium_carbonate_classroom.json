@@ -33,5 +33,18 @@
     "time_constant_s": 4.0,
     "rate_multiplier": 1.0
   },
-  "equilibrium": {}
+  "equilibrium": {},
+  "enthalpy_kj_per_mol": {
+    "value": -26.6,
+    "status": "reference",
+    "unit": "kJ/mol",
+    "condition": "25 °C, per mole of reaction as written",
+    "source": "Hess: 2×Na⁺ −240.1 + CO₃²⁻ −677.1 − Na₂CO₃(s) −1130.7 = −26.6 kJ/mol (LibreTexts T1 and OpenStax, fetched 2026-12-02). Exothermic: the solution warms."
+  },
+  "observable": {
+    "heat": "exothermic",
+    "sources": [
+      "enthalpy derivation in this file's enthalpy_kj_per_mol.source"
+    ]
+  }
 }

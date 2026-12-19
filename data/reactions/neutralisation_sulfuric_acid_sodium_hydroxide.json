@@ -40,5 +40,12 @@
       "phase": "liquid"
     }
   ],
-  "conditions": []
+  "conditions": [],
+  "observable": {
+    "heat": "exothermic",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Enthalpy_of_neutralization (fetched 2026-11-08)"
+    ]
+  },
+  "enthalpy_note": "Two moles of water form per mole of reaction as written, so about 2 x -57 kJ. The per-mole-of-water values in this project are -57.62 (Wikipedia Enthalpy of neutralization) and -57.9 (LibreTexts). The stored -114 is the rounded double; heats of dilution of the sulfate are not included."
 }

@@ -17,6 +17,8 @@ var reaction_name: String = ""
 var reaction_type: String = ""
 var message: String = ""
 var progress: float = 0.0
+## Moles of reaction (as written) carried out in this step; 0 when not applicable.
+var extent_mol: float = 0.0
 var matched_reactants: Array = []
 var missing_reactants: Array = []
 var observations: Array = []
@@ -59,6 +61,7 @@ func to_dictionary() -> Dictionary:
 		"reaction_type": reaction_type,
 		"message": message,
 		"progress": progress,
+		"extent_mol": extent_mol,
 		"matched_reactants": matched_reactants.duplicate(true),
 		"missing_reactants": missing_reactants.duplicate(true),
 		"observations": observations.duplicate(true),

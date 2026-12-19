@@ -25,14 +25,14 @@
       "chemical_id": "hydrochloric_acid_0_1m",
       "coefficient": 1,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     },
     {
       "chemical_id": "sodium_hydroxide_0_1m",
       "coefficient": 1,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     }
   ],
@@ -48,5 +48,11 @@
       "phase": "dissolved"
     }
   ],
-  "conditions": []
+  "conditions": [],
+  "observable": {
+    "heat": "exothermic",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Enthalpy_of_neutralization (fetched 2026-11-08)"
+    ]
+  }
 }

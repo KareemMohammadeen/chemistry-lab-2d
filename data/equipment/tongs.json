@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "id": "tongs",
+  "name": "Crucible tongs",
+  "category": "tool",
+  "material": "metal",
+  "capacity_ml": null,
+  "default_state": "static",
+  "movable": true,
+  "library_spawnable": true,
+  "interactions": [
+    "select",
+    "pick_up",
+    "drag",
+    "place"
+  ],
+  "default_pour_ml": 0.0,
+  "default_solid_g": 0.0,
+  "glass_mass_g": null,
+  "placement": {
+    "surface": true,
+    "support": false,
+    "insert_into_vessel": false
+  },
+  "interaction_points": {
+    "base": [
+      0,
+      0
+    ],
+    "opening": [
+      0,
+      0
+    ],
+    "pour_lip": [
+      0,
+      0
+    ]
+  },
+  "handling": {
+    "enables_hot_handling": true,
+    "note": "Simplified model: a vessel at or above the HOT label temperature (simulation constant temperature_hot_label_c, 60 C, an existing project value) can be picked up only while tongs are on the bench. It does not model grip, balance or the time to cool."
+  },
+  "visual": {
+    "style": "tongs",
+    "height": 150,
+    "half_width": 26,
+    "profile": [],
+    "wall_px": 3.0,
+    "graduation_ml": 0.0
+  }
+}

@@ -26,7 +26,7 @@ const EQUIPMENT_GROUP_ORDER: Array = ["vessel", "appliance", "tool"]
 ## Equipment whose style is listed here is a container for reagents, shown through the reagent cards.
 const HIDDEN_EQUIPMENT_STYLES: Array = ["bottle"]
 ## Equipment shown in the Library. Reagents come from the data (ChemicalDefinition.is_library_reagent).
-const CLASSROOM_EQUIPMENT_IDS: Array[String] = ["beaker_250ml", "erlenmeyer_flask_250ml", "test_tube_20ml", "thermometer_general", "dropper_3ml", "hot_plate_basic", "cold_plate_basic", "bunsen_burner", "evaporating_dish_porcelain"]
+const CLASSROOM_EQUIPMENT_IDS: Array[String] = ["beaker_250ml", "beaker_100ml", "graduated_cylinder_100ml", "burette_50ml", "electrolysis_cell", "salt_bridge", "galvanic_meter", "erlenmeyer_flask_250ml", "test_tube_20ml", "thermometer_general", "dropper_3ml", "hot_plate_basic", "cold_plate_basic", "bunsen_burner", "evaporating_dish_porcelain", "burette_stand", "tongs"]
 const SAFE_REFERENCE_COMPOUND_IDS: Array[String] = ["glucose", "sucrose", "starch"]
 const LEARNING_GUIDE_PATH := "res://data/learning/learning_guide.json"
 const TEACHER_PREVIEWS_PATH := "res://data/learning/teacher_previews.json"
@@ -49,11 +49,21 @@ var _guide_rich_text: RichTextLabel
 var _reference_window: ReferenceExplorer
 var _experiment_catalog: ExperimentCatalog
 var _guided_experiment_window: GuidedExperimentWindow
+## Persistent search box (never freed by a rebuild, so typing keeps its focus). A query of 2+ characters
+## lists matching reagents from the core AND extended shelves instead of the normal Library.
+var _search_edit: LineEdit
+var _search_text: String = ""
+const SEARCH_MIN_CHARS := 2
 
 
 func bind(host: SimulationHost) -> void:
 	_host = host
 	EventBus.object_selected.connect(_on_object_selected)
+	_search_edit = LineEdit.new()
+	_search_edit.placeholder_text = "Search reagents (name or formula)…"
+	_search_edit.clear_button_enabled = true
+	_search_edit.tooltip_text = "Find any reagent, including the extra 0.1 mol/L salt solutions that are not listed by default."
+	_search_edit.text_changed.connect(_on_search_changed)
 	_build()
 	_refresh()
 
@@ -78,13 +88,27 @@ func _process(delta: float) -> void:
 
 # ---------------------------------------------------------------- building
 
+func _on_search_changed(new_text: String) -> void:
+	_search_text = new_text.strip_edges().to_lower()
+	_build()
+	_refresh()
+
+
 func _build() -> void:
 	for child in content_box.get_children():
+		if child == _search_edit:
+			continue
 		content_box.remove_child(child)
 		child.queue_free()
 	_cards.clear()
 	_section_written.clear()
 	var database := _host.database
+	if _search_edit.get_parent() == null:
+		content_box.add_child(_search_edit)
+	content_box.move_child(_search_edit, 0)
+	if _search_text.length() >= SEARCH_MIN_CHARS:
+		_build_search_results(database)
+		return
 
 	var explorer_button := Button.new()
 	explorer_button.text = "Open periodic table & encyclopedia"
@@ -152,11 +176,40 @@ func _build() -> void:
 	var mapping_note := str(_curriculum_profile.get("note", "Choose a grade to view its curriculum context."))
 	if str(_curriculum_profile.get("topic_mapping_status", "")) == "pending_official_textbook_review":
 		mapping_note = "Lesson-by-lesson mapping is pending direct review of the matching official textbook. " + mapping_note
-	subtitle_label.text = "%d classroom reagents  •  %d instruments  •  118 read-only elements\n%s — %s\n%s" % [reagent_count, equipment_count, profile_label, subject_label, mapping_note]
+	subtitle_label.text = "%d classroom reagents (+%d more by search)  •  %d instruments  •  118 read-only elements\n%s — %s\n%s" % [reagent_count, database.extended_library_reagents().size(), equipment_count, profile_label, subject_label, mapping_note]
+
+
+## "CuSO₄(aq)" -> "CuSO4(aq)": subscript and superscript digits become plain digits so a typed formula matches.
+static func _ascii_formula(formula: String) -> String:
+	var plain := formula
+	var subscripts := "₀₁₂₃₄₅₆₇₈₉"
+	var superscripts := "⁰¹²³⁴⁵⁶⁷⁸⁹"
+	for i in range(10):
+		plain = plain.replace(subscripts[i], str(i)).replace(superscripts[i], str(i))
+	return plain.replace("⁺", "+").replace("⁻", "-")
 
 
 ## Every classroom instrument is always offered. The grade profile only changes the curriculum text:
 ## filtering the instruments by grade used to hide the hot plate (and now the cooling plate) entirely.
+func _build_search_results(database: ContentDatabase) -> void:
+	var matches: Array = []
+	for chemical in database.library_reagents() + database.extended_library_reagents():
+		var reagent := chemical as ChemicalDefinition
+		var haystack := "%s %s %s %s" % [reagent.display_name, reagent.formula_display, _ascii_formula(reagent.formula_display), reagent.id.replace("_", " ")]
+		if haystack.to_lower().contains(_search_text):
+			matches.append(reagent)
+	matches.sort_custom(func(a: ChemicalDefinition, b: ChemicalDefinition) -> bool: return a.display_name < b.display_name)
+	subtitle_label.text = "%d reagent(s) match “%s”" % [matches.size(), _search_text]
+	_add_heading("Search results", "REAGENTS")
+	for reagent in matches:
+		_add_reagent_card(reagent as ChemicalDefinition)
+	if matches.is_empty():
+		var none := Label.new()
+		none.text = "No reagent matches. Try a name (copper) or a formula (CuSO4)."
+		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		content_box.add_child(none)
+
+
 func _equipment_ids_for_current_profile() -> Array[String]:
 	return CLASSROOM_EQUIPMENT_IDS.duplicate()
 
@@ -407,6 +460,16 @@ func _add_equipment_card(equipment: EquipmentDefinition) -> void:
 			icon_kind = LibraryIcon.Kind.THERMOMETER
 		"hot_plate":
 			icon_kind = LibraryIcon.Kind.HOT_PLATE
+		"burette_stand":
+			icon_kind = LibraryIcon.Kind.STAND
+		"tongs":
+			icon_kind = LibraryIcon.Kind.TONGS
+		"galvanic_meter":
+			icon_kind = LibraryIcon.Kind.METER
+		"salt_bridge":
+			icon_kind = LibraryIcon.Kind.BRIDGE
+		"burner":
+			icon_kind = LibraryIcon.Kind.BURNER
 	var subtitle := equipment.material.capitalize()
 	if equipment.capacity_ml > 0.0:
 		subtitle = "%s  •  %s" % [UnitFormat.volume_ml(equipment.capacity_ml), equipment.material.capitalize()]

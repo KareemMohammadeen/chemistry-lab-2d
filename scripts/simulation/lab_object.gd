@@ -16,6 +16,9 @@ var inserted_in: String = ""
 var power_on: bool = false
 var target_temperature_c: float = 80.0
 var surface_temperature_c: float = 22.0
+## Galvanic cell wiring: ids of the two vessels a salt bridge dips into or a meter is connected to (empty when
+## not connected). Serialised, so undo/redo and save/load restore the circuit.
+var links: Array = []
 
 
 func to_dictionary() -> Dictionary:
@@ -29,6 +32,7 @@ func to_dictionary() -> Dictionary:
 		"power_on": power_on,
 		"target_temperature_c": target_temperature_c,
 		"surface_temperature_c": surface_temperature_c,
+		"links": links.duplicate(),
 	}
 
 
@@ -46,4 +50,8 @@ static func from_dictionary(data: Dictionary) -> LabObject:
 	item.power_on = bool(data.get("power_on", false))
 	item.target_temperature_c = float(data.get("target_temperature_c", 80.0))
 	item.surface_temperature_c = float(data.get("surface_temperature_c", 22.0))
+	var saved_links: Variant = data.get("links", [])
+	if typeof(saved_links) == TYPE_ARRAY:
+		for linked_id in saved_links:
+			item.links.append(str(linked_id))
 	return item

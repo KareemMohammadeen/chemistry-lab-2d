@@ -33,5 +33,18 @@
     "time_constant_s": 4.0,
     "rate_multiplier": 1.0
   },
-  "equilibrium": {}
+  "equilibrium": {},
+  "enthalpy_kj_per_mol": {
+    "value": 14.7,
+    "status": "reference",
+    "unit": "kJ/mol",
+    "condition": "25 °C, per mole of reaction as written",
+    "source": "Hess: NH₄⁺ −132.5 + Cl⁻ −167.2 − NH₄Cl(s) −314.43 = +14.7 kJ/mol (OpenStax App. G, fetched 2026-12-02). Endothermic: the solution cools (the principle of instant cold packs)."
+  },
+  "observable": {
+    "heat": "endothermic",
+    "sources": [
+      "enthalpy derivation in this file's enthalpy_kj_per_mol.source"
+    ]
+  }
 }

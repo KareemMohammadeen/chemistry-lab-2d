@@ -216,6 +216,9 @@ func _run() -> void:
 	await _test_melting_tin_bismuth()
 	await _test_burning_magnesium()
 	await _test_copper_sulfate_dehydration()
+	await _test_fizzing_beaker()
+	await _test_glassware_gallery()
+	await _test_electrochemistry_and_titration_views()
 
 
 func _test_library_contents() -> void:
@@ -457,3 +460,73 @@ func _test_copper_sulfate_dehydration() -> void:
 	_controller.call("_select", dish.id)
 	await _frames(4)
 	await _shot("42_cuso4_inspector")
+
+
+func _test_fizzing_beaker() -> void:
+	print("== baking soda + hydrochloric acid in a beaker: CO2 must be announced and drawn")
+	_controller.call("_on_reset_requested")
+	await _frames(4)
+	await _drop_card("equipment", "beaker_250ml", _stage_point(0.4, 0.6))
+	var beaker := _newest("beaker_250ml")
+	await _drop_card("reagent", "hydrochloric_acid_0_1m", _screen_of(beaker.id, 20.0))
+	await _drop_card("reagent", "sodium_bicarbonate", _screen_of(beaker.id, 20.0))
+	var announced := false
+	for i in range(1, 31):
+		_host.simulation.step(0.1)
+		if i == 3 or i == 10:
+			await _frames(3)
+			await _shot("50_fizz_%02d" % i)
+		for entry in beaker.vessel.observations:
+			if str(entry.get("text", "")).contains("CO₂"):
+				announced = true
+	_check(announced, "the What-happened log says carbon dioxide (CO₂) is released")
+	_check(not beaker.vessel.active_effects.is_empty(), "the beaker carries a visible fizzing effect")
+	_check(beaker.vessel.temperature_c < 22.0, "the mixture cools (endothermic): %.2f C" % beaker.vessel.temperature_c)
+
+
+## Screenshot of a powered electrolysis cell (copper sulfate, copper plating) next to a burette over a flask with
+## indicator. The simulation is driven directly; the probe checks that the views draw and the power action works.
+func _test_electrochemistry_and_titration_views() -> void:
+	print("== electrolysis cell and titration views")
+	_controller.call("_on_reset_requested")
+	await _frames(4)
+	await _drop_card("equipment", "electrolysis_cell", _stage_point(0.3, 0.6))
+	var cell := _newest("electrolysis_cell")
+	_check(cell != null, "an electrolysis cell can be dropped from the Library")
+	await _drop_card("equipment", "burette_50ml", _stage_point(0.62, 0.6))
+	var burette := _newest("burette_50ml")
+	_check(burette != null, "a burette can be dropped from the Library")
+	await _drop_card("equipment", "erlenmeyer_flask_250ml", _stage_point(0.8, 0.6))
+	var flask := _newest("erlenmeyer_flask_250ml")
+	if cell == null or burette == null or flask == null:
+		return
+	var sim: LabSimulation = _host.simulation
+	cell.vessel.add_liquid("copper_ii_sulfate_0_1m", 80.0)
+	burette.vessel.add_liquid("sodium_hydroxide_0_1m", 40.0)
+	flask.vessel.add_liquid("hydrochloric_acid_0_1m", 40.0)
+	flask.vessel.add_liquid("phenolphthalein_indicator", 0.3)
+	flask.vessel.add_liquid("sodium_hydroxide_0_1m", 42.0)
+	await _frames(2)
+	_controller.set("_selected_id", cell.id)
+	_controller.call("_on_action_requested", &"power", {})
+	_check(cell.power_on, "the Power action switches the cell on")
+	for step in range(1800):
+		sim.step(0.1)
+	await _frames(6)
+	_check(float(cell.vessel.solids.get("copper", 0.0)) > 0.0, "the powered cell has plated copper")
+	_check(str(flask.vessel.fired_observations.get("indicator_band:phenolphthalein_indicator", "")) == "above", "phenolphthalein in the flask reports its basic (pink) state")
+	await _shot("61_electrolysis_titration")
+
+
+func _test_glassware_gallery() -> void:
+	print("== glassware gallery (screenshot only)")
+	_controller.call("_on_reset_requested")
+	await _frames(4)
+	var ids := ["beaker_250ml", "beaker_100ml", "graduated_cylinder_100ml", "erlenmeyer_flask_250ml", "test_tube_20ml"]
+	var fractions := [0.2, 0.34, 0.48, 0.62, 0.78]
+	for index in range(ids.size()):
+		await _drop_card("equipment", ids[index], _stage_point(fractions[index], 0.6))
+		var item := _newest(ids[index])
+		await _drop_card("reagent", "copper_ii_sulfate_0_1m", _screen_of(item.id, 20.0))
+	await _frames(6)
+	await _shot("60_glassware")

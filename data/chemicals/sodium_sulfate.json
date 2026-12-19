@@ -14,7 +14,12 @@
     1.0
   ],
   "color_status": "display",
-  "density_g_ml": 2.66,
+  "density_g_ml": {
+    "value": 2.664,
+    "status": "reference",
+    "unit": "g/mL",
+    "source": "https://en.wikipedia.org/wiki/Sodium_sulfate (infobox, fetched 2026-12-13); secondary source; anhydrous. Solubility kept unverified: Wikipedia lists 4.76 (0 °C), 28.1 (25 °C), 49.7 (32.4 °C), 42.7 (100 °C), which does not agree with 19.5 at 20 °C used here"
+  },
   "label_lines": [
     "Sodium sulfate",
     "Na2SO4"
@@ -36,12 +41,18 @@
   "solubility_in_water": {
     "unit": "g/100 mL",
     "status": "unverified_reference",
-    "source": "commonly quoted textbook value for anhydrous sodium sulfate near room temperature; check a primary source before citing",
+    "source": "commonly quoted textbook value for anhydrous sodium sulfate near room temperature; check a primary source before citing | anhydrous. Solubility kept unverified: Wikipedia lists 4.76 (0 °C), 28.1 (25 °C), 49.7 (32.4 °C), 42.7 (100 °C), which does not agree with 19.5 at 20 °C used here",
     "curve": [
       [
         20,
         19.5
       ]
     ]
+  },
+  "melting_point_c": {
+    "value": 884,
+    "status": "reference",
+    "unit": "°C",
+    "source": "https://en.wikipedia.org/wiki/Sodium_sulfate (infobox, fetched 2026-12-13); secondary source; anhydrous. Solubility kept unverified: Wikipedia lists 4.76 (0 °C), 28.1 (25 °C), 49.7 (32.4 °C), 42.7 (100 °C), which does not agree with 19.5 at 20 °C used here"
   }
 }

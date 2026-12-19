@@ -15,10 +15,10 @@
   ],
   "color_status": "display",
   "density_g_ml": {
-    "value": 1.26,
-    "status": "unverified_reference",
+    "value": 1.261,
+    "status": "reference",
     "unit": "g/mL",
-    "source": "commonly quoted textbook value; check a primary source before citing"
+    "source": "https://en.wikipedia.org/wiki/Glycerol (infobox, fetched 2026-12-13); secondary source; density at unstated temperature; miscible with water"
   },
   "boiling_point_c": {
     "value": 290,

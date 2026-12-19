@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "tier": "stoichiometric_with_timescale",
+  "level": "secondary",
+  "time_constant_s": 4.0,
+  "kinetics": {
+    "time_constant_s": 4.0,
+    "rate_multiplier": 1.0,
+    "status": "placeholder: teaching-pace timescale"
+  },
+  "equilibrium": {},
+  "enthalpy_kj_per_mol": {
+    "value": -131.4,
+    "status": "derived",
+    "unit": "kJ/mol",
+    "condition": "25 °C (assumed, see source)",
+    "source": "OpenStax Chemistry 2e, Appendix G, standard enthalpies of formation (https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/Appendix_G%3A_Standard_Thermodynamic_Properties_for_Selected_Substances; second copy https://ic.arc.losrios.edu/~paynem/textbook_os_2e/chemistry_2e_app_g.pdf, both fetched 2026-12-13; the table states no temperature, taken as 25 C): Hess's law: Br2(l) + 2 I-(aq) -> 2 Br-(aq) + I2(s): 2(-120.9) - 2(-55.19) = -131.4 kJ per mol Br2. Approximation: the table has no Cl2(aq), Br2(aq) or I2(aq), so the halogens are taken as Cl2(g), Br2(l) and I2(s); heats of dissolution of the halogens (a few tens of kJ/mol at most) are not included, and the product halogen is held dissolved in the model."
+  },
+  "conditions": [],
+  "type": "single_displacement",
+  "id": "halogen_displacement_bromine_potassium_iodide",
+  "name": "Halogen displacement: bromine + potassium iodide",
+  "equation": "Br₂(aq) + 2 KI(aq) → 2 KBr(aq) + I₂(aq)",
+  "observations": {
+    "summary": "The solution changes colour as the free halogen forms.",
+    "completed": "The more reactive halogen has displaced the less reactive one.",
+    "heat": "The mixture warms slightly because the displacement releases heat."
+  },
+  "explanation": "Bromine is more reactive than iodine, so it displaces iodine from potassium iodide. The less reactive halide ends up as the free halogen, which gives the colour.",
+  "reactants": [
+    {
+      "chemical_id": "bromine_water",
+      "coefficient": 1,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    },
+    {
+      "chemical_id": "potassium_iodide_0_1m",
+      "coefficient": 2,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "potassium_bromide",
+      "coefficient": 2,
+      "phase": "dissolved"
+    },
+    {
+      "chemical_id": "iodine",
+      "coefficient": 1,
+      "phase": "dissolved"
+    }
+  ],
+  "observable": {
+    "colour_change": {
+      "from_name": "yellow",
+      "to_name": "orange-brown",
+      "to_colour": "#9A5B22",
+      "explanation": "Free iodine is coloured in solution."
+    },
+    "sources": [
+      "https://edu.rsc.org/download?ac=512084 (RSC halogen displacement worksheet, fetched 2026-12-06)",
+      "OpenStax Chemistry 2e Appendix G, enthalpies of formation, https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/Appendix_G%3A_Standard_Thermodynamic_Properties_for_Selected_Substances (fetched 2026-12-13)"
+    ],
+    "heat": "exothermic"
+  }
+}
