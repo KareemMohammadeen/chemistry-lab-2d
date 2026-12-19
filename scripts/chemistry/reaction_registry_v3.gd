@@ -21,6 +21,7 @@ const EXECUTABLE_REACTION_TYPES := {
 	"thermal_decomposition": true,
 	"electrolysis": true,
 	"synthesis": true,
+	"redox": true,
 }
 
 var entries: Dictionary = {}

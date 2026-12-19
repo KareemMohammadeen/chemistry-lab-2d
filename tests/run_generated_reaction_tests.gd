@@ -28,6 +28,7 @@ func _ready() -> void:
 	_test_presence_cache()
 	_test_starch_iodine()
 	_test_halogen_chain()
+	_test_redox()
 	_test_no_reaction_notes()
 	_test_library_shelves()
 	_test_step_cost()
@@ -246,6 +247,44 @@ func _test_halogen_chain() -> void:
 	var bromine_chain := _vessel({"chlorine_water": 20.0, "potassium_bromide_0_1m": 20.0, "potassium_iodide_0_1m": 40.0})
 	_run(bromine_chain, 300.0, sim)
 	_check(float(bromine_chain.dissolved.get("iodine", 0.0)) > 0.0, "bromine made from chlorine water + KBr goes on to displace iodine from KI")
+
+
+func _test_redox() -> void:
+	print("-- redox between solutions (OpenStax E0 values; amounts checked against the equations, not the engine)")
+	var sim := LabSimulation.new(_db)
+	var redox_ids := 0
+	for id in _db.generated_reaction_ids:
+		if _db.reactions[id].type == "redox":
+			redox_ids += 1
+	_check(redox_ids >= 30, "at least 30 generated redox reactions are loaded (%d)" % redox_ids)
+	# 2 Fe3+ + 2 I- -> 2 Fe2+ + I2: 20 mL of each 0.1 M reagent is 2 mmol of each ion, so 1 mmol I2.
+	var fe := _vessel({"iron_iii_chloride_0_1m": 20.0, "potassium_iodide_0_1m": 20.0})
+	var text := _run(fe, 120.0, sim)
+	var iodine_mol := float(fe.dissolved.get("iodine", 0.0)) / (_db.get_chemical("iodine") as ChemicalDefinition).molar_mass_g_mol
+	_check(absf(iodine_mol - 0.001) < 2e-5, "FeCl3 + KI makes 1.00 mmol I2 (%.6f mol)" % iodine_mol)
+	_check(float(fe.dissolved.get("iron_ii_chloride", 0.0)) > 0.0, "FeCl3 + KI makes iron(II) chloride")
+	# Copper metal is oxidised by iron(III): Cu + 2 Fe3+ -> Cu2+ + 2 Fe2+ (iron(III) limits: 2 mmol -> 1 mmol Cu2+).
+	var cu := _vessel({"iron_iii_chloride_0_1m": 20.0}, {"copper": 1.0})
+	_run(cu, 300.0, sim)
+	var cu_used := 1.0 - float(cu.solids.get("copper", 0.0))
+	var cu_expected := 0.001 * (_db.get_chemical("copper") as ChemicalDefinition).molar_mass_g_mol
+	_check(absf(cu_used - cu_expected) < cu_expected * 0.03, "Cu + FeCl3 consumes 1.00 mmol copper (%.4f g vs %.4f g)" % [cu_used, cu_expected])
+	# Acidified permanganate with iron(II): 5 Fe2+ per MnO4-. MnO4- limits: 5 mL x c, Fe2(SO4)3 = 2.5 x n(MnO4-).
+	var mn_c := float((_db.get_chemical("potassium_permanganate_0_1m") as ChemicalDefinition).concentration_mol_per_l)
+	var mn := _vessel({"potassium_permanganate_0_1m": 5.0, "iron_ii_sulfate_0_1m": 40.0, "sulfuric_acid_0_1m": 40.0})
+	_run(mn, 300.0, sim)
+	var mn_mol := mn_c * 0.005
+	var fe2so43 := float(mn.dissolved.get("iron_iii_sulfate", 0.0)) / (_db.get_chemical("iron_iii_sulfate") as ChemicalDefinition).molar_mass_g_mol
+	_check(absf(fe2so43 - 2.5 * mn_mol) < 2.5 * mn_mol * 0.03, "KMnO4 + FeSO4 + H2SO4 makes Fe2(SO4)3 in the 5:1 ratio (%.6f vs %.6f mol)" % [fe2so43, 2.5 * mn_mol])
+	_check(float(mn.dissolved.get("manganese_ii_sulfate", 0.0)) > 0.0, "permanganate is reduced to manganese(II) sulfate")
+	# No sulfuric acid, no permanganate reduction by iron(II): the acid is a reactant.
+	var no_acid := _vessel({"potassium_permanganate_0_1m": 5.0, "iron_ii_sulfate_0_1m": 40.0})
+	_run(no_acid, 120.0, sim)
+	_check(float(no_acid.dissolved.get("manganese_ii_sulfate", 0.0)) == 0.0, "no acid: permanganate is not reduced to manganese(II) here (the model needs H2SO4)")
+	# Iron(III) does not oxidise chloride: 'not_modelled' in the redox table, so no redox reaction exists for it.
+	var fecl := _vessel({"iron_iii_chloride_0_1m": 20.0, "potassium_chloride_0_1m": 20.0})
+	_run(fecl, 60.0, sim)
+	_check(float(fecl.dissolved.get("chlorine", 0.0)) == 0.0, "FeCl3 + KCl: no chlorine is made")
 
 
 func _test_no_reaction_notes() -> void:

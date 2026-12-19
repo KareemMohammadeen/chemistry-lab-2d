@@ -136,7 +136,7 @@ samples and remembered amounts follow the state. Manual:
 
 
 ## 2h. Generated reactions
-`godot --headless --path . res://tests/run_generated_reaction_tests.tscn` (82): load time, classic experiments end to end, no-reaction notes, Library shelves, step cost. `python3 tests/validate_project.py` now also atom-balances every generated reaction, checks chemical references and rejects no-reaction claims that contradict a reaction. Regenerate with `python3 tools/generate_reactions.py` and commit the output.
+`godot --headless --path . res://tests/run_generated_reaction_tests.tscn` (91): load time, classic experiments end to end, no-reaction notes, Library shelves, step cost. `python3 tests/validate_project.py` now also atom-balances every generated reaction, checks chemical references and rejects no-reaction claims that contradict a reaction. Regenerate with `python3 tools/generate_reactions.py` and commit the output.
 
 ## 2i. Titration, electrolysis and solvent conservation
 - `res://tests/run_titration_tests.tscn` (38): indicator data and colours by pH, burette data, a full 0.1 M NaOH-into-HCl titration (end-point just past 25 mL, volume and pH against hand calculation).
@@ -148,3 +148,5 @@ samples and remembered amounts follow the state. Manual:
 ## Real-input probe and performance (2026-12-18)
 - `tests/input_probe.tscn` (needs a display; run like `gameplay_probe`): injects real mouse buttons/motion/wheel and touch events with `Input.parse_input_event`, so the true input path (Control gui, `_unhandled_input`, the controller's polled pointer) is exercised. Events are scaled down by the window stretch before injection (the engine scales them up again) and the first finger also warps the pointer, because injected touch does not move the viewport pointer under xvfb. Covers drag/undo/redo, pinch on empty bench and on an object, one-finger drag, wheel zoom, middle-button pan, bridge and meter wiring and dragging with undo, save/load and undo during a running reaction, and a flask dragged to the stand. 0 failures; the flask/stand and preview checks fail if the fix is removed. This is still software-injected input: a physical mouse, a physical touchscreen and a phone are not covered.
 - `tests/perf_probe.tscn` (headless): prints ms per `LabSimulation.step` for 10/30/60/120 busy vessels (about 3/9/18/36 ms on the build server; linear). The clock caps steps per frame at 8, so high speed cannot freeze the app, but it can lower the frame rate with many reacting vessels.
+
+`python3 tests/check_redox_balance.py` independently atom-balances every generated redox reaction from the chemical formulas (not the generator's solver). `tests/demo_video.tscn` records a scripted walkthrough with `--write-movie` (see its header); it is a demo, not a test.
