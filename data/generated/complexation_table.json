@@ -1,0 +1,24 @@
+{
+  "_comment": "Sourced equilibrium constants for complexation. Used by tools/complexation_feasibility.py to decide, from numbers only, whether a precipitate really dissolves in a reagent at the Library concentration. Anything not listed is unknown and must not be modelled.",
+  "temperature_c": 25,
+  "formation_constants": {
+    "Ag(NH3)2+": {"kf": 1.7e7, "source": "OpenStax Chemistry 2e Appendix K (Formation Constants for Complex Ions), https://openstax.org/books/chemistry-2e/pages/k-formation-constants-for-complex-ions, fetched 2026-12-19", "note": "LibreTexts E4 table gives 1.6e7: small source difference, OpenStax value used"},
+    "Cu(NH3)4 2+": {"kf": 1.7e13, "source": "OpenStax Chemistry 2e Appendix K, same page, fetched 2026-12-19", "note": "LibreTexts E4 gives 1.1e13: source conflict, OpenStax value used"},
+    "Zn(OH)4 2-": {"kf": 2e15, "source": "OpenStax Chemistry 2e Appendix K, same page, fetched 2026-12-19", "note": "LibreTexts E4 gives 2.0e20: five orders of magnitude apart, so any conclusion that depends on it is marked unverified"},
+    "Fe(SCN)2+": {"kf": 8.9e2, "source": "OpenStax Chemistry 2e Appendix K, same page, fetched 2026-12-19"}
+  },
+  "solubility_products": {
+    "AgCl": {"ksp": 1.6e-10, "source": "OpenStax Chemistry 2e Appendix J (Solubility Products), https://openstax.org/books/chemistry-atoms-first-2e/pages/j-solubility-products, fetched 2026-12-19"},
+    "AgBr": {"ksp": 5.0e-13, "source": "OpenStax Appendix J, same page"},
+    "AgI": {"ksp": 1.5e-16, "source": "OpenStax Appendix J, same page"},
+    "Cu(OH)2": {"ksp": 2.2e-20, "source": "OpenStax Appendix J, same page"},
+    "Al(OH)3": {"ksp": 2e-32, "source": "OpenStax Appendix J, same page"},
+    "Pb(OH)2": {"ksp": 1.2e-15, "source": "OpenStax Appendix J, same page"},
+    "Zn(OH)2": {"ksp": null, "status": "unknown", "note": "not listed in OpenStax Appendix J"}
+  },
+  "unknown": [
+    "Zn(NH3)4 2+, Al(OH)4-, Pb(OH)3- formation constants: not listed in OpenStax Appendix K",
+    "Zn(OH)2 Ksp: not listed in OpenStax Appendix J",
+    "Thiocyanate (KSCN) as a Library chemical: no sourced density or solubility stored yet, so Fe3+ + SCN- is not added"
+  ]
+}
