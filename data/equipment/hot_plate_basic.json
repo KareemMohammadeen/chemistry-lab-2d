@@ -35,7 +35,10 @@
       "vessel"
     ],
     "half_width": 110,
-    "top_offset_y": -46
+    "top_offset_y": -46,
+    "excludes_equipment": [
+      "burette_50ml"
+    ]
   },
   "heater": {
     "status": "placeholder",

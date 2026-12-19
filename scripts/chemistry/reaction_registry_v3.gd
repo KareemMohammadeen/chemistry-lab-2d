@@ -19,15 +19,21 @@ const EXECUTABLE_REACTION_TYPES := {
 	"combustion": true,
 	"phase_change": true,
 	"thermal_decomposition": true,
+	"electrolysis": true,
+	"synthesis": true,
+	"redox": true,
 }
 
 var entries: Dictionary = {}
 var handlers: Dictionary = {}
 var errors: PackedStringArray = PackedStringArray()
+## reaction_type -> sorted ids of enabled reactions, built on first use (the registry never changes after load).
+var _enabled_by_type: Dictionary = {}
 
 
 func load_from_dictionary(data: Dictionary, definitions: Dictionary) -> PackedStringArray:
 	entries.clear()
+	_enabled_by_type.clear()
 	handlers.clear()
 	errors.clear()
 
@@ -148,6 +154,9 @@ func get_enabled_reaction_ids_by_type(reaction_type: String) -> Array[String]:
 	var result: Array[String] = []
 	if reaction_type.is_empty():
 		return result
+	if _enabled_by_type.has(reaction_type):
+		result.assign(_enabled_by_type[reaction_type])
+		return result
 	for reaction_id_value in entries.keys():
 		var reaction_id := str(reaction_id_value)
 		if not is_enabled(reaction_id):
@@ -157,6 +166,7 @@ func get_enabled_reaction_ids_by_type(reaction_type: String) -> Array[String]:
 		if str(handler.get("reaction_type", "")) == reaction_type:
 			result.append(reaction_id)
 	result.sort()
+	_enabled_by_type[reaction_type] = result.duplicate()
 	return result
 
 

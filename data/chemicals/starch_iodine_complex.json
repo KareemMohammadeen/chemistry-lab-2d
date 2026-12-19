@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "starch_iodine_complex",
+  "name": "Starch-iodine complex",
+  "short_name": "Starch-iodine complex",
+  "formula": "(C6H10O5)I2",
+  "formula_display": "(C₆H₁₀O₅)·I₂",
+  "state": "solid",
+  "category": "complex",
+  "color": [
+    0.05,
+    0.05,
+    0.25,
+    1.0
+  ],
+  "color_status": "display",
+  "density_g_ml": {
+    "value": 1.5,
+    "status": "unknown",
+    "unit": "g/mL",
+    "source": "not sourced; only used as a dissolved product"
+  },
+  "label_lines": [
+    "Starch-iodine complex",
+    "(C6H10O5)·I2"
+  ],
+  "safety": {
+    "status": "unverified_reference",
+    "summary": "Harmless-looking stain; virtual product only.",
+    "storage": "Dry, closed container.",
+    "source": "General laboratory safety guidance written for this project; check the supplier's safety data sheet before real use."
+  },
+  "display": {
+    "summary": "Deep blue-black complex of iodine inside the starch coil. Modelled per glucose unit with 1 I₂ (a placeholder, not the real ratio). State 'solid' only because the ledger holds dissolved solutes by mass (D-035)."
+  },
+  "simulation": {
+    "enabled": true,
+    "role": "classroom_product",
+    "scope": "approved virtual teaching subset"
+  },
+  "molar_mass_g_mol": {
+    "value": 415.95,
+    "status": "computed",
+    "unit": "g/mol",
+    "source": "162.141 (glucose unit) + 253.809 (I2); 1:1 unit model, placeholder ratio"
+  },
+  "solution_color": [
+    0.04,
+    0.05,
+    0.28,
+    0.92
+  ],
+  "color_full_at_g_per_100ml": 0.1
+}

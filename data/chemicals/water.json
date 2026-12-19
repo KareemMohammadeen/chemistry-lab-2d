@@ -19,7 +19,7 @@
     "status": "unverified_reference",
     "unit": "g/mL",
     "condition": "25 °C",
-    "source": "commonly quoted textbook value; check a primary source before citing"
+    "source": "commonly quoted textbook value; check a primary source before citing | The Wikipedia Water (data page) lists 0.99984 g/cm3 labelled 20 °C, which disagrees with the 0.997 (25 °C) used here; the page's value was not adopted and no primary source (CRC or NIST) has been fetched."
   },
   "melting_point_c": {
     "value": 0,

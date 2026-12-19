@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "id": "gas_evolution_vinegar_sodium_bicarbonate",
+  "type": "gas_evolution",
+  "name": "Vinegar with baking soda",
+  "tier": "stoichiometric_with_timescale",
+  "equation": "CH3COOH(aq) + NaHCO3(s) → CH3COONa(aq) + H2O(l) + CO2(g)",
+  "enthalpy_kj_per_mol": {
+    "value": 29.7,
+    "status": "reference",
+    "unit": "kJ/mol",
+    "condition": "25 °C, per mole of reaction as written",
+    "source": "Hess (approximate): Na⁺ −240.1 + CH₃CO₂⁻ −486.0 + CO₂ −393.51 + H₂O −285.83 − NaHCO₃(s) −950.8 − CH₃COOH(l) −484.3. Acid taken as liquid (the aqueous value was not in the fetched tables, expected within ~2 kJ). NaHCO₃ from the Wikipedia infobox value already used in thermal_decomposition_sodium_bicarbonate. Endothermic: the mixture really does cool."
+  },
+  "observations": {
+    "summary": "Fizzing begins as carbon dioxide gas is released.",
+    "completed": "Carbon dioxide is being released from the mixture.",
+    "gas": "Bubbles of carbon dioxide are rising through the liquid."
+  },
+  "explanation": "This classroom model shows an acid-carbonate reaction using vinegar and bicarbonate.",
+  "level": "middle_school",
+  "reactants": [
+    {
+      "chemical_id": "vinegar",
+      "coefficient": 1,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    },
+    {
+      "chemical_id": "sodium_bicarbonate",
+      "coefficient": 1,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "sodium_acetate",
+      "coefficient": 1,
+      "phase": "dissolved"
+    },
+    {
+      "chemical_id": "water",
+      "coefficient": 1,
+      "phase": "liquid"
+    },
+    {
+      "chemical_id": "carbon_dioxide",
+      "coefficient": 1,
+      "phase": "gas",
+      "vents_when_open": true
+    }
+  ],
+  "conditions": [],
+  "observable": {
+    "gas": {
+      "chemical_id": "carbon_dioxide",
+      "name": "Carbon dioxide",
+      "formula": "CO₂",
+      "colour": "colourless",
+      "odour": "odourless",
+      "rate": "vigorous",
+      "test": "bubble the gas through limewater: it turns milky (cloudy white)"
+    },
+    "heat": "endothermic",
+    "sources": [
+      "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02): gas identification tests",
+      "https://pubchem.ncbi.nlm.nih.gov/compound/Carbon-dioxide (colour/odour; not re-fetched this session)",
+      "https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Thermodynamics_Tables/T1:_Standard_Thermodynamic_Quantities (fetched 2026-12-02)",
+      "https://openstax.org/books/chemistry-2e/pages/g-standard-thermodynamic-properties-for-selected-substances (fetched 2026-12-02)"
+    ]
+  }
+}

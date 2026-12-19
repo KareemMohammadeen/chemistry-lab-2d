@@ -45,5 +45,18 @@
   "kinetics": {
     "time_constant_s": 20.0,
     "note": "placeholder timescale"
+  },
+  "observable": {
+    "heat": "endothermic",
+    "colour_change": {
+      "from_name": "blue",
+      "to_name": "white",
+      "to_colour": "#EDEDE6",
+      "explanation": "Heating drives off the water of crystallisation; the anhydrous salt is white (add water and it turns blue again)."
+    },
+    "smoke": "Water vapour condenses as droplets on the cooler upper walls.",
+    "sources": [
+      "see this reaction's existing data sources (copper sulfate pentahydrate dehydration)"
+    ]
   }
 }

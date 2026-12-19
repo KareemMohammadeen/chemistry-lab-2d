@@ -1,0 +1,211 @@
+{
+ "version": 1,
+ "note": "Inputs for the redox rule class of tools/generate_reactions.py. A reaction is generated only when the sourced standard potentials give log10 K >= 4 (K = 10^(n E_cell / 0.05916 V) at 25 C); log10 K <= -4 means thermodynamically not favourable; anything between is an equilibrium that is NOT modelled. Potentials are thermodynamic: the listed reactions were chosen because they are fast classroom reactions, which the potentials alone cannot prove.",
+ "constants": {
+  "nernst_slope_v_at_25c": {
+   "value": 0.05916,
+   "status": "reference",
+   "unit": "V",
+   "source": "RT ln10 / F with R = 8.314462618 J/(mol K), F = 96485.33212 C/mol, T = 298.15 K (CODATA 2018)"
+  }
+ },
+ "gate_log10_k": 4.0,
+ "half_reactions": [
+  {
+   "id": "fe3_fe2",
+   "oxidised": "Fe3+",
+   "reduced": "Fe2+",
+   "electrons": 1,
+   "standard_potential_v": {
+    "value": 0.771,
+    "status": "reference",
+    "unit": "V",
+    "source": "OpenStax Chemistry 2e, Appendix L: Standard Electrode (Half-Cell) Potentials, https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/22.12%3A_Standard_Electrode_(Half-Cell)_Potentials (fetched 2026-12-19; the fetch tool reports a stored copy retrieved 2026-10-27; the page states no general conditions, taken as 25 C, 1 mol/L, 1 bar)"
+   }
+  },
+  {
+   "id": "i2_i",
+   "oxidised": "I2(aq)",
+   "reduced": "I-",
+   "electrons": 2,
+   "standard_potential_v": {
+    "value": 0.5355,
+    "status": "reference",
+    "unit": "V",
+    "source": "OpenStax Chemistry 2e, Appendix L: Standard Electrode (Half-Cell) Potentials, https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/22.12%3A_Standard_Electrode_(Half-Cell)_Potentials (fetched 2026-12-19; the fetch tool reports a stored copy retrieved 2026-10-27; the page states no general conditions, taken as 25 C, 1 mol/L, 1 bar)"
+   }
+  },
+  {
+   "id": "cu2_cu",
+   "oxidised": "Cu2+",
+   "reduced": "Cu",
+   "electrons": 2,
+   "standard_potential_v": {
+    "value": 0.34,
+    "status": "reference",
+    "unit": "V",
+    "source": "OpenStax Chemistry 2e, Appendix L: Standard Electrode (Half-Cell) Potentials, https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/22.12%3A_Standard_Electrode_(Half-Cell)_Potentials (fetched 2026-12-19; the fetch tool reports a stored copy retrieved 2026-10-27; the page states no general conditions, taken as 25 C, 1 mol/L, 1 bar)"
+   }
+  },
+  {
+   "id": "mno4_mn2",
+   "oxidised": "MnO4- + 8 H+",
+   "reduced": "Mn2+ + 4 H2O",
+   "electrons": 5,
+   "standard_potential_v": {
+    "value": 1.507,
+    "status": "reference",
+    "unit": "V",
+    "source": "OpenStax Chemistry 2e, Appendix L: Standard Electrode (Half-Cell) Potentials, https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/22.12%3A_Standard_Electrode_(Half-Cell)_Potentials (fetched 2026-12-19; the fetch tool reports a stored copy retrieved 2026-10-27; the page states no general conditions, taken as 25 C, 1 mol/L, 1 bar)"
+   }
+  },
+  {
+   "id": "cr2o7_cr3",
+   "oxidised": "Cr2O7 2- + 14 H+",
+   "reduced": "2 Cr3+ + 7 H2O",
+   "electrons": 6,
+   "standard_potential_v": {
+    "value": 1.232,
+    "status": "reference",
+    "unit": "V",
+    "source": "OpenStax Chemistry 2e, Appendix L: Standard Electrode (Half-Cell) Potentials, https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/22.12%3A_Standard_Electrode_(Half-Cell)_Potentials (fetched 2026-12-19; the fetch tool reports a stored copy retrieved 2026-10-27; the page states no general conditions, taken as 25 C, 1 mol/L, 1 bar) (the page prints this half-reaction with H3O+ and 21 H2O)"
+   }
+  },
+  {
+   "id": "br2_br",
+   "oxidised": "Br2(aq)",
+   "reduced": "Br-",
+   "electrons": 2,
+   "standard_potential_v": {
+    "value": 1.0873,
+    "status": "reference",
+    "unit": "V",
+    "source": "OpenStax Chemistry 2e, Appendix L: Standard Electrode (Half-Cell) Potentials, https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/22.12%3A_Standard_Electrode_(Half-Cell)_Potentials (fetched 2026-12-19; the fetch tool reports a stored copy retrieved 2026-10-27; the page states no general conditions, taken as 25 C, 1 mol/L, 1 bar) (the page lists Br2(aq))"
+   }
+  },
+  {
+   "id": "cl2_cl",
+   "oxidised": "Cl2",
+   "reduced": "Cl-",
+   "electrons": 2,
+   "standard_potential_v": {
+    "value": 1.35827,
+    "status": "reference",
+    "unit": "V",
+    "source": "OpenStax Chemistry 2e, Appendix L: Standard Electrode (Half-Cell) Potentials, https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/22.12%3A_Standard_Electrode_(Half-Cell)_Potentials (fetched 2026-12-19; the fetch tool reports a stored copy retrieved 2026-10-27; the page states no general conditions, taken as 25 C, 1 mol/L, 1 bar)"
+   }
+  },
+  {
+   "id": "ag_ag",
+   "oxidised": "Ag+",
+   "reduced": "Ag",
+   "electrons": 1,
+   "standard_potential_v": {
+    "value": 0.7996,
+    "status": "reference",
+    "unit": "V",
+    "source": "OpenStax Chemistry 2e, Appendix L: Standard Electrode (Half-Cell) Potentials, https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/22.12%3A_Standard_Electrode_(Half-Cell)_Potentials (fetched 2026-12-19; the fetch tool reports a stored copy retrieved 2026-10-27; the page states no general conditions, taken as 25 C, 1 mol/L, 1 bar)"
+   }
+  },
+  {
+   "id": "cu2_cu1",
+   "oxidised": "Cu2+",
+   "reduced": "Cu+",
+   "electrons": 1,
+   "standard_potential_v": {
+    "value": 0.153,
+    "status": "reference",
+    "unit": "V",
+    "source": "OpenStax Chemistry 2e, Appendix L: Standard Electrode (Half-Cell) Potentials, https://chem.libretexts.org/Bookshelves/General_Chemistry/Chemistry_2e_(OpenStax)/22%3A_Appendices/22.12%3A_Standard_Electrode_(Half-Cell)_Potentials (fetched 2026-12-19; the fetch tool reports a stored copy retrieved 2026-10-27; the page states no general conditions, taken as 25 C, 1 mol/L, 1 bar)"
+   }
+  }
+ ],
+ "not_modelled": [
+  {
+   "pair": "Cu2+ + I-",
+   "reason": "By the tabulated Cu2+/Cu+ potential (0.153 V) copper(II) cannot oxidise iodide (0.5355 V), yet the real reaction proceeds because CuI precipitates. The potential of the Cu2+/CuI couple or the Ksp of CuI was not found in a fetched source, so the reaction is left unmodelled."
+  },
+  {
+   "pair": "Ag + Fe3+ (and Fe2+ + Ag+)",
+   "reason": "E_cell = 0.0286 V, so log10 K is about 0.5 (n = 1): a true equilibrium, not a complete reaction. Not modelled."
+  },
+  {
+   "pair": "MnO4- with chloride (e.g. Fe2+ as chloride) or in hydrochloric acid",
+   "reason": "E(MnO4-/Mn2+) 1.507 V exceeds E(Cl2/Cl-) 1.358 V, so permanganate also oxidises chloride: the Fe2+ titration is done with sulfate. Chloride cases are not generated."
+  },
+  {
+   "pair": "Fe3+ with chloride or bromide",
+   "reason": "E_cell is negative (-0.59 V with Cl-, -0.32 V with Br-), log10 K is about -20 and -11: no reaction (covered by the generated no-exchange claims)."
+  }
+ ],
+ "materials": {
+  "potassium_permanganate": {
+   "formula": "KMnO4",
+   "comp": {
+    "K": 1,
+    "Mn": 1,
+    "O": 4
+   },
+   "colour": [
+    0.45,
+    0.05,
+    0.55,
+    0.85
+   ],
+   "colour_name": "purple",
+   "colour_source": "https://en.wikipedia.org/wiki/Potassium_permanganate (fetched 2026-12-19): purplish-black crystals, intensely pink to purple solution",
+   "solubility": "76 g/L at 25 C (same page), about 0.48 mol/L, so a 0.1 mol/L solution is below saturation"
+  },
+  "potassium_dichromate": {
+   "formula": "K2Cr2O7",
+   "comp": {
+    "K": 2,
+    "Cr": 2,
+    "O": 7
+   },
+   "colour": [
+    0.95,
+    0.45,
+    0.08,
+    0.8
+   ],
+   "colour_name": "orange",
+   "colour_source": "https://en.wikipedia.org/wiki/Potassium_dichromate (fetched 2026-12-19): red-orange crystals, orange-red solution",
+   "solubility": "15.1 g per 100 g water (same page, temperature not stated), about 0.5 mol/L, so 0.1 mol/L is below saturation"
+  },
+  "manganese_ii_sulfate": {
+   "formula": "MnSO4",
+   "comp": {
+    "Mn": 1,
+    "S": 1,
+    "O": 4
+   },
+   "colour": [
+    0.98,
+    0.9,
+    0.92,
+    0.25
+   ],
+   "colour_name": "very pale pink",
+   "colour_source": "https://en.wikipedia.org/wiki/Manganese(II)_sulfate (fetched 2026-12-19): faintly pink solutions of [Mn(H2O)6]2+",
+   "solubility": "52 g/100 mL at 5 C (same page)"
+  },
+  "chromium_iii_sulfate": {
+   "formula": "Cr2(SO4)3",
+   "comp": {
+    "Cr": 2,
+    "S": 3,
+    "O": 12
+   },
+   "colour": [
+    0.25,
+    0.6,
+    0.3,
+    0.6
+   ],
+   "colour_name": "green",
+   "colour_source": "https://chemguide.co.uk/inorganic/transition/chromium.html (fetched 2026-12-19): dichromate(VI) 'turns green' as it is reduced in the iron(II) titration; sulfate/chloride ligands give green chromium(III) complexes",
+   "solubility": "not looked up: only used as a dissolved product at 0.1 mol/L scale; marked unverified"
+  }
+ }
+}

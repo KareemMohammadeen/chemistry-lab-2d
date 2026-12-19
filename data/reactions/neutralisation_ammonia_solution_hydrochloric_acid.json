@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "tier": "stoichiometric_with_timescale",
+  "level": "secondary",
+  "time_constant_s": 1.5,
+  "kinetics": {
+    "time_constant_s": 1.5,
+    "rate_multiplier": 1.0,
+    "status": "placeholder: teaching-pace timescale"
+  },
+  "equilibrium": {},
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "No sourced value; 0 means 'not modelled'"
+  },
+  "conditions": [],
+  "type": "neutralisation",
+  "id": "neutralisation_ammonia_solution_hydrochloric_acid",
+  "name": "Neutralisation: ammonia solution and hydrochloric acid",
+  "equation": "NH₃(aq) + HCl(aq) → NH₄Cl(aq)",
+  "observations": {
+    "summary": "The base is neutralised; the solution stays clear.",
+    "completed": "Ammonium chloride has formed in solution."
+  },
+  "explanation": "Ammonia takes a hydrogen ion from the acid to give ammonium chloride. (Gas-phase NH₃ meeting HCl gas makes white smoke instead.) The pH model counts only free hydroxide from ammonia, so this reaction is what removes the acid.",
+  "reactants": [
+    {
+      "chemical_id": "ammonia_solution",
+      "coefficient": 1,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    },
+    {
+      "chemical_id": "hydrochloric_acid_0_1m",
+      "coefficient": 1,
+      "phase": "liquid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "mL"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "ammonium_chloride",
+      "coefficient": 1,
+      "phase": "dissolved"
+    }
+  ],
+  "observable": {
+    "sources": [
+      "Standard acid-base reaction; no observable change claimed (heat of neutralisation of a weak base not modelled)"
+    ]
+  }
+}

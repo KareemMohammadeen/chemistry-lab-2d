@@ -5,7 +5,12 @@
   "name": "Freezing of water",
   "tier": "qualitative",
   "equation": "H2O(l) → H2O(s)",
-  "enthalpy_kj_per_mol": 0.0,
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "Not used: latent heat comes from the material's thermal data (PhaseChangeSystem), not from this field."
+  },
   "observations": {
     "summary": "The liquid cools and begins turning into solid ice.",
     "completed": "Water has frozen into solid ice."

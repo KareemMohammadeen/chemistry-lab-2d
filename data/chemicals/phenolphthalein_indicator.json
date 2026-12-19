@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "id": "phenolphthalein_indicator",
+  "name": "Phenolphthalein indicator",
+  "short_name": "Phenolphthalein",
+  "formula": "C20H14O4",
+  "formula_display": "C₂₀H₁₄O₄",
+  "state": "liquid",
+  "category": "indicator",
+  "color": [
+    0.97,
+    0.98,
+    0.99,
+    0.35
+  ],
+  "color_status": "display",
+  "density_g_ml": {
+    "value": 1.0,
+    "status": "derived",
+    "unit": "g/mL",
+    "source": "A dilute indicator solution is treated as water-like in the simulation"
+  },
+  "molar_mass_g_mol": {
+    "value": 318.328,
+    "status": "reference",
+    "unit": "g/mol",
+    "source": "Sum of IUPAC standard atomic weights for the formula"
+  },
+  "is_aqueous_solvent": false,
+  "indicator": {
+    "transition_ph": [
+      8.2,
+      10.0
+    ],
+    "colour_below": [
+      1,
+      1,
+      1,
+      0
+    ],
+    "colour_above": [
+      0.93,
+      0.25,
+      0.62,
+      1
+    ],
+    "name_below": "colourless",
+    "name_above": "pink",
+    "status": "reference",
+    "source": "https://chem.libretexts.org/Ancillary_Materials/Reference/Reference_Tables/Acid-Base_Indicators (fetched 2026-12-04): transition range and colours; solution strength: 0.05 g in 50 mL ethanol + 50 mL water (LibreTexts table)",
+    "display_note": "The colour shown fades in with the amount of indicator added (a few drops are enough); it is a display choice, not a measured intensity."
+  },
+  "label_lines": [
+    "Phenolphthalein",
+    "indicator"
+  ],
+  "safety": {
+    "status": "unverified_reference",
+    "summary": "A few drops are enough. Keep it away from the eyes and do not drink it.",
+    "storage": "Closed dropper bottle.",
+    "source": "General laboratory safety guidance written for this project; check the supplier's safety data sheet before real use."
+  },
+  "display": {
+    "summary": "Changes colour with pH: colourless below pH 8.2, pink above pH 10.0."
+  },
+  "simulation": {
+    "enabled": true,
+    "role": "classroom_reagent",
+    "scope": "approved virtual teaching subset"
+  }
+}

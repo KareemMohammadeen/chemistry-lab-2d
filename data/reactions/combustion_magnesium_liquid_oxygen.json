@@ -53,5 +53,13 @@
     "grade": "prep1",
     "term": 2,
     "status": "listed_by_third_party_not_verified_against_official_textbook"
+  },
+  "observable": {
+    "heat": "exothermic",
+    "light": "A dazzling white light is given off (never look directly at a burning magnesium ribbon).",
+    "smoke": "White magnesium oxide smoke and ash are produced.",
+    "sources": [
+      "https://sciencedemonstrations.fas.harvard.edu/presentations/reaction-magnesium-and-air (Harvard Natural Sciences Lecture Demonstrations)"
+    ]
   }
 }

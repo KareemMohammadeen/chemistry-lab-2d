@@ -7,7 +7,12 @@
   "formula_display": "CH₃COOH (aq)",
   "state": "liquid",
   "category": "weak_acid",
-  "color": [0.98, 0.98, 0.97, 0.98],
+  "color": [
+    0.98,
+    0.98,
+    0.97,
+    0.98
+  ],
   "color_status": "display",
   "density_g_ml": {
     "value": 1.01,
@@ -15,7 +20,10 @@
     "unit": "g/mL",
     "source": "commonly quoted textbook value; check a primary source before citing"
   },
-  "label_lines": ["Vinegar", "CH₃COOH (aq)"],
+  "label_lines": [
+    "Vinegar",
+    "CH₃COOH (aq)"
+  ],
   "safety": {
     "status": "unverified_reference",
     "summary": "Low hazard classroom liquid acid. Avoid eye contact and keep away from strong bases in the real world.",
@@ -29,5 +37,11 @@
     "enabled": true,
     "role": "classroom_reagent",
     "scope": "approved virtual teaching subset"
+  },
+  "concentration_mol_per_l": {
+    "value": 0.83,
+    "status": "reference",
+    "unit": "mol/L",
+    "source": "Typical household vinegar is about 5 % acetic acid: 50 g/L ÷ 60.05 g/mol ≈ 0.83 mol/L (label value, varies by brand)"
   }
 }

@@ -14,6 +14,42 @@
       "conditions": "room temperature, dilute acid",
       "source": "https://www.sciencemadness.org/smwiki/index.php/Silicon_dioxide (states SiO2 is insoluble in water and acids and names hydrofluoric acid as the incompatible acid) (fetched 2026-12-01)",
       "status": "reference"
+    },
+    {
+      "id": "no_reaction_chlorine_water_potassium_chloride",
+      "participants": [
+        "chlorine_water",
+        "potassium_chloride_0_1m"
+      ],
+      "text": "No reaction: chlorine water does not react with potassium chloride solution.",
+      "explanation": "Chlorine cannot displace chlorine: the halide is already chloride, so nothing new forms and the colour does not change.",
+      "conditions": "room temperature, aqueous solutions",
+      "source": "https://edu.rsc.org/download?ac=512084 (RSC halogen displacement worksheet: no colour change for these combinations; fetched 2026-12-06)",
+      "status": "reference"
+    },
+    {
+      "id": "no_reaction_bromine_water_potassium_chloride",
+      "participants": [
+        "bromine_water",
+        "potassium_chloride_0_1m"
+      ],
+      "text": "No reaction: bromine water does not react with potassium chloride solution.",
+      "explanation": "Bromine is less reactive than chlorine, so it cannot displace chlorine from chloride. A more reactive halogen displaces a less reactive one, never the other way round.",
+      "conditions": "room temperature, aqueous solutions",
+      "source": "https://edu.rsc.org/download?ac=512084 (RSC halogen displacement worksheet: no colour change for these combinations; fetched 2026-12-06)",
+      "status": "reference"
+    },
+    {
+      "id": "no_reaction_bromine_water_potassium_bromide",
+      "participants": [
+        "bromine_water",
+        "potassium_bromide_0_1m"
+      ],
+      "text": "No reaction: bromine water does not react with potassium bromide solution.",
+      "explanation": "Bromine cannot displace bromine: the halide is already bromide, so there is no change.",
+      "conditions": "room temperature, aqueous solutions",
+      "source": "https://edu.rsc.org/download?ac=512084 (RSC halogen displacement worksheet: no colour change for these combinations; fetched 2026-12-06)",
+      "status": "reference"
     }
   ]
 }

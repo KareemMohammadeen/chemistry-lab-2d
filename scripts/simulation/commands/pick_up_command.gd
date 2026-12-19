@@ -24,7 +24,24 @@ func validate(sim: LabSimulation) -> InteractionResult:
 		return InteractionResult.failure("The %s cannot be picked up." % equipment.display_name)
 	if sim.held_object_id != "" and sim.held_object_id != item.id:
 		return InteractionResult.failure("Put down what you are holding first.")
+	var hot_reason := _hot_handling_reason(sim, item)
+	if not hot_reason.is_empty():
+		return InteractionResult.failure(hot_reason)
 	return InteractionResult.success()
+
+
+## A vessel with contents at or above the HOT label temperature needs tongs on the bench (a simplified safety rule).
+func _hot_handling_reason(sim: LabSimulation, item: LabObject) -> String:
+	if item.vessel == null or item.vessel.is_empty():
+		return ""
+	var threshold := sim.database.constant("temperature_hot_label_c", 60.0)
+	if item.vessel.temperature_c < threshold:
+		return ""
+	for other in sim.state.objects.values():
+		var other_equipment := sim.database.get_equipment((other as LabObject).equipment_id)
+		if other_equipment != null and other_equipment.enables_hot_handling():
+			return ""
+	return "The %s is hot (%.0f °C). Put tongs on the bench and use them to move it." % [sim.object_label(item), item.vessel.temperature_c]
 
 
 func execute(sim: LabSimulation) -> InteractionResult:

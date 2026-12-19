@@ -25,7 +25,8 @@
     "max_virtual_pressure_kpa": 300,
     "virtual_gas_addition_moles": 0.002,
     "evaporation_mass_transfer_g_per_s_per_kpa": 0.0005,
-    "atmospheric_oxygen_fraction": 0.2095
+    "atmospheric_oxygen_fraction": 0.2095,
+    "faraday_c_per_mol": 96485.33212
   },
   "status": {
     "specific_heat_water_j_per_g_k": "unverified_reference",
@@ -37,6 +38,7 @@
     "max_virtual_pressure_kpa": "safety_limit_for_virtual_model",
     "virtual_gas_addition_moles": "virtual_demo_limit_not_a_real_world_quantity",
     "evaporation_mass_transfer_g_per_s_per_kpa": "placeholder",
-    "atmospheric_oxygen_fraction": "reference_recalled_dry_air_by_volume_confirm_source"
+    "atmospheric_oxygen_fraction": "reference_recalled_dry_air_by_volume_confirm_source",
+    "faraday_c_per_mol": "reference: CODATA 2018 exact value; https://water.lsbu.ac.uk/water/electrolysis.html quotes 96,485 C/mol (fetched 2026-12-04)"
   }
 }

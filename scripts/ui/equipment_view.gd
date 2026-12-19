@@ -32,12 +32,19 @@ const THERMOMETER_BULB_RADIUS := 8.0
 const THERMOMETER_STEM_HALF_WIDTH := 4.0
 const THERMOMETER_TICK_EVERY_C := 20.0
 const RIM_HEIGHT := 5.0
+const BRIDGE_ARCH_PX := 40.0
+const BRIDGE_GLASS_PX := 13.0
+const BRIDGE_FILL_PX := 8.0
+const LEAD_PX := 3.0
+const LINK_HIT_PX := 12.0
 const HEAT_START_C := 45.0
 const HEAT_FULL_C := 95.0
 const STEAM_START_C := 70.0
 const STEAM_WISP_COUNT := 4
 const CONVECTION_PARTICLES := 10
 const SPECKLE_COUNT := 12
+## Horizontal offset of a burette stand's rod from its centre (the burette hangs at the centre).
+const STAND_ROD_X := 70.0
 const ELLIPSE_STEPS := 28
 ## A small amount of liquid or solid is drawn at least this tall (fraction of the vessel) so 20 g of
 ## molten metal does not shrink to one pixel. Display only: graduations and amounts come from VesselState.
@@ -79,6 +86,8 @@ var drop_target_valid: bool = false
 var drag_tilt_target: float = 0.0
 ## Where the object stands (base point), set by the workspace.
 var anchor: Vector2 = Vector2.ZERO
+## Local end points of a wired salt bridge's legs or a meter's leads (empty when not connected). Set by the workspace.
+var link_tips: Array = []
 ## Temporary displacement and tilt used by pour animations.
 var visual_offset: Vector2 = Vector2.ZERO
 var visual_tilt: float = 0.0
@@ -145,7 +154,15 @@ func half_width() -> float:
 func local_bounds() -> Rect2:
 	var padding := THIN_HIT_PADDING if half_width() < THIN_HIT_PADDING else HIT_PADDING
 	var width := half_width() + padding
-	return Rect2(-width, -visual_height() - padding, width * 2.0, visual_height() + padding * 2.0)
+	var bounds := Rect2(-width, -visual_height() - padding, width * 2.0, visual_height() + padding * 2.0)
+	if _equipment != null and _equipment.is_electrolysis_cell():
+		bounds = bounds.expand(Vector2(half_width() + ELECTROLYSIS_SUPPLY_REACH_PX, 0.0))   # the supply box beside the glass
+	if _equipment != null and _equipment.is_galvanic_link():
+		for tip_value in link_tips:
+			var tip: Vector2 = tip_value
+			bounds = bounds.expand(tip)
+			bounds = bounds.expand(Vector2(tip.x, tip.y - BRIDGE_ARCH_PX))
+	return bounds
 
 
 func drag_visual_progress() -> float:
@@ -164,7 +181,60 @@ func drag_rotation_offset() -> float:
 ## workspace origin, so this view's own transform maps laboratory pixels to local ones even
 ## while the whole workspace is scaled to fit the stage.
 func contains_point(point: Vector2) -> bool:
-	return local_bounds().has_point(get_transform().affine_inverse() * point)
+	var local := get_transform().affine_inverse() * point
+	if _equipment != null and _equipment.is_galvanic_link() and link_tips.size() == 2:
+		return _hits_link_shape(local)
+	if _equipment != null and _equipment.style() == "burette_stand":
+		return _stand_rects().any(func(rect: Rect2) -> bool: return rect.grow(HIT_PADDING * 0.5).has_point(local))
+	return local_bounds().has_point(local)
+
+
+## The solid parts of a burette stand (base, rod, clamp arm). The empty air around the rod is not part of it, so it
+## never covers the flask standing under the burette.
+func _stand_rects() -> Array:
+	var clamp_y := float(_equipment.support.get("top_offset_y", -190.0)) - 130.0
+	return [
+		Rect2(-half_width(), -12.0, half_width() * 2.0, 12.0),
+		Rect2(-STAND_ROD_X - 5.0, -visual_height(), 10.0, visual_height()),
+		Rect2(-STAND_ROD_X, clamp_y - 5.0, STAND_ROD_X - 8.0, 10.0),
+	]
+
+
+## A wired bridge or meter is picked where it is drawn (its tube, its leads, the meter body), not in the large
+## rectangle that encloses them, so it never hides the beakers or the other wired part behind that rectangle.
+func _hits_link_shape(local: Vector2) -> bool:
+	if _equipment.is_galvanic_meter() and Rect2(-half_width(), -visual_height(), half_width() * 2.0, visual_height()).grow(HIT_PADDING).has_point(local):
+		return true
+	for path_value in _link_paths():
+		var path: PackedVector2Array = path_value
+		for index in range(path.size() - 1):
+			var nearest := Geometry2D.get_closest_point_to_segment(local, path[index], path[index + 1])
+			if nearest.distance_to(local) <= LINK_HIT_PX:
+				return true
+	return false
+
+
+## The centre lines of the wired bridge tube (one polyline) or of the two meter leads (two), in local pixels.
+func _link_paths() -> Array:
+	var paths: Array = []
+	if link_tips.size() != 2:
+		return paths
+	if _equipment.is_salt_bridge():
+		var left: Vector2 = link_tips[0]
+		var right: Vector2 = link_tips[1]
+		var arch_y := minf(left.y, right.y) - BRIDGE_ARCH_PX
+		paths.append(PackedVector2Array([left, Vector2(left.x, arch_y), Vector2(right.x, arch_y), right]))
+		return paths
+	for index in range(2):
+		var tip: Vector2 = link_tips[index]
+		var start := Vector2(-28.0 if index == 0 else 28.0, -visual_height())
+		var control := Vector2(start.x + (tip.x - start.x) * 0.5, minf(start.y, tip.y) - 34.0)
+		var path := PackedVector2Array()
+		for step in range(11):
+			var t := float(step) / 10.0
+			path.append(start.lerp(control, t).lerp(control.lerp(tip, t), t))
+		paths.append(path)
+	return paths
 
 
 ## The lip the contents leave from when tilted, in local pixels.
@@ -330,6 +400,20 @@ func _draw() -> void:
 		"bottle":
 			_draw_vessel_body(item.vessel)
 			_draw_bottle_parts(item.vessel)
+		"burette":
+			_draw_vessel_body(item.vessel)
+			_draw_burette_tap()
+		"electrolysis_cell":
+			_draw_vessel_body(item.vessel)
+			_draw_electrolysis_parts(item)
+		"burette_stand":
+			_draw_burette_stand()
+		"tongs":
+			_draw_tongs()
+		"salt_bridge":
+			_draw_salt_bridge(item)
+		"galvanic_meter":
+			_draw_galvanic_meter()
 		_:
 			_draw_vessel_body(item.vessel)
 	_draw_hot_label(item)
@@ -357,6 +441,8 @@ func _draw_vessel_body(vessel: VesselState) -> void:
 		if vessel.has_gas():
 			_draw_virtual_gas_particles(top)
 	_draw_glass_details(top)
+	if vessel != null and not vessel.active_effects.is_empty():
+		_draw_active_effects(vessel, top)
 	if vessel != null:
 		_draw_frost(top, vessel)
 	if vessel != null and vessel.is_closed_system:
@@ -365,6 +451,151 @@ func _draw_vessel_body(vessel: VesselState) -> void:
 	if vessel != null and _shown_color.a > 0.1:
 		_draw_steam(vessel.temperature_c, top)
 
+
+
+# ---------------------------------------------------------------- observable reaction effects
+
+const PRECIPITATE_COLOURS := {
+	"white": Color("#F4F4EC"), "yellow": Color("#F1D94A"), "blue": Color("#5B8DEF"), "green": Color("#6FBF73"),
+	"red": Color("#C8553D"), "brown": Color("#8B5A2B"), "black": Color("#2B2B2B"), "grey": Color("#9A9A9A"),
+	"orange": Color("#F08A3C"), "pink": Color("#F2A7C3"),
+}
+const EFFECT_FADE_S := 1.0
+const SUBSCRIPTS := {"₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9"}
+
+
+## Draws what a student would see while reactions in this vessel are running: bubbles and a gas label,
+## a precipitate cloud, a colour change, heat glow, light, flame, smoke and odour. Everything comes from
+## the reaction's `observable` data (VesselState.active_effects); nothing here decides chemistry.
+func _draw_active_effects(vessel: VesselState, top: float) -> void:
+	var level_height := VesselGeometry.height_for_fraction(_profile, _shown_level)
+	var label_slot := 0
+	for reaction_id in vessel.active_effects.keys():
+		var active: Dictionary = vessel.active_effects[reaction_id]
+		var observable: Dictionary = active.get("observable", {})
+		var fade := clampf(float(active.get("remaining_s", 0.0)) / EFFECT_FADE_S, 0.0, 1.0)
+		var intensity := clampf(float(active.get("intensity", 1.0)), 0.25, 1.0)
+		if observable.has("colour_change") and level_height > 1.0:
+			var change: Dictionary = observable["colour_change"]
+			var tint := Color(str(change.get("to_colour", "#FFFFFF")))
+			var body := VesselGeometry.slice_polygon(_profile, 0.0, level_height)
+			draw_polygon(body, _uniform_colors(body, Color(tint, 0.30 * fade)))
+		if observable.has("precipitate") and level_height > 1.0:
+			_draw_precipitate_cloud(level_height, observable["precipitate"], fade)
+		if observable.has("gas"):
+			var gas: Dictionary = observable["gas"]
+			if level_height > 1.0:
+				_draw_reaction_bubbles(level_height, intensity, fade)
+			_draw_gas_label(top, gas, fade, label_slot)
+			label_slot += 1
+		var heat := str(observable.get("heat", ""))
+		if heat != "":
+			_draw_reaction_heat(level_height, heat == "exothermic", fade)
+		if observable.has("light"):
+			var glow := _ellipse(Vector2(0.0, -top - 14.0), VesselGeometry.half_width_at(_profile, top) * 1.9, 34.0)
+			draw_colored_polygon(glow, Color(1.0, 1.0, 0.92, 0.38 * fade))
+		if observable.has("flame"):
+			_draw_reaction_flame(top, fade)
+		if observable.has("smoke"):
+			_draw_reaction_smoke(top, fade)
+		if observable.has("odour"):
+			_draw_odour_waves(top, fade)
+
+
+func _draw_precipitate_cloud(level_height: float, precipitate: Dictionary, fade: float) -> void:
+	var colour: Color = PRECIPITATE_COLOURS.get(str(precipitate.get("colour", "white")).to_lower(), Color("#F4F4EC"))
+	var time_s := _seconds()
+	for index in range(28):
+		var drift := fposmod(float(index) * 0.137 + time_s * 0.05, 1.0)
+		var y := level_height * (0.12 + 0.8 * fposmod(float(index) * 0.61, 1.0)) * (1.0 - 0.25 * drift)
+		var width := VesselGeometry.half_width_at(_profile, y) * 0.8
+		var x := sin(float(index) * 3.7 + time_s * 0.4) * width
+		draw_circle(Vector2(x, -y), 2.4 + float(index % 3) * 0.7, Color(colour, 0.62 * fade))
+
+
+func _draw_reaction_bubbles(level_height: float, intensity: float, fade: float) -> void:
+	var time_s := _seconds()
+	var count := int(round(lerpf(8.0, 26.0, intensity)))
+	for index in range(count):
+		var phase := fposmod(time_s * (0.7 + 0.5 * intensity) + float(index) * 0.173, 1.0)
+		var y := phase * level_height
+		var width := VesselGeometry.half_width_at(_profile, y) * 0.82
+		var x := sin(float(index) * 2.9 + time_s * 1.1) * width
+		var radius := 1.6 + float(index % 4) * 0.9
+		draw_circle(Vector2(x, -y), radius, Color(1.0, 1.0, 1.0, 0.16 * fade))
+		draw_arc(Vector2(x, -y), radius, 0.0, TAU, 10, Color(1.0, 1.0, 1.0, 0.75 * fade), 1.0, true)
+
+
+## "CO2 ↑" chip above the rim: gas identity is text, not just colour (accessibility rule).
+func _draw_gas_label(top: float, gas: Dictionary, fade: float, slot: int) -> void:
+	var formula := str(gas.get("formula", ""))
+	for key in SUBSCRIPTS.keys():
+		formula = formula.replace(key, SUBSCRIPTS[key])
+	var text := "%s ↑" % formula
+	var font := ThemeDB.fallback_font
+	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE_SMALL)
+	var rise := fposmod(_seconds() * 0.5, 1.0) * 10.0
+	var box := Rect2(-size.x * 0.5 - 7.0 + float(slot) * 0.0, -top - 40.0 - rise - float(slot) * 24.0, size.x + 14.0, size.y + 4.0)
+	draw_style_box(_gas_chip_style(fade), box)
+	draw_string(font, Vector2(box.position.x + 7.0, box.position.y + size.y - 2.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		FONT_SIZE_SMALL, Color(LabColors.INK, fade))
+	for index in range(5):
+		var phase := fposmod(_seconds() * 0.6 + float(index) * 0.21, 1.0)
+		var x := sin(float(index) * 2.1 + _seconds()) * VesselGeometry.half_width_at(_profile, top) * 0.5
+		draw_circle(Vector2(x, -top - phase * 30.0), 2.2, Color(0.9, 0.97, 1.0, 0.4 * (1.0 - phase) * fade))
+
+
+func _gas_chip_style(fade: float) -> StyleBoxFlat:
+	var chip := StyleBoxFlat.new()
+	chip.bg_color = Color(0.82, 0.93, 1.0, 0.9 * fade)
+	chip.set_corner_radius_all(6)
+	return chip
+
+
+func _draw_reaction_heat(level_height: float, warm: bool, fade: float) -> void:
+	var base := VesselGeometry.half_width_at(_profile, 0.0)
+	var colour := Color("#FF8A3C") if warm else Color("#7FC8FF")
+	var glow := _ellipse(Vector2(0.0, -4.0), base * 0.95, 9.0)
+	draw_colored_polygon(glow, Color(colour, 0.5 * fade))
+	if warm and level_height > 1.0:
+		var time_s := _seconds()
+		for index in range(3):
+			var x := (float(index) - 1.0) * base * 0.5
+			var points := PackedVector2Array()
+			for step in range(7):
+				var y := -float(step) * level_height * 0.1 - 6.0
+				points.append(Vector2(x + sin(time_s * 3.0 + float(step) * 0.9 + float(index)) * 2.5, y))
+			draw_polyline(points, Color(1.0, 0.75, 0.45, 0.35 * fade), 1.4, true)
+
+
+func _draw_reaction_flame(top: float, fade: float) -> void:
+	var time_s := _seconds()
+	var width := VesselGeometry.half_width_at(_profile, top) * 0.5
+	var flicker := 1.0 + 0.12 * sin(time_s * 17.0)
+	var outer := PackedVector2Array([Vector2(-width, -top), Vector2(-width * 0.5, -top - 26.0 * flicker),
+		Vector2(0.0, -top - 44.0 * flicker), Vector2(width * 0.5, -top - 26.0 * flicker), Vector2(width, -top)])
+	draw_colored_polygon(outer, Color(0.45, 0.65, 1.0, 0.55 * fade))
+	var inner := PackedVector2Array([Vector2(-width * 0.5, -top), Vector2(0.0, -top - 24.0 * flicker), Vector2(width * 0.5, -top)])
+	draw_colored_polygon(inner, Color(0.8, 0.9, 1.0, 0.7 * fade))
+
+
+func _draw_reaction_smoke(top: float, fade: float) -> void:
+	var time_s := _seconds()
+	var width := VesselGeometry.half_width_at(_profile, top) * 0.6
+	for index in range(7):
+		var phase := fposmod(time_s * 0.35 + float(index) * 0.15, 1.0)
+		var x := sin(float(index) * 1.9 + time_s * 0.6) * width * (0.5 + phase)
+		draw_circle(Vector2(x, -top - 6.0 - phase * 60.0), 4.0 + phase * 8.0, Color(0.93, 0.93, 0.93, 0.32 * (1.0 - phase) * fade))
+
+
+func _draw_odour_waves(top: float, fade: float) -> void:
+	var time_s := _seconds()
+	var x0 := VesselGeometry.half_width_at(_profile, top) + 6.0
+	for index in range(2):
+		var points := PackedVector2Array()
+		for step in range(8):
+			points.append(Vector2(x0 + float(index) * 7.0 + sin(time_s * 2.0 + float(step) * 0.8) * 3.0, -top + 4.0 - float(step) * 4.0))
+		draw_polyline(points, Color(0.7, 0.9, 0.5, 0.55 * fade), 1.4, true)
 
 
 ## A visible plug makes the open/closed model state explicit in the scene.
@@ -679,12 +910,16 @@ func _build_graduations() -> Array:
 	if step_ml <= 0.0 or _equipment.capacity_ml <= 0.0 or _profile.is_empty():
 		return marks
 	var count := int(floor(_equipment.capacity_ml / step_ml))
+	# A burette is numbered from 0 at the TOP and increases downward, so the reading is the volume delivered
+	# since the start. The tick positions are unchanged; only the numbers are inverted.
+	var from_top := _equipment.has_scale_from_top()
 	for index in range(1, count + 1):
 		var height := VesselGeometry.height_for_fraction(_profile, float(index) * step_ml / _equipment.capacity_ml)
-		if height >= VesselGeometry.top_height(_profile) - 4.0:
+		if height >= VesselGeometry.top_height(_profile) - 4.0 and not (from_top and index == count):
 			continue
 		marks.append({"height": height, "width": VesselGeometry.half_width_at(_profile, height),
-			"major": index % GRADUATION_MAJOR_EVERY == 0, "label": "%d" % int(float(index) * step_ml)})
+			"major": index % GRADUATION_MAJOR_EVERY == 0,
+			"label": "%d" % int((_equipment.capacity_ml - float(index) * step_ml) if from_top else (float(index) * step_ml))})
 	return marks
 
 
@@ -699,6 +934,10 @@ func _draw_graduations() -> void:
 		if major and width > 30.0:
 			draw_string(font, Vector2(width - length - 34.0, -height + 4.0), str(mark["label"]),
 				HORIZONTAL_ALIGNMENT_RIGHT, 30.0, FONT_SIZE_LABEL, LabColors.TEXT_SECONDARY)
+		elif major and _equipment.has_scale_from_top():
+			# A burette is too narrow to number inside the glass: put the number beside the tick.
+			draw_string(font, Vector2(width + 3.0, -height + 4.0), str(mark["label"]),
+				HORIZONTAL_ALIGNMENT_LEFT, 24.0, FONT_SIZE_LABEL, LabColors.TEXT_SECONDARY)
 
 
 func _draw_bottle_parts(vessel: VesselState) -> void:
@@ -791,6 +1030,46 @@ func _draw_dropper_bulb() -> void:
 	draw_colored_polygon(_ellipse(center + Vector2(-5.0, -9.0), 3.0, 8.0), Color(1.0, 1.0, 1.0, 0.3))
 
 
+## Electrolysis cell: two graphite electrodes dipping into the liquid, wires to a small DC supply, a green
+## lamp while the power is on, and a copper sheath that thickens on the negative electrode as copper plates out.
+const ELECTROLYSIS_SUPPLY_REACH_PX := 52.0
+
+
+func _draw_electrolysis_parts(item: LabObject) -> void:
+	var top := VesselGeometry.top_height(_profile)
+	var electrode_x := 15.0
+	var rod_top := -top - 26.0
+	var rod_bottom := -12.0
+	var graphite := Color(0.16, 0.16, 0.18)
+	var copper_g := float(item.vessel.solids.get("copper", 0.0)) if item.vessel != null else 0.0
+	var plating := clampf(copper_g / 0.15, 0.0, 1.0)
+	for sign in [-1.0, 1.0]:
+		var x: float = sign * electrode_x
+		draw_rect(Rect2(x - 3.0, rod_top, 6.0, rod_bottom - rod_top), graphite)
+		if sign < 0.0 and plating > 0.0:
+			draw_rect(Rect2(x - 3.0 - 2.5 * plating, -top * 0.55, 6.0 + 5.0 * plating, top * 0.55 + rod_bottom), Color(0.72, 0.4, 0.22, 0.55 + 0.4 * plating))
+		draw_rect(Rect2(x - 4.0, rod_top - 4.0, 8.0, 5.0), LabColors.METAL)
+	var box := Rect2(half_width() + 8.0, -44.0, 40.0, 40.0)
+	draw_rect(box, Color(0.17, 0.2, 0.26))
+	draw_rect(box, LabColors.GLASS_EDGE, false, 1.5)
+	var powered := item.power_on
+	draw_circle(box.position + Vector2(10.0, 9.0), 4.0, Color(0.25, 0.9, 0.4) if powered else Color(0.25, 0.3, 0.3))
+	draw_string(ThemeDB.fallback_font, box.position + Vector2(2.0, 31.0), "%.0f V" % float(_equipment.electrolysis.get("voltage_v", 0.0)),
+		HORIZONTAL_ALIGNMENT_LEFT, 36.0, FONT_SIZE_SMALL, LabColors.TEXT_PRIMARY)
+	var wire := Color(0.75, 0.75, 0.78, 0.9)
+	draw_polyline(PackedVector2Array([Vector2(electrode_x, rod_top - 2.0), Vector2(electrode_x, rod_top - 14.0), Vector2(box.position.x + 28.0, rod_top - 14.0), Vector2(box.position.x + 28.0, box.position.y)]), Color(0.9, 0.25, 0.25, 0.9), 1.8)
+	draw_polyline(PackedVector2Array([Vector2(-electrode_x, rod_top - 2.0), Vector2(-electrode_x, rod_top - 20.0), Vector2(box.position.x + 12.0, rod_top - 20.0), Vector2(box.position.x + 12.0, box.position.y)]), wire.darkened(0.5), 1.8)
+	draw_string(ThemeDB.fallback_font, Vector2(-electrode_x - 4.0, rod_top - 24.0), "−", HORIZONTAL_ALIGNMENT_LEFT, 12.0, FONT_SIZE_SMALL, LabColors.TEXT_SECONDARY)
+	draw_string(ThemeDB.fallback_font, Vector2(electrode_x - 4.0, rod_top - 18.0), "+", HORIZONTAL_ALIGNMENT_LEFT, 12.0, FONT_SIZE_SMALL, LabColors.TEXT_SECONDARY)
+
+
+## Burette: the stopcock and the narrow glass tip below the graduated tube.
+func _draw_burette_tap() -> void:
+	draw_rect(Rect2(-9.0, 2.0, 18.0, 7.0), LabColors.METAL)
+	draw_rect(Rect2(8.0, 3.0, 10.0, 5.0), LabColors.METAL.darkened(0.25))
+	draw_colored_polygon(PackedVector2Array([Vector2(-3.0, 9.0), Vector2(3.0, 9.0), Vector2(1.0, 24.0), Vector2(-1.0, 24.0)]), Color(LabColors.GLASS_EDGE, 0.8))
+
+
 func _draw_thermometer() -> void:
 	var height := visual_height()
 	var stem := Rect2(-THERMOMETER_STEM_HALF_WIDTH, -height, THERMOMETER_STEM_HALF_WIDTH * 2.0, height - THERMOMETER_BULB_RADIUS)
@@ -814,6 +1093,110 @@ func _draw_thermometer() -> void:
 		mark += THERMOMETER_TICK_EVERY_C
 	draw_string(ThemeDB.fallback_font, Vector2(-30.0, -height - 8.0), "%.1f °C" % _shown_reading_c,
 		HORIZONTAL_ALIGNMENT_CENTER, 60.0, FONT_SIZE_SMALL, LabColors.TEXT_PRIMARY)
+
+
+## Salt bridge: an inverted glass U-tube whose legs end in the two beakers. The electrolyte inside is drawn
+## when the tube holds any; unconnected it stands on the bench with its legs down.
+func _draw_salt_bridge(item: LabObject) -> void:
+	var left := Vector2(-half_width(), -6.0)
+	var right := Vector2(half_width(), -6.0)
+	if link_tips.size() == 2:
+		left = link_tips[0]
+		right = link_tips[1]
+	var arch_y := minf(left.y, right.y) - BRIDGE_ARCH_PX
+	if link_tips.size() != 2:
+		arch_y = -visual_height()
+	var path := PackedVector2Array([left, Vector2(left.x, arch_y), Vector2(right.x, arch_y), right])
+	var filled := item.vessel != null and item.vessel.liquid_volume_ml() > MIN_VISIBLE_ML
+	draw_polyline(path, Color(GLASS_TINT, 0.28), BRIDGE_GLASS_PX, true)
+	for corner in [path[1], path[2]]:
+		draw_circle(corner, BRIDGE_GLASS_PX * 0.5, Color(GLASS_TINT, 0.28))
+	if filled:
+		var liquid := Color(_shown_color.r, _shown_color.g, _shown_color.b, maxf(_shown_color.a, 0.55))
+		draw_polyline(path, liquid, BRIDGE_FILL_PX, true)
+		for corner in [path[1], path[2]]:
+			draw_circle(corner, BRIDGE_FILL_PX * 0.5, liquid)
+	draw_polyline(path, LabColors.GLASS_EDGE, 1.5, true)
+	draw_string(ThemeDB.fallback_font, Vector2(-40.0, arch_y - 8.0), "Salt bridge" if filled else "Salt bridge (empty)",
+		HORIZONTAL_ALIGNMENT_CENTER, 80.0, FONT_SIZE_SMALL, LabColors.TEXT_SECONDARY)
+
+
+## Voltmeter with a switchable load. The screen shows the cell voltage only while the circuit is complete.
+func _draw_galvanic_meter() -> void:
+	var status := _sim.galvanic_status(object_id)
+	var width := half_width()
+	var height := visual_height()
+	var body := Rect2(-width, -height, width * 2.0, height)
+	draw_style_box(_plate_style, body)
+	var screen := Rect2(-width + 10.0, -height + 10.0, width * 2.0 - 20.0, 36.0)
+	draw_rect(screen, Color("#10201A"))
+	var item := _sim.state.get_object(object_id)
+	var complete := bool(status["complete"])
+	var text := "-- V"
+	var colour := LabColors.TEXT_SECONDARY
+	if complete:
+		text = "%.3f V" % float((status["analysis"] as Dictionary)["e_cell_v"])
+		colour = Color("#7CE0A0")
+	draw_string(ThemeDB.fallback_font, screen.position + Vector2(0.0, 26.0), text, HORIZONTAL_ALIGNMENT_CENTER,
+		screen.size.x, 22, colour)
+	var current_text := "load open"
+	if item != null and item.power_on:
+		current_text = "%.1f mA" % (float(status["current_a"]) * 1000.0)
+	draw_string(ThemeDB.fallback_font, Vector2(-width, -height + 62.0), current_text, HORIZONTAL_ALIGNMENT_CENTER,
+		width * 2.0, FONT_SIZE_SMALL, LabColors.TEXT_PRIMARY)
+	if item != null and item.power_on:
+		draw_circle(Vector2(width - 14.0, -height + 56.0), 4.0, Color("#7CE0A0"))
+	if link_tips.size() != 2:
+		return
+	var cathode_index := int((status["analysis"] as Dictionary).get("cathode", -1)) if complete else -1
+	for index in range(2):
+		var tip: Vector2 = link_tips[index]
+		var start := Vector2(-28.0 if index == 0 else 28.0, -height)
+		var control := Vector2(start.x + (tip.x - start.x) * 0.5, minf(start.y, tip.y) - 34.0)
+		var lead_colour := Color("#7A8794")
+		var role := ""
+		if complete and index == cathode_index:
+			lead_colour = Color("#E8645A")
+			role = "cathode +"
+		elif complete:
+			lead_colour = Color("#2B2F36")
+			role = "anode -"
+		var points := PackedVector2Array()
+		for step in range(21):
+			var t := float(step) / 20.0
+			points.append(start.lerp(control, t).lerp(control.lerp(tip, t), t))
+		draw_polyline(points, lead_colour, LEAD_PX, true)
+		draw_circle(tip, 4.0, lead_colour)
+		if role != "":
+			draw_string(ThemeDB.fallback_font, tip + Vector2(-40.0, 20.0), role, HORIZONTAL_ALIGNMENT_CENTER, 80.0,
+				FONT_SIZE_SMALL, lead_colour.lightened(0.35))
+
+
+## Burette stand: a heavy base, an upright rod and a clamp arm that holds the burette (which stands on the support point).
+func _draw_burette_stand() -> void:
+	var metal := LabColors.METAL
+	var rects := _stand_rects()
+	draw_style_box(_plate_style, rects[0])
+	draw_rect(rects[1], metal.darkened(0.1))
+	draw_rect(Rect2(-STAND_ROD_X - 5.0, -visual_height(), 3.0, visual_height()), Color(1.0, 1.0, 1.0, 0.12))
+	draw_rect(rects[2], metal.lightened(0.1))
+	var clamp_y := float(_equipment.support.get("top_offset_y", -190.0)) - 130.0
+	draw_rect(Rect2(-14.0, clamp_y - 9.0, 28.0, 18.0), metal.darkened(0.25))
+	draw_rect(Rect2(-STAND_ROD_X - 9.0, clamp_y - 8.0, 18.0, 16.0), metal.darkened(0.35))
+
+
+## Tongs: two arms that cross at a pivot, with a pair of jaws at the bottom.
+func _draw_tongs() -> void:
+	var metal := LabColors.METAL.lightened(0.15)
+	var pivot := Vector2(0.0, -48.0)
+	var height := visual_height()
+	draw_line(pivot, Vector2(-18.0, -height), metal, 4.0, true)
+	draw_line(pivot, Vector2(18.0, -height), metal, 4.0, true)
+	draw_line(pivot, Vector2(-14.0, -4.0), metal, 4.0, true)
+	draw_line(pivot, Vector2(14.0, -4.0), metal, 4.0, true)
+	draw_line(Vector2(-14.0, -4.0), Vector2(-6.0, 0.0), metal, 4.0, true)
+	draw_line(Vector2(14.0, -4.0), Vector2(6.0, 0.0), metal, 4.0, true)
+	draw_circle(pivot, 4.5, LabColors.METAL.darkened(0.3))
 
 
 ## Bunsen burner: base, barrel, a tripod with gauze that carries a dish, and a flame while it is lit.

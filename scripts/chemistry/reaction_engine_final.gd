@@ -4,6 +4,10 @@ extends RefCounted
 ## Supports condition checks, stoichiometry, kinetics, equilibrium and pH-aware reporting.
 
 const MIN_AMOUNT_G := 0.001
+## How long (simulated seconds) an observable effect stays drawn after the last step that fed it.
+const ACTIVE_EFFECT_S := 2.5
+## A step smaller than this (moles of reaction) is too small to see: it does not keep the effect alive.
+const VISIBLE_EXTENT_MOL := 2.0e-6
 ## Smallest reaction extent worth applying. VesselState.EPSILON (1e-6) is a ledger tolerance in
 ## mL/g and is far too coarse when the extent is measured in moles.
 const MIN_EXTENT_MOL := 1.0e-9
@@ -20,6 +24,13 @@ const PHASE_AMOUNT_UNITS := {
 
 var _db: ContentDatabase
 var _handlers: Dictionary = {}
+## Which reactions / no-reaction entries can apply depends only on WHICH chemicals are present, not on how much,
+## so the lookups are cached by presence key. Measured before caching: about 0.7 ms (candidates) and 0.55 ms
+## (no-reaction pairs) per step for a vessel with six solutions. Bounded and cleared when the content is rebuilt.
+const _PRESENCE_CACHE_LIMIT := 512
+var _candidate_cache: Dictionary = {}
+var _no_reaction_cache: Dictionary = {}
+var _cache_revision: int = -1
 
 
 func _init(content: ContentDatabase) -> void:
@@ -37,6 +48,9 @@ func _init(content: ContentDatabase) -> void:
 		"combustion": Callable(self, "_execute_generic_reaction"),
 		"phase_change": Callable(self, "_execute_generic_reaction"),
 		"thermal_decomposition": Callable(self, "_execute_generic_reaction"),
+		"electrolysis": Callable(self, "_execute_generic_reaction"),
+		"synthesis": Callable(self, "_execute_generic_reaction"),
+		"redox": Callable(self, "_execute_generic_reaction"),
 	}
 
 
@@ -45,6 +59,12 @@ func step_vessel(vessel: VesselState, dt: float, extra_heat_capacity_j_per_k: fl
 	for result in execute_step_reactions(vessel, dt, extra_heat_capacity_j_per_k):
 		events.append_array(result.observations)
 	events.append_array(no_reaction_observations(vessel))
+	events.append_array(indicator_observations(vessel))
+	for reaction_id in vessel.active_effects.keys():
+		var active: Dictionary = vessel.active_effects[reaction_id]
+		active["remaining_s"] = float(active.get("remaining_s", 0.0)) - dt
+		if float(active["remaining_s"]) <= 0.0:
+			vessel.active_effects.erase(reaction_id)
 	vessel.stir_time_left_s = maxf(vessel.stir_time_left_s - dt, 0.0)
 	return events
 
@@ -53,7 +73,7 @@ func execute_step_reactions(vessel: VesselState, dt: float = 1.0, extra_heat_cap
 	var results: Array = []
 	if _db == null or vessel == null:
 		return results
-	for reaction_id in _enabled_reaction_ids():
+	for reaction_id in _candidate_reaction_ids(vessel):
 		var reaction := _db.reactions.get(reaction_id) as ReactionDefinition
 		if reaction == null or reaction.virtual_only or reaction.type == "visual_demo":
 			continue
@@ -62,10 +82,205 @@ func execute_step_reactions(vessel: VesselState, dt: float = 1.0, extra_heat_cap
 		# execution through execute_registered_reaction() but never run in the ambient step.
 		if reaction.type == "phase_change":
 			continue
+		# Electrolysis only runs while a powered cell passes current: see execute_electrolysis().
+		if reaction.type == "electrolysis":
+			continue
 		var result := _execute_reaction(reaction, vessel, dt, extra_heat_capacity_j_per_k, true)
 		if result.status == ReactionResult.Status.EXECUTED or result.status == ReactionResult.Status.MATCHED:
 			results.append(result)
 	return results
+
+
+## Passes `current_a` through the vessel's electrolyte for `dt` seconds. The first enabled electrolysis
+## reaction whose electrolyte (condition) or reactants are present runs, and its extent follows Faraday's law:
+## extent (mol of reaction as written) = I * t / (n * F), limited by any reactant. Returns the observation events.
+func execute_electrolysis(vessel: VesselState, current_a: float, dt: float, extra_heat_capacity_j_per_k: float = 0.0) -> Array:
+	var events: Array = []
+	if _db == null or vessel == null or current_a <= 0.0 or dt <= 0.0:
+		return events
+	var faraday := _db.constant("faraday_c_per_mol", 96485.33212)
+	for reaction_id in _db.reaction_registry.get_enabled_reaction_ids_by_type("electrolysis"):
+		var reaction := _db.reactions.get(reaction_id) as ReactionDefinition
+		if reaction == null or reaction.electrons_transferred <= 0.0:
+			continue
+		if not _electrolysis_gate_open(reaction_id, reaction, vessel):
+			continue
+		var wanted := current_a * dt / (reaction.electrons_transferred * faraday)
+		var result := _execute_generic_reaction(reaction, vessel, extra_heat_capacity_j_per_k, 0.0, wanted)
+		if result.status == ReactionResult.Status.EXECUTED:
+			_consume_solvent_water(vessel, reaction.solvent_water_consumed_mol * result.extent_mol)
+			_apply_observable(reaction, vessel, result, true)
+			events.append_array(result.observations)
+			return events
+		if result.status == ReactionResult.Status.INVALID:
+			# e.g. a sealed cell reaching its pressure limit: say so once instead of going silently dead.
+			var key := "electrolysis_stalled:%s" % reaction_id
+			if not vessel.fired_observations.has(key):
+				vessel.fired_observations[key] = true
+				events.append({"key": key, "kind": "electrolysis_stalled",
+					"text": "The electrolysis has stopped: the products cannot be kept safely in this vessel.",
+					"explanation": "A sealed vessel can only hold gas up to a pressure limit. Open the vessel to let the gas escape, then switch the cell on again."})
+			return events
+	return events
+
+
+## True when an enabled electrolysis reaction would run in this vessel: its electrolyte condition holds and its
+## reactants are present. Used by the power switch so the message never claims a current the engine will not drive.
+func can_electrolyse(vessel: VesselState) -> bool:
+	if _db == null or vessel == null:
+		return false
+	for reaction_id in _db.reaction_registry.get_enabled_reaction_ids_by_type("electrolysis"):
+		var reaction := _db.reactions.get(reaction_id) as ReactionDefinition
+		if reaction != null and reaction.electrons_transferred > 0.0 and _electrolysis_gate_open(reaction_id, reaction, vessel):
+			return true
+	return false
+
+
+func _electrolysis_gate_open(reaction_id: String, reaction: ReactionDefinition, vessel: VesselState) -> bool:
+	if not _conditions_allow_reaction(reaction, vessel, ReactionResult.new()):
+		return false
+	if not reaction.reactants.is_empty() and not _all_reactants_present(reaction_id, vessel):
+		return false
+	return not (reaction.reactants.is_empty() and reaction.conditions.is_empty())
+
+
+## Removes `moles` of solvent water from the vessel's solutions (and plain water), pro rata to their volume.
+## Electrolysis really consumes water; the model has no solution-concentration state, so the solute carried
+## in that volume is removed with it (a fraction of a percent at 0.1 mol/L and lesson timescales).
+func _consume_solvent_water(vessel: VesselState, moles: float) -> void:
+	if moles <= 0.0:
+		return
+	var water_molar_mass := _molar_mass_g_mol("water")
+	var water_density := _db.liquid_density_g_ml("water")
+	if not is_finite(water_molar_mass) or not is_finite(water_density) or water_density <= 0.0:
+		return
+	var wanted_ml := moles * water_molar_mass / water_density
+	var pool: Array = []
+	var pool_ml := 0.0
+	for chemical_id in vessel.liquids.keys():
+		var chemical := _db.get_chemical(str(chemical_id))
+		if str(chemical_id) == "water" or (chemical != null and chemical.concentration_mol_per_l > 0.0):
+			pool.append(str(chemical_id))
+			pool_ml += float(vessel.liquids[chemical_id])
+	if pool_ml <= VesselState.EPSILON:
+		return
+	var fraction := minf(wanted_ml / pool_ml, 1.0)
+	for chemical_id in pool:
+		var remaining := float(vessel.liquids[chemical_id]) * (1.0 - fraction)
+		if remaining <= VesselState.EPSILON:
+			vessel.liquids.erase(chemical_id)
+		else:
+			vessel.liquids[chemical_id] = remaining
+
+
+## Announces what an indicator in the vessel shows, the first time and whenever the pH moves it into another
+## colour band (below / inside / above its transition range). Observation only: it reads the pH, never changes it.
+func indicator_observations(vessel: VesselState) -> Array:
+	var events: Array = []
+	if _db == null:
+		return events
+	for chemical_id in vessel.liquids.keys():
+		var chemical := _db.get_chemical(str(chemical_id))
+		if chemical == null or not chemical.is_indicator() or float(vessel.liquids[chemical_id]) <= VesselState.EPSILON:
+			continue
+		var ph := AcidBase.compute_ph(vessel, _db)
+		if is_nan(ph):
+			continue
+		var low := float(chemical.indicator["low"])
+		var high := float(chemical.indicator["high"])
+		var band := "below" if ph < low else ("above" if ph > high else "transition")
+		var state_key := "indicator_band:%s" % chemical_id
+		var previous := str(vessel.fired_observations.get(state_key, ""))
+		if previous == band:
+			continue
+		vessel.fired_observations[state_key] = band
+		var name := chemical.short_name
+		var text := ""
+		var explanation := ""
+		match band:
+			"below":
+				text = "%s is %s: the solution is more acidic than pH %.1f." % [name, chemical.indicator["name_below"], low]
+				explanation = "%s changes colour between pH %.1f and %.1f: %s below that range and %s above it." % [name, low, high, chemical.indicator["name_below"], chemical.indicator["name_above"]]
+			"above":
+				text = "%s is %s: the solution is more basic than pH %.1f." % [name, chemical.indicator["name_above"], high]
+				explanation = "%s changes colour between pH %.1f and %.1f: %s below that range and %s above it." % [name, low, high, chemical.indicator["name_below"], chemical.indicator["name_above"]]
+				if previous == "below" or previous == "transition":
+					explanation += " In a titration, the point where one drop makes this colour change is the end-point."
+			_:
+				text = "%s is changing colour: the pH is inside its %.1f to %.1f range." % [name, low, high]
+				explanation = "Inside its transition range an indicator shows a mixture of its two colours, so the change is gradual, not instant."
+		events.append({"key": "indicator:%s:%s" % [chemical_id, band], "kind": "indicator", "text": text, "explanation": explanation, "effect_id": "indicator_shift"})
+	return events
+
+
+## Enabled reactions worth trying in this vessel, in registry order: those with no reactant list (always
+## tried) plus those that list a chemical the vessel holds. A reaction can only run when all its reactants
+## are present, so skipping the rest never changes behaviour; it keeps thousands of reactions cheap.
+func _candidate_reaction_ids(vessel: VesselState) -> Array[String]:
+	if _db.reactant_index.is_empty():
+		return _enabled_reaction_ids()
+	var presence := _presence_key(vessel)
+	var cached: Variant = _candidate_cache.get(presence)
+	if cached != null:
+		return cached
+	var computed := _compute_candidate_reaction_ids(vessel)
+	if _candidate_cache.size() >= _PRESENCE_CACHE_LIMIT:
+		_candidate_cache.clear()
+	_candidate_cache[presence] = computed
+	return computed
+
+
+## Sorted ids of the chemicals present in the vessel (amount above the same threshold the reactions use),
+## joined into one string. Exact (no hashing), so a cache hit is always a true match.
+func _presence_key(vessel: VesselState) -> String:
+	if _cache_revision != _db.content_revision:
+		_candidate_cache.clear()
+		_no_reaction_cache.clear()
+		_cache_revision = _db.content_revision
+	var present: Array[String] = []
+	for pool in [vessel.liquids, vessel.solids, vessel.dissolved, vessel.gases]:
+		for chemical_id in (pool as Dictionary).keys():
+			var id := str(chemical_id)
+			if not present.has(id) and _vessel_holds(vessel, id):
+				present.append(id)
+	present.sort()
+	return "|".join(present)
+
+
+func _compute_candidate_reaction_ids(vessel: VesselState) -> Array[String]:
+	var wanted := {}
+	for chemical_id in _db.unindexed_reaction_ids:
+		wanted[chemical_id] = true
+	for pool in [vessel.liquids, vessel.solids, vessel.dissolved, vessel.gases]:
+		for chemical_id in (pool as Dictionary).keys():
+			for reaction_id in _db.reactant_index.get(str(chemical_id), []):
+				wanted[reaction_id] = true
+	var registry := _db.reaction_registry
+	var result: Array[String] = []
+	for reaction_id in wanted.keys():
+		if registry != null and not registry.is_enabled(reaction_id):
+			continue
+		if _db.unindexed_reaction_ids.has(reaction_id) or _all_reactants_present(reaction_id, vessel):
+			result.append(reaction_id)
+	result.sort()  # same deterministic order as the registry's sorted list
+	return result
+
+
+## Cheap pre-check: every reactant (or the solute) is in the vessel. Atmospheric reactants come from the
+## air, so they never block a reaction here; the executor still decides whether the oxygen is available.
+func _all_reactants_present(reaction_id: String, vessel: VesselState) -> bool:
+	var reaction := _db.reactions.get(reaction_id) as ReactionDefinition
+	if reaction == null:
+		return false
+	if reaction.reactants.is_empty():
+		return reaction.solute.is_empty() or _vessel_holds(vessel, reaction.solute)
+	for reactant_value in reaction.reactants:
+		var reactant: Dictionary = reactant_value
+		if _is_atmospheric(reactant):
+			continue
+		if not _vessel_holds(vessel, str(reactant.get("chemical_id", ""))):
+			return false
+	return true
 
 
 ## Observations for curated "these do not react" pairs whose substances are all in the vessel. Each is
@@ -74,22 +289,44 @@ func no_reaction_observations(vessel: VesselState) -> Array:
 	var observations: Array = []
 	if _db == null or vessel == null:
 		return observations
-	for entry_value in _db.no_reaction_pairs:
-		var entry: Dictionary = entry_value
+	for entry_index in _applicable_no_reaction_entries(vessel):
+		var entry: Dictionary = _db.no_reaction_pairs[entry_index]
 		var key := "no_reaction:%s" % str(entry.get("id", ""))
 		if vessel.fired_observations.has(key):
-			continue
-		var all_present := true
-		for participant in entry.get("participants", []):
-			if not _vessel_holds(vessel, str(participant)):
-				all_present = false
-				break
-		if not all_present:
 			continue
 		vessel.fired_observations[key] = true
 		observations.append({"key": key, "kind": "no_reaction", "text": str(entry.get("text", "")),
 			"explanation": str(entry.get("explanation", ""))})
 	return observations
+
+
+## Indexes (sorted) of the curated no-reaction entries whose substances are all present: cached by presence.
+func _applicable_no_reaction_entries(vessel: VesselState) -> Array:
+	var presence := _presence_key(vessel)
+	var cached: Variant = _no_reaction_cache.get(presence)
+	if cached != null:
+		return cached
+	var candidates := {}
+	for pool in [vessel.liquids, vessel.solids, vessel.dissolved, vessel.gases]:
+		for chemical_id in (pool as Dictionary).keys():
+			for entry_index in _db.no_reaction_index.get(str(chemical_id), []):
+				candidates[entry_index] = true
+	var ordered: Array = candidates.keys()
+	ordered.sort()
+	var applicable: Array = []
+	for entry_index in ordered:
+		var entry: Dictionary = _db.no_reaction_pairs[entry_index]
+		var all_present := true
+		for participant in entry.get("participants", []):
+			if not _vessel_holds(vessel, str(participant)):
+				all_present = false
+				break
+		if all_present:
+			applicable.append(entry_index)
+	if _no_reaction_cache.size() >= _PRESENCE_CACHE_LIMIT:
+		_no_reaction_cache.clear()
+	_no_reaction_cache[presence] = applicable
+	return applicable
 
 
 func _vessel_holds(vessel: VesselState, chemical_id: String) -> bool:
@@ -209,7 +446,26 @@ func _execute_reaction(reaction: ReactionDefinition, vessel: VesselState, dt: fl
 		result.errors.append(result.message)
 		return result
 
-	return handler.call(reaction, vessel, extra_heat_capacity_j_per_k, dt if step_mode else 0.0)
+	var outcome: ReactionResult = handler.call(reaction, vessel, extra_heat_capacity_j_per_k, dt if step_mode else 0.0)
+	if outcome.status == ReactionResult.Status.EXECUTED:
+		_apply_observable(reaction, vessel, outcome)
+	return outcome
+
+
+## Keeps the reaction's observable effects alive on the vessel for a short while after each executed
+## step (the view draws them) and emits each student-facing note once per vessel.
+func _apply_observable(reaction: ReactionDefinition, vessel: VesselState, result: ReactionResult, always_visible: bool = false) -> void:
+	if reaction.observable.is_empty():
+		return
+	if always_visible or result.extent_mol >= VISIBLE_EXTENT_MOL:
+		vessel.active_effects[reaction.id] = {"remaining_s": ACTIVE_EFFECT_S,
+			"intensity": clampf(0.3 + result.extent_mol * 200.0, 0.3, 1.0), "observable": reaction.observable}
+	for note in reaction.observable_notes():
+		# Neutralisation already reports its own warming message; do not repeat it.
+		if str(note["aspect"]) == "heat" and reaction.observation("heat") != "":
+			continue
+		_append_result_observation(result, vessel, "observable:%s:%s" % [reaction.id, note["aspect"]],
+			str(note["aspect"]), str(note["text"]), str(note["explanation"]), str(note["effect_id"]))
 
 
 func _execute_dissolution_reaction(reaction: ReactionDefinition, vessel: VesselState, extra_heat_capacity_j_per_k: float = 0.0, dt: float = 0.0) -> ReactionResult:
@@ -249,6 +505,17 @@ func _execute_dissolution_reaction(reaction: ReactionDefinition, vessel: VesselS
 	vessel.dissolved[solute_id] = float(vessel.dissolved.get(solute_id, 0.0)) + moved_g
 	result.consumed = {"solid": {solute_id: moved_g}}
 	result.produced = {"dissolved": {solute_id: moved_g}}
+	# Heat of solution (kJ per mole of solute, positive = endothermic): the solution warms or cools.
+	var solute_molar_mass := _molar_mass_g_mol(solute_id)
+	if is_finite(solute_molar_mass) and solute_molar_mass > 0.0:
+		result.extent_mol = moved_g / solute_molar_mass
+	if absf(reaction.enthalpy_kj_per_mol) > 0.0 and is_finite(solute_molar_mass) and solute_molar_mass > 0.0:
+		var solution_capacity := maxf(ThermalProperties.contents_capacity_j_per_k(vessel, _db) + extra_heat_capacity_j_per_k, 0.0)
+		if solution_capacity > 0.0:
+			var before_solution_c := vessel.temperature_c
+			vessel.temperature_c -= reaction.enthalpy_kj_per_mol * 1000.0 * (moved_g / solute_molar_mass) / solution_capacity
+			result.temperature_delta_c = vessel.temperature_c - before_solution_c
+			result.energy_kj = reaction.enthalpy_kj_per_mol * (moved_g / solute_molar_mass)
 	result.message = reaction.observation("summary")
 	if result.message.is_empty():
 		result.message = "The solid dissolves in the virtual solvent."
@@ -332,7 +599,9 @@ func _execute_visual_demo_reaction(reaction: ReactionDefinition, vessel: VesselS
 	return result
 
 
-func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState, extra_heat_capacity_j_per_k: float = 0.0, dt: float = 0.0) -> ReactionResult:
+## `forced_extent` >= 0 (electrolysis): the extent is set by the charge passed, not by reactant-limited progress;
+## a reactant list, when present, still limits it.
+func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState, extra_heat_capacity_j_per_k: float = 0.0, dt: float = 0.0, forced_extent: float = -1.0) -> ReactionResult:
 	var result := ReactionResult.new()
 	result.reaction_id = reaction.id
 	result.reaction_name = reaction.display_name
@@ -345,16 +614,26 @@ func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState
 		result.errors.append(result.message)
 		return result
 
-	var reactant_extent := _reactant_extent(reaction, vessel)
-	if reactant_extent <= MIN_EXTENT_MOL:
-		result.status = ReactionResult.Status.NOT_MATCHED
-		result.message = "The required reactants are not present in enough quantity."
-		return result
-
-	var progress := _reaction_progress(reaction, vessel, dt)
-	result.progress = progress
-	var extent := reactant_extent * progress
-	if extent <= MIN_EXTENT_MOL:
+	var extent := 0.0
+	if forced_extent >= 0.0:
+		extent = forced_extent
+		if not reaction.reactants.is_empty():
+			extent = minf(extent, _reactant_extent(reaction, vessel))
+		result.progress = 1.0
+		if extent <= 0.0:
+			result.status = ReactionResult.Status.NOT_MATCHED
+			result.message = "The required reactants are not present in enough quantity."
+			return result
+	else:
+		var reactant_extent := _reactant_extent(reaction, vessel)
+		if reactant_extent <= MIN_EXTENT_MOL:
+			result.status = ReactionResult.Status.NOT_MATCHED
+			result.message = "The required reactants are not present in enough quantity."
+			return result
+		var progress := _reaction_progress(reaction, vessel, dt)
+		result.progress = progress
+		extent = reactant_extent * progress
+	if forced_extent < 0.0 and extent <= MIN_EXTENT_MOL:
 		result.status = ReactionResult.Status.NOT_MATCHED
 		result.message = "The reaction would proceed only negligibly at this time step."
 		return result
@@ -422,6 +701,12 @@ func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState
 				var ambient_pressure := _db.constant("ambient_pressure_kpa", VesselState.DEFAULT_AMBIENT_PRESSURE_KPA) if _db != null else VesselState.DEFAULT_AMBIENT_PRESSURE_KPA
 				vessel.add_gas(chemical_id, amount, ambient_pressure)
 
+	# A consumed solution (e.g. 0.1 mol/L HCl) takes only its solute out of the vessel: its solvent water stays.
+	var solvent_back_ml := _solution_solvent_ml(reaction.reactants, extent) - _solution_solvent_ml(reaction.products, extent)
+	if solvent_back_ml > VesselState.EPSILON:
+		vessel.add_liquid("water", solvent_back_ml)
+
+	result.extent_mol = extent
 	result.message = _reaction_message(reaction, extent)
 	if result.message.is_empty():
 		result.message = "The registered reaction completed in the virtual model."
@@ -435,12 +720,36 @@ func _execute_generic_reaction(reaction: ReactionDefinition, vessel: VesselState
 		var participant: Dictionary = participant_value
 		if str(participant.get("phase", "")) == "solid":
 			result.effects.append({"effect_id": "precipitate_cloud", "kind": "precipitate", "intensity": 0.8, "reaction_id": reaction.id})
-	if reaction.visual_effect != "":
-		result.effects.append({"effect_id": reaction.visual_effect, "kind": "reaction", "intensity": 1.0, "reaction_id": reaction.id})
+	# Dissolution definitions rarely name an effect; without a fallback dissolving gave no visual cue.
+	var effect_id := reaction.visual_effect
+	if effect_id.is_empty() and reaction.type == "dissolution":
+		effect_id = "dissolution_particles"
+	if effect_id != "":
+		result.effects.append({"effect_id": effect_id, "kind": "reaction", "intensity": 1.0, "reaction_id": reaction.id})
 
-	_append_result_observation(result, vessel, "generic_reaction:%s" % reaction.id, "reaction", result.message, reaction.explanation, reaction.visual_effect)
+	_append_result_observation(result, vessel, "generic_reaction:%s" % reaction.id, "reaction", result.message, reaction.explanation, effect_id)
 	result.status = ReactionResult.Status.EXECUTED
 	return result
+
+
+## Solvent water (mL) carried by the liquid solution participants (chemicals with a molar concentration) when
+## `extent` moles of reaction occur. The ledger counts a solution in mL of solution, so without returning this
+## water a neutralisation of 100 mL of dilute solutions would leave less than 1 mL of liquid. The solution's
+## volume is taken as its solvent water: the data declare these solutions within about 1 % of the density of
+## water, so the solute's own volume (a fraction of a percent at 0.1 mol/L) is neglected.
+func _solution_solvent_ml(participants: Array, extent: float) -> float:
+	var total_ml := 0.0
+	for participant_value in participants:
+		if typeof(participant_value) != TYPE_DICTIONARY:
+			continue
+		var participant: Dictionary = participant_value
+		if str(participant.get("phase", "")) != "liquid":
+			continue
+		var chemical := _db.get_chemical(str(participant.get("chemical_id", ""))) if _db != null else null
+		if chemical == null or chemical.concentration_mol_per_l <= 0.0:
+			continue
+		total_ml += _ledger_amount(participant, extent)
+	return total_ml
 
 
 ## Names the participants whose amounts cannot be converted to moles (missing data).
@@ -757,8 +1066,7 @@ func _generic_products_fit(vessel: VesselState, reaction: ReactionDefinition, ex
 				if chemical.state != "solid":
 					return false
 			"dissolved":
-				if chemical.state != "solid":
-					return false
+				pass   # a solute is held by mass whatever its pure state (a solid salt, liquid bromine, a gas): D-035
 			_:
 				return false
 	var net_liquid_ml := 0.0
@@ -770,6 +1078,10 @@ func _generic_products_fit(vessel: VesselState, reaction: ReactionDefinition, ex
 		var reactant: Dictionary = participant_value
 		if str(reactant.get("phase", "")) == "liquid":
 			net_liquid_ml -= _ledger_amount(reactant, extent)
+	# A consumed solution gives its solvent water back to the vessel (see the executor), so count it here too.
+	var solvent_back_ml := _solution_solvent_ml(reaction.reactants, extent) - _solution_solvent_ml(reaction.products, extent)
+	if solvent_back_ml > VesselState.EPSILON:
+		net_liquid_ml += solvent_back_ml
 	if vessel.liquid_volume_ml() + net_liquid_ml > vessel.capacity_ml + VesselState.EPSILON:
 		return false
 	if total_gas > 0.0 and vessel.free_volume_ml() <= VesselState.EPSILON:

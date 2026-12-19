@@ -6,11 +6,11 @@
   "tier": "stoichiometric_with_timescale",
   "equation": "CH3COOH(aq) + NaOH(aq) → CH3COONa(aq) + H2O(l)",
   "enthalpy_kj_per_mol": {
-    "value": -55.0,
+    "value": -56.1,
     "status": "reference",
     "unit": "kJ/mol",
-    "condition": "25 °C",
-    "source": "Educational classroom approximation used for the simulation"
+    "condition": "per mole of water formed; measured at finite dilution",
+    "source": "LibreTexts, Enthalpy Change of Neutralization, https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Supplemental_Modules_(Physical_and_Theoretical_Chemistry)/Thermodynamics/Energies_and_Potentials/Enthalpy/Enthalpy_Change_of_Neutralization (stored copy, retrieved 2026-10-25; fetched again 2026-12-13): -56.1 kJ/mol for NaOH with ethanoic acid, 'a few kJ less exothermic' than a strong acid, because part of the energy pays for ionising the weak acid."
   },
   "observations": {
     "heat": "The mixture warms up because neutralisation releases heat.",
@@ -25,14 +25,14 @@
       "chemical_id": "acetic_acid_0_1m",
       "coefficient": 1,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     },
     {
       "chemical_id": "sodium_hydroxide_0_1m",
       "coefficient": 1,
       "phase": "liquid",
-      "minimum_amount": 0.000001,
+      "minimum_amount": 1e-06,
       "minimum_amount_unit": "mL"
     }
   ],
@@ -48,5 +48,11 @@
       "phase": "dissolved"
     }
   ],
-  "conditions": []
+  "conditions": [],
+  "observable": {
+    "heat": "exothermic",
+    "sources": [
+      "https://en.wikipedia.org/wiki/Enthalpy_of_neutralization (fetched 2026-11-08)"
+    ]
+  }
 }

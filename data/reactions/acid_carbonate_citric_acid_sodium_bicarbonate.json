@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "tier": "stoichiometric_with_timescale",
+  "level": "secondary",
+  "time_constant_s": 4.0,
+  "kinetics": {
+    "time_constant_s": 4.0,
+    "rate_multiplier": 1.0,
+    "status": "placeholder: teaching-pace timescale, not a measured rate"
+  },
+  "equilibrium": {},
+  "id": "acid_carbonate_citric_acid_sodium_bicarbonate",
+  "type": "acid_carbonate",
+  "name": "Citric acid with sodium bicarbonate",
+  "equation": "H₃C₆H₅O₇(aq) + 3 NaHCO₃(s) → Na₃C₆H₅O₇(aq) + 3 CO₂(g) + 3 H₂O(l)",
+  "enthalpy_kj_per_mol": {
+    "value": 0.0,
+    "status": "unknown",
+    "unit": "kJ/mol",
+    "source": "No sourced value fetched: the source says the mixture feels cold (endothermic) but gives no number"
+  },
+  "observations": {
+    "summary": "The mixture fizzes as carbon dioxide gas is released, and the container feels cold.",
+    "completed": "Carbon dioxide bubbles rise through the liquid.",
+    "gas": "Carbon dioxide is bubbling out of the mixture."
+  },
+  "explanation": "Citric acid and sodium bicarbonate only react once they dissolve in water. They make sodium citrate, water and carbon dioxide. The reaction takes in heat from its surroundings, so the mixture feels cold (the amount of cooling is not modelled yet).",
+  "reactants": [
+    {
+      "chemical_id": "citric_acid",
+      "coefficient": 1,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    },
+    {
+      "chemical_id": "sodium_bicarbonate",
+      "coefficient": 3,
+      "phase": "solid",
+      "minimum_amount": 1e-06,
+      "minimum_amount_unit": "g"
+    }
+  ],
+  "products": [
+    {
+      "chemical_id": "sodium_citrate",
+      "coefficient": 1,
+      "phase": "dissolved"
+    },
+    {
+      "chemical_id": "carbon_dioxide",
+      "coefficient": 3,
+      "phase": "gas",
+      "vents_when_open": true
+    },
+    {
+      "chemical_id": "water",
+      "coefficient": 3,
+      "phase": "liquid"
+    }
+  ],
+  "conditions": [
+    {
+      "type": "catalyst",
+      "chemical_id": "water"
+    }
+  ],
+  "observable": {
+    "gas": {
+      "chemical_id": "carbon_dioxide",
+      "name": "Carbon dioxide",
+      "formula": "CO₂",
+      "colour": "colourless",
+      "odour": "odourless",
+      "rate": "steadily",
+      "test": "bubble the gas through limewater: it turns milky (cloudy white)"
+    },
+    "sources": [
+      "https://sciencenotes.org/easy-endothermic-reaction-demonstration/ (fetched 2026-12-03): equation, CO2 fizzing, mixture feels cold",
+      "https://www.creative-chemistry.org.uk/gcse/inorganic/chemical-analysis/gas-tests (fetched 2026-12-02)"
+    ]
+  }
+}

@@ -7,27 +7,37 @@
   "formula_display": "H₂O",
   "state": "liquid",
   "category": "solvent",
-  "color": [0.96, 0.98, 1.0, 0.98],
+  "color": [
+    0.96,
+    0.98,
+    1.0,
+    0.98
+  ],
   "color_status": "display",
   "density_g_ml": {
     "value": 1.0,
     "status": "unverified_reference",
     "unit": "g/mL",
-    "source": "commonly quoted textbook value; check a primary source before citing"
+    "source": "commonly quoted textbook value; check a primary source before citing | The Wikipedia Water (data page) lists 0.99984 g/cm3 labelled 20 °C, which disagrees with the 0.997 (25 °C) used here; the page's value was not adopted and no primary source (CRC or NIST) has been fetched."
   },
   "boiling_point_c": {
-    "value": 100,
-    "status": "unverified_reference",
+    "value": 100.0,
+    "status": "reference",
     "unit": "°C",
-    "source": "commonly quoted textbook value; check a primary source before citing"
+    "source": "https://en.wikipedia.org/wiki/Water_(data_page) (fetched 2026-12-13): 100.0 °C at 0.101325 MPa",
+    "condition": "1 atm"
   },
   "melting_point_c": {
-    "value": 0,
-    "status": "unverified_reference",
+    "value": 0.0,
+    "status": "reference",
     "unit": "°C",
-    "source": "commonly quoted textbook value; check a primary source before citing"
+    "source": "https://en.wikipedia.org/wiki/Water_(data_page) (fetched 2026-12-13): equilibrium at 0 °C for pure water; the triple point is 0.01 °C",
+    "condition": "1 atm"
   },
-  "label_lines": ["Distilled water", "H₂O"],
+  "label_lines": [
+    "Distilled water",
+    "H₂O"
+  ],
   "safety": {
     "status": "unverified_reference",
     "summary": "Low hazard classroom liquid. Keep containers clean and closed.",

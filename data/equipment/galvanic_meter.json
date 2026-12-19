@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "galvanic_meter",
+  "name": "Voltmeter and load",
+  "category": "tool",
+  "material": "digital voltmeter with a switchable load resistor",
+  "capacity_ml": null,
+  "default_state": "open",
+  "movable": true,
+  "interactions": [
+    "select",
+    "pick_up",
+    "drag",
+    "place",
+    "connect",
+    "power"
+  ],
+  "default_pour_ml": 0.0,
+  "default_solid_g": 0.0,
+  "glass_mass_g": null,
+  "placement": {
+    "surface": true,
+    "support": false,
+    "insert_into_vessel": false
+  },
+  "interaction_points": {
+    "base": [
+      0,
+      0
+    ],
+    "opening": [
+      0,
+      -84
+    ],
+    "pour_lip": [
+      0,
+      -84
+    ]
+  },
+  "visual": {
+    "style": "galvanic_meter",
+    "height": 84,
+    "half_width": 62,
+    "profile": [],
+    "wall_px": 3.0,
+    "graduation_ml": 0.0
+  },
+  "galvanic": {
+    "role": "meter",
+    "load_resistance_ohm": {
+      "value": 10.0,
+      "status": "placeholder",
+      "unit": "ohm",
+      "source": "a teaching value. The load is a resistor that is switched across the cell; the cell's own internal resistance is not modelled, so the current is E divided by this resistance"
+    }
+  }
+}
